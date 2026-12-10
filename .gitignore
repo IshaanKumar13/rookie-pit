@@ -1,0 +1,15 @@
+# Local build output
+/build/
+/out/
+*.class
+
+# Editor and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
