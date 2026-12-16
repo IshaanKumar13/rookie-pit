@@ -1,0 +1,4 @@
+:HL["/rookie-pit/_next/static/css/b18d7a946b349cd8.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"-9L7GaW45X1_caa-LdcaV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
