@@ -9,18 +9,34 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codemirror/lang-java": "^6.0.3",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "codemirror": "^6.0.2",
     "next": "^16.1.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "three": "^0.183.0"
+    "three": "^0.183.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.183.0",
+    "chrome-launcher": "^1.2.3",
+    "eslint": "^10.17.0",
+    "lighthouse": "^13.8.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.3"
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
