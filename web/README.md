@@ -1,22 +1,7 @@
-# Rookie Pit
+# Web source
 
-Rookie Pit is a static Next.js learning lab built with React and Three.js. Run it with a current Node.js LTS and the pnpm version in `package.json`.
+See [the repository guide](../README.md) for installation, testing, release and deployment. The App Router statically enumerates course, lab, assessment and pit URLs. Components in components/course/ handle the editor and activities. The three/ directory contains the procedural scene.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm dev
-```
+Each lesson in data/lessons/ specifies the concept, practice, checkpoint, references and minutes per step. Add the lesson to data/curriculum.ts and update schema tests and summary counts. Preserve existing IDs and the original migration map. data/versions.ts sets the web and desktop library versions. data/project.ts is compiled as a complete example separately from individual Solution classes.
 
-## Static hosting
-
-Run `pnpm typecheck` and `pnpm build`. Serve the contents of `out/` over HTTP. The repository keeps the existing ChatGPT Sites project configuration, which points at `out/`. Cloudflare Pages can use `pnpm build` and the same output directory.
-
-For a GitHub Pages project hosted at `https://owner.github.io/repository/`, set the build environment variable `NEXT_PUBLIC_BASE_PATH` to `/repository` before running `pnpm build`. Include `out/.nojekyll` and the full `out/_next/` directory. Leave the variable unset for a root domain. Changing paths requires a rebuild.
-
-## Learning lab
-
-The model uses inches for part geometry and converts corner offsets to meters for swerve kinematics. The sample component choices, controller IDs, ratios and Java class names describe a teaching robot. They do not document Team 6324’s actual competition machine. Java snippets are interactive walkthroughs. Browser calculations illustrate their behavior without compiling code or controlling hardware.
-
-The 3D studio needs WebGL 2. Select a subsystem on the robot or in the list. The learning path and pit challenge store passed checks in this browser’s local storage, separately for each origin. The tracks recommend an order while keeping individual lessons available for inspection.
-
-For competition and safety decisions, consult the [2026 REBUILT game manual](https://firstfrc.blob.core.windows.net/frc2026/Manual/HTML/2026GameManual.htm), the [FIRST safety manual](https://www.firstinspires.org/hubfs/web/program/all/safety-manual.pdf) and the applicable [WPILib documentation](https://docs.wpilib.org/en/stable/).
+Use explicit imports for browser Java exercises. Prefer deterministic tests with a distinct boundary or reversed input in the last, initially hidden case. Run both pnpm java and pnpm wasm after changes. Inspect compiler hashes before updating scripts/compiler.sha256. The site never fetches a compiler from a third-party host at runtime.

@@ -34,7 +34,60 @@ import l32 from "./lessons/chooser";
 import l33 from "./lessons/simulation";
 import l34 from "./lessons/logs";
 import l35 from "./lessons/capstone";
-import {type Lesson} from "./types";
-export const lessons:Lesson[]=[l0,l1,l2,l3,l4,l5,l6,l7,l8,l9,l10,l11,l12,l13,l14,l15,l16,l17,l18,l19,l20,l21,l22,l23,l24,l25,l26,l27,l28,l29,l30,l31,l32,l33,l34,l35];
-export const originalIds=["inspection","fasteners","battery","workflow","wheel-speed","reduction","intake","lift","power","can","air","voltage","lifecycle","pid","swerve","fusion"];
-
+import { type Lesson } from "./types";
+export const lessons: Lesson[] = [
+  l0,
+  l1,
+  l2,
+  l3,
+  l4,
+  l5,
+  l6,
+  l7,
+  l8,
+  l9,
+  l10,
+  l11,
+  l12,
+  l13,
+  l14,
+  l15,
+  l16,
+  l17,
+  l18,
+  l19,
+  l20,
+  l21,
+  l22,
+  l23,
+  l24,
+  l25,
+  l26,
+  l27,
+  l28,
+  l29,
+  l30,
+  l31,
+  l32,
+  l33,
+  l34,
+  l35,
+];
+export const originalIds = [
+  "inspection",
+  "fasteners",
+  "battery",
+  "workflow",
+  "wheel-speed",
+  "reduction",
+  "intake",
+  "lift",
+  "power",
+  "can",
+  "air",
+  "voltage",
+  "lifecycle",
+  "pid",
+  "swerve",
+  "fusion",
+];

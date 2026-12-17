@@ -149,7 +149,10 @@ function network() {
     const curve = new T.CatmullRomCurve3(pts.map(vec));
     const material = new T.MeshBasicMaterial();
     const path = new T.Mesh(new T.TubeGeometry(curve, 48, 0.155, 8, false), material);
-    const bead = new T.Mesh(new T.SphereGeometry(0.43, 14, 10), new T.MeshBasicMaterial({ color: 0xffffff }));
+    const bead = new T.Mesh(
+      new T.SphereGeometry(0.43, 14, 10),
+      new T.MeshBasicMaterial({ color: 0xffffff }),
+    );
     g.add(path, bead);
     const end = new T.Mesh(new T.SphereGeometry(0.53, 14, 10), material);
     end.position.copy(vec(pts.at(-1)!));
@@ -297,7 +300,8 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
       m.transparent = m.opacity < 1;
       m.depthWrite = !m.transparent;
       m.wireframe = wire;
-      if (m.emissive) m.emissive.set(selected ? next.diagnostic>=0?0xda5000:0x231666 : 0).multiplyScalar(0.38);
+      if (m.emissive)
+        m.emissive.set(selected ? (next.diagnostic >= 0 ? 0xda5000 : 0x231666) : 0).multiplyScalar(0.38);
       if (m.name === "fabric") m.color.set(next.red ? "#ed2437" : "#184ede");
       if (m.name === "binding") m.color.set(next.red ? "#a21629" : "#1137a3");
       mesh.renderOrder = m.transparent ? 1 : 0;
@@ -383,15 +387,20 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
         const x = Math.round(((project.x + 1) * width) / 2),
           y = Math.round(((1 - project.y) * height) / 2);
         // Assign label lanes independently of the projected anchors so orbiting never stacks labels.
-        const ids=width<570?[5,1,3]:[5,4,2,1,3];
-        const lane=ids.indexOf(i);
-        pin.style.display=lane<0?"none":"";
-        const px=lane%2?width-91:91;
-        const py=width<570 ? lane===0?40:height-(lane===1?90:34) : 40+lane*(height-80)/(ids.length-1);
-        pin.style.transform="translate("+px+"px,"+py+"px) translate(-50%,-50%)";
-        const leader=pin.querySelector("i")!;
-        leader.style.width=Math.hypot(x-px,y-py)+"px";
-        leader.style.transform="rotate("+Math.atan2(y-py,x-px)+"rad)";
+        const ids = width < 570 ? [5, 1, 3] : [5, 4, 2, 1, 3];
+        const lane = ids.indexOf(i);
+        pin.style.display = lane < 0 ? "none" : "";
+        const px = lane % 2 ? width - 91 : 91;
+        const py =
+          width < 570
+            ? lane === 0
+              ? 40
+              : height - (lane === 1 ? 90 : 34)
+            : 40 + (lane * (height - 80)) / (ids.length - 1);
+        pin.style.transform = "translate(" + px + "px," + py + "px) translate(-50%,-50%)";
+        const leader = pin.querySelector("i")!;
+        leader.style.width = Math.hypot(x - px, y - py) + "px";
+        leader.style.transform = "rotate(" + Math.atan2(y - py, x - px) + "rad)";
       });
   }
   const resize = new ResizeObserver(() => {
@@ -411,20 +420,28 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
   orbit.addEventListener("start", () => {
     move = false;
   });
-  canvas.tabIndex=0;
-  canvas.setAttribute("aria-label","Robot. Arrow keys orbit, plus and minus zoom. Escape clears selection.");
-  canvas.onkeydown=e=>{
-    if(e.key==="Escape"){select(-1);return}
-    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","=","+","-"].includes(e.key))return;
-    e.preventDefault(); move=false;
-    const sphere=new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
-    if(e.key.startsWith("Arrow")){
-      sphere.theta+=e.key==="ArrowLeft"?-.13:e.key==="ArrowRight"?.13:0;
-      sphere.phi+=e.key==="ArrowUp"?-.1:e.key==="ArrowDown"?.1:0;
-    }else sphere.radius*=e.key==="-"?1.21:.83;
+  canvas.tabIndex = 0;
+  canvas.setAttribute(
+    "aria-label",
+    "Robot. Arrow keys orbit, plus and minus zoom. Escape clears selection.",
+  );
+  canvas.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      select(-1);
+      return;
+    }
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "=", "+", "-"].includes(e.key)) return;
+    e.preventDefault();
+    move = false;
+    const sphere = new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
+    if (e.key.startsWith("Arrow")) {
+      sphere.theta += e.key === "ArrowLeft" ? -0.13 : e.key === "ArrowRight" ? 0.13 : 0;
+      sphere.phi += e.key === "ArrowUp" ? -0.1 : e.key === "ArrowDown" ? 0.1 : 0;
+    } else sphere.radius *= e.key === "-" ? 1.21 : 0.83;
     camera.position.setFromSpherical(sphere.makeSafe()).add(orbit.target);
-    orbit.update();invalidate();
-  }
+    orbit.update();
+    invalidate();
+  };
   let start = [0, 0];
   canvas.onpointerdown = (e) => {
     start = [e.clientX, e.clientY];

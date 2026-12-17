@@ -1,6 +1,11 @@
-import {manual,docs} from "./types";
-export const slug=["bumpers","can","ratio","camera"];
-export const sources=[manual,docs+"docs/hardware/hardware-basics/can-wiring-basics.html",docs+"docs/software/kinematics-and-odometry/swerve-drive-odometry.html",docs+"docs/software/advanced-controls/state-space/state-space-pose-estimators.html"];
+import { manual, docs } from "./types";
+export const slug = ["bumpers", "can", "ratio", "camera"];
+export const sources = [
+  manual,
+  docs + "docs/hardware/hardware-basics/can-wiring-basics.html",
+  docs + "docs/software/kinematics-and-odometry/swerve-drive-odometry.html",
+  docs + "docs/software/advanced-controls/state-space/state-space-pose-estimators.html",
+];
 export const trials = [
   {
     system: 1,
@@ -46,4 +51,3 @@ export const trials = [
     fixed: "The tag is centered and the mount agrees with the transform.",
   },
 ];
-

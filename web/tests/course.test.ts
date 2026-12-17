@@ -1,46 +1,126 @@
-import {test} from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import {z} from "zod";
-import {lessons,originalIds} from "../data/curriculum";
-import {labs} from "../data/exercises";
-import {forms,tests,bank} from "../data/bank";
-import {steps,skills} from "../data/types";
-import {empty,eligible,schema,percent,readProgress,migrate,key,legacy} from "../data/progress";
-const text=z.string().trim().min(1);
-const urls=z.array(z.url({protocol:/^https$/})).min(1);
-const exercise=z.object({id:text,title:text,signature:text,params:z.array(text),starter:text,solution:text,broken:text,diagnostic:text,hints:z.array(text).min(2),source:urls,tests:z.array(z.object({input:z.string(),expected:z.number(),hidden:z.boolean()})).min(2)});
-const lesson=z.object({id:text,title:text,goal:text,concept:text,annotate:text,mistake:text,track:z.int().min(0).max(3),system:z.int().min(0).max(5),skill:z.enum(skills),question:text,options:z.array(text).min(2),answer:z.int().nonnegative(),why:text,minutes:z.array(z.int().positive()),source:urls,exercise:exercise.optional()});
-test("lesson files and activities satisfy the course schema",()=>{
- assert.equal(lessons.length,36);assert.equal(lessons.filter(l=>l.track===3).length,24);
- for(const l of lessons){lesson.parse(l);assert.equal(l.minutes.length,steps(l).length);assert(l.options[l.answer]);assert(l.track===0||l.exercise)}
- const all=[...labs,...lessons.flatMap(l=>l.exercise?[l.exercise]:[]),...forms.A.concat(forms.B).flatMap(item=>item.exercise?[item.exercise]:[])];
- assert.equal(new Set(all.map(e=>e.id)).size,46);
- for(const ex of all){exercise.parse(ex);assert(ex.tests.some(t=>t.hidden)&&ex.tests.some(t=>!t.hidden));assert.notEqual(ex.solution,ex.broken)}
+import { z } from "zod";
+import { lessons, originalIds } from "../data/curriculum";
+import { labs } from "../data/exercises";
+import { forms, tests, bank } from "../data/bank";
+import { steps, skills } from "../data/types";
+import { empty, eligible, schema, percent, readProgress, migrate, key, legacy } from "../data/progress";
+const text = z.string().trim().min(1);
+const urls = z.array(z.url({ protocol: /^https$/ })).min(1);
+const exercise = z.object({
+  id: text,
+  title: text,
+  signature: text,
+  params: z.array(text),
+  starter: text,
+  solution: text,
+  broken: text,
+  diagnostic: text,
+  hints: z.array(text).min(2),
+  source: urls,
+  tests: z.array(z.object({ input: z.string(), expected: z.number(), hidden: z.boolean() })).min(2),
 });
-test("parallel forms use unique items with matched tags and difficulty",()=>{
- const map=(f:typeof forms.A)=>f.map(i=>[i.skill,i.bloom,i.type,i.difficulty]);
- assert.deepEqual(map(forms.A),map(forms.B));
- assert.equal(new Set(forms.A.concat(forms.B).map(i=>i.stem)).size,24);
- const items=tests.flatMap(t=>bank(t,"A"));
- assert.equal(new Set(items.map(q=>q.id)).size,items.length);
- for(const item of items){
- assert(lessons.some(l=>l.id===item.lesson));assert(item.answer&&item.explanation);urls.parse([item.source]);
- if(item.type==="write")exercise.parse(item.exercise)
- }
- for(const form of ["A","B"] as const){
- const p=empty(form);
- p.history=tests.map(test=>({test,at:1,answers:bank(test,form).map(q=>({item:q.id,skill:q.skill,ok:true,ms:200,confidence:3,choice:q.answer,attempt:1}))}));
- assert.deepEqual(readProgress(JSON.stringify(p)),p)
- }
+const lesson = z.object({
+  id: text,
+  title: text,
+  goal: text,
+  concept: text,
+  annotate: text,
+  mistake: text,
+  track: z.int().min(0).max(3),
+  system: z.int().min(0).max(5),
+  skill: z.enum(skills),
+  question: text,
+  options: z.array(text).min(2),
+  answer: z.int().nonnegative(),
+  why: text,
+  minutes: z.array(z.int().positive()),
+  source: urls,
+  exercise: exercise.optional(),
 });
-test("migration preserves pilot records and all original mappings",()=>{
- const old:Record<string,string>={[legacy[0]]:'[{"passed":true,"hints":2,"attempts":4}]',[legacy[1]]:"0",[legacy[2]]:JSON.stringify({passed:originalIds.map((_,i)=>i),repairs:[0,1]})};
- const store={getItem:(k:string)=>old[k]??null};
- const p=migrate(store,"B");assert.deepEqual(p.lessonsCompleted,originalIds);assert.deepEqual(p.pitCleared,["bumpers","can"]);assert.equal(p.hintsUsed.match,2);assert.equal(p.attempts.match,4);assert.equal(percent(p),37);
- assert(!eligible(p));p.labsPassed=labs.slice(0,3).map(e=>e.id);assert(eligible(p));
- old[key]=JSON.stringify(p);assert.deepEqual(migrate(store,"A"),p)
+test("lesson files and activities satisfy the course schema", () => {
+  assert.equal(lessons.length, 36);
+  assert.equal(lessons.filter((l) => l.track === 3).length, 24);
+  for (const l of lessons) {
+    lesson.parse(l);
+    assert.equal(l.minutes.length, steps(l).length);
+    assert(l.options[l.answer]);
+    assert(l.track === 0 || l.exercise);
+  }
+  const all = [
+    ...labs,
+    ...lessons.flatMap((l) => (l.exercise ? [l.exercise] : [])),
+    ...forms.A.concat(forms.B).flatMap((item) => (item.exercise ? [item.exercise] : [])),
+  ];
+  assert.equal(new Set(all.map((e) => e.id)).size, 46);
+  for (const ex of all) {
+    exercise.parse(ex);
+    assert(ex.tests.some((t) => t.hidden) && ex.tests.some((t) => !t.hidden));
+    assert.notEqual(ex.solution, ex.broken);
+  }
 });
-test("invalid backups cannot pass validation",()=>{
- const p=empty();for(const patch of [{version:2},{name:"a"},{steps:{inspection:3}},{lastVisited:"//evil"},{lessonsCompleted:["nope"]},{labsPassed:["match","match"]},{history:[{answers:[],at:1,test:"pre"}]}])assert(!schema.safeParse({...p,...patch}).success);
- assert.throws(()=>readProgress("{"));assert.equal(percent(p),0)
+test("parallel forms use unique items with matched tags and difficulty", () => {
+  const map = (f: typeof forms.A) => f.map((i) => [i.skill, i.bloom, i.type, i.difficulty]);
+  assert.deepEqual(map(forms.A), map(forms.B));
+  assert.equal(new Set(forms.A.concat(forms.B).map((i) => i.stem)).size, 24);
+  const items = tests.flatMap((t) => bank(t, "A"));
+  assert.equal(new Set(items.map((q) => q.id)).size, items.length);
+  for (const item of items) {
+    assert(lessons.some((l) => l.id === item.lesson));
+    assert(item.answer && item.explanation);
+    urls.parse([item.source]);
+    if (item.type === "write") exercise.parse(item.exercise);
+  }
+  for (const form of ["A", "B"] as const) {
+    const p = empty(form);
+    p.history = tests.map((test) => ({
+      test,
+      at: 1,
+      answers: bank(test, form).map((q) => ({
+        item: q.id,
+        skill: q.skill,
+        ok: true,
+        ms: 200,
+        confidence: 3,
+        choice: q.answer,
+        attempt: 1,
+      })),
+    }));
+    assert.deepEqual(readProgress(JSON.stringify(p)), p);
+  }
+});
+test("migration preserves pilot records and all original mappings", () => {
+  const old: Record<string, string> = {
+    [legacy[0]]: '[{"passed":true,"hints":2,"attempts":4}]',
+    [legacy[1]]: "0",
+    [legacy[2]]: JSON.stringify({ passed: originalIds.map((_, i) => i), repairs: [0, 1] }),
+  };
+  const store = { getItem: (k: string) => old[k] ?? null };
+  const p = migrate(store, "B");
+  assert.deepEqual(p.lessonsCompleted, originalIds);
+  assert.deepEqual(p.pitCleared, ["bumpers", "can"]);
+  assert.equal(p.hintsUsed.match, 2);
+  assert.equal(p.attempts.match, 4);
+  assert.equal(percent(p), 37);
+  assert(!eligible(p));
+  p.labsPassed = labs.slice(0, 3).map((e) => e.id);
+  assert(eligible(p));
+  old[key] = JSON.stringify(p);
+  assert.deepEqual(migrate(store, "A"), p);
+});
+test("invalid backups cannot pass validation", () => {
+  const p = empty();
+  for (const patch of [
+    { version: 2 },
+    { name: "a" },
+    { steps: { inspection: 3 } },
+    { lastVisited: "//evil" },
+    { lessonsCompleted: ["nope"] },
+    { labsPassed: ["match", "match"] },
+    { history: [{ answers: [], at: 1, test: "pre" }] },
+  ])
+    assert(!schema.safeParse({ ...p, ...patch }).success);
+  assert.throws(() => readProgress("{"));
+  assert.equal(percent(p), 0);
 });

@@ -1,7 +1,16 @@
-import {docs,api} from "./types";
-export const projectSources=[docs+"docs/software/commandbased/structuring-command-based-project.html",docs+"docs/software/commandbased/command-scheduler.html",docs+"docs/software/wpilib-tools/robot-simulation/unit-testing.html",api+"wpilibj/RobotBase.html",api+"wpilibj2/command/Subsystem.html",api+"wpilibj2/command/button/CommandXboxController.html",api+"wpilibj2/command/button/Trigger.html","https://docs.junit.org/5.11.4/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html"];
-export const files:Record<string,string>={
-"Main.java":`package frc.robot;
+import { docs, api } from "./types";
+export const projectSources = [
+  docs + "docs/software/commandbased/structuring-command-based-project.html",
+  docs + "docs/software/commandbased/command-scheduler.html",
+  docs + "docs/software/wpilib-tools/robot-simulation/unit-testing.html",
+  api + "wpilibj/RobotBase.html",
+  api + "wpilibj2/command/Subsystem.html",
+  api + "wpilibj2/command/button/CommandXboxController.html",
+  api + "wpilibj2/command/button/Trigger.html",
+  "https://docs.junit.org/5.11.4/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html",
+];
+export const files: Record<string, string> = {
+  "Main.java": `package frc.robot;
 import edu.wpi.first.wpilibj.RobotBase;
 
 public final class Main {
@@ -9,7 +18,7 @@ public final class Main {
         RobotBase.startRobot(Robot::new);
     }
 }`,
-"Robot.java":`package frc.robot;
+  "Robot.java": `package frc.robot;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
@@ -21,7 +30,7 @@ public final class Robot extends TimedRobot {
         CommandScheduler.getInstance().run();
     }
 }`,
-"RobotContainer.java":`package frc.robot;
+  "RobotContainer.java": `package frc.robot;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public final class RobotContainer {
@@ -32,7 +41,7 @@ public final class RobotContainer {
         pad.a().whileTrue(intake.collect());
     }
 }`,
-"Intake.java":`package frc.robot;
+  "Intake.java": `package frc.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -51,7 +60,7 @@ public final class Intake extends SubsystemBase {
         );
     }
 }`,
-"Roller.java":`package frc.robot;
+  "Roller.java": `package frc.robot;
 
 final class Roller {
     static final double DUTY = 0.6;
@@ -60,7 +69,7 @@ final class Roller {
         return blocked ? 0 : DUTY;
     }
 }`,
-"RollerTest.java":`package frc.robot;
+  "RollerTest.java": `package frc.robot;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -72,5 +81,5 @@ class RollerTest {
     @Test void runsWhenClear() {
         assertEquals(0.6, Roller.output(false), 1e-9);
     }
-}`
+}`,
 };

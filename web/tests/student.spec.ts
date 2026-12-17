@@ -1,41 +1,79 @@
-import {test,expect} from "@playwright/test";
-import {key} from "../data/progress";
-import {labs} from "../data/exercises";
-for(const width of [1440,390])test("five student tasks "+width,async({page})=>{
- await page.setViewportSize({width,height:860});
- const click=async(label:string)=>page.getByText(label,{exact:true}).first().click();
- page.on("pageerror",e=>console.log("ERROR",e.message));
- await page.goto("./");
- await click("AP CSA");await click("Start pre-test");await click("Begin");
- for(let i=0;i<12;i++){await click("I don’t know");await page.locator("fieldset button").first().click();await click("Submit answer")}
- await click("View study plan");
- await page.getByText("Frame and bumper inspection",{exact:true}).first().click();
- await click("Next step →");
- for(const text of ["Form the starting configuration","Measure the fixed perimeter","Check the height against R104","Verify both weight configurations"])await click(text);
- await click("Next step →");await click("116 lb under R103");await expect(page.getByText(/Lesson complete/)).toBeVisible();
- await click("Progress");await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
- await page.reload();await click("Resume");await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
- await page.goBack();await expect(page.locator("h1")).toHaveText("Progress");await page.goForward();await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
- await click("Coding lab");await click("1. Match wheel power");
- await click("Run");await expect(page.getByText(/Check the failing rows/)).toBeVisible({timeout:35000});
- await page.locator(".cm-content").fill(labs[0].solution);
- await click("Run");await expect(page.getByText("All cases passed.")).toBeVisible({timeout:35000});
- await click("Settings & data");await click("Preview JSON");const download=page.waitForEvent("download");await click("Download JSON");
- const path=await (await download).path();
- await click("Clear all data");await click("Confirm clear");
- const file=page.locator("input[type=file]");
- await file.setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
- await expect(page.getByText(/Invalid backup/)).toBeVisible();
- await file.setInputFiles(path);await page.getByText(/Replace progress/).click();await page.reload();
- const data=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),key);
- expect(data.labsPassed).toEqual(["match"]);expect(data.history[0].answers.length).toBe(12);expect(data.lessonsCompleted).toEqual(["inspection"])
+import { test, expect } from "@playwright/test";
+import { key } from "../data/progress";
+import { labs } from "../data/exercises";
+for (const width of [1440, 390])
+  test("five student tasks " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 860 });
+    const click = async (label: string) => page.getByText(label, { exact: true }).first().click();
+    page.on("pageerror", (e) => console.log("ERROR", e.message));
+    await page.goto("./");
+    await click("AP CSA");
+    await click("Start pre-test");
+    await click("Begin");
+    for (let i = 0; i < 12; i++) {
+      await click("I don’t know");
+      await page.locator("fieldset button").first().click();
+      await click("Submit answer");
+    }
+    await click("View study plan");
+    await page.getByText("Frame and bumper inspection", { exact: true }).first().click();
+    await click("Next step →");
+    for (const text of [
+      "Form the starting configuration",
+      "Measure the fixed perimeter",
+      "Check the height against R104",
+      "Verify both weight configurations",
+    ])
+      await click(text);
+    await click("Next step →");
+    await click("116 lb under R103");
+    await expect(page.getByText(/Lesson complete/)).toBeVisible();
+    await click("Progress");
+    await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
+    await page.reload();
+    await click("Resume");
+    await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("h1")).toHaveText("Progress");
+    await page.goForward();
+    await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
+    await click("Coding lab");
+    await click("1. Match wheel power");
+    await click("Run");
+    await expect(page.getByText(/Check the failing rows/)).toBeVisible({ timeout: 35000 });
+    await page.locator(".cm-content").fill(labs[0].solution);
+    await click("Run");
+    await expect(page.getByText("All cases passed.")).toBeVisible({ timeout: 35000 });
+    await click("Settings & data");
+    await click("Preview JSON");
+    const download = page.waitForEvent("download");
+    await click("Download JSON");
+    const path = await (await download).path();
+    await click("Clear all data");
+    await click("Confirm clear");
+    const file = page.locator("input[type=file]");
+    await file.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+    await expect(page.getByText(/Invalid backup/)).toBeVisible();
+    await file.setInputFiles(path);
+    await page.getByText(/Replace progress/).click();
+    await page.reload();
+    const data = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+    expect(data.labsPassed).toEqual(["match"]);
+    expect(data.history[0].answers.length).toBe(12);
+    expect(data.lessonsCompleted).toEqual(["inspection"]);
+  });
+test("keyboard only lesson and skip warning", async ({ page }) => {
+  await page.goto("test/pre/");
+  await page.getByText("Skip pre-test").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("learn/safety/inspection/");
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect(page.getByText("Arrange the steps")).toBeVisible();
+  await page.keyboard.press("Alt+ArrowRight");
+  const target = page.getByRole("button", { name: "116 lb under R103" });
+  for (let n = 0; n < 45 && !(await target.evaluate((e) => document.activeElement === e)); n++)
+    await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
 });
-test("keyboard only lesson and skip warning",async({page})=>{
- await page.goto("test/pre/");await page.getByText("Skip pre-test").click();await expect(page.getByRole("dialog")).toBeVisible();await page.keyboard.press("Escape");
- await page.goto("learn/safety/inspection/");
- await page.keyboard.press("Alt+ArrowRight");await expect(page.getByText("Arrange the steps")).toBeVisible();
- await page.keyboard.press("Alt+ArrowRight");
- const target=page.getByRole("button",{name:"116 lb under R103"});
- for(let n=0;n<45&&!await target.evaluate(e=>document.activeElement===e);n++)await page.keyboard.press("Tab");
- await page.keyboard.press("Enter");await expect(page.getByText(/Checkpoint passed/)).toBeVisible()
-})

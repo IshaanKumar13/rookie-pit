@@ -1,8 +1,8 @@
 const paths: Record<string, string> = {
-  home:"m3 11 9-8 9 8v10h-7v-7h-4v7H3z",
-  chart:"M4 4v16h17M9 16v-5m5 5V6m5 10V9",
-  help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.2",
-  search:"M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0m-2 5 6 6",
+  home: "m3 11 9-8 9 8v10h-7v-7h-4v7H3z",
+  chart: "M4 4v16h17M9 16v-5m5 5V6m5 10V9",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.2",
+  search: "M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0m-2 5 6 6",
   pointer: "M4 3l16.5 8.1-7 2.1-3.6 7.6zM14 14l6 6",
   zoom: "M12 5v14M5 12h14",
   minus: "M5 12h14",

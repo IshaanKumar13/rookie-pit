@@ -21,7 +21,6 @@ type Props = {
   inspect: (id: number) => void;
   children: ReactNode;
   challenge: boolean;
-
 };
 
 export function Slider({
@@ -97,7 +96,6 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
     expand(false);
   }, [challenge]);
   function pick(id: number) {
-
     expand(false);
     inspect(id);
   }
@@ -105,7 +103,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
     click.current = pick;
     engine.current?.refresh(s);
   }, [s, inspect]);
-  const [used,mark]=useState(false);
+  const [used, mark] = useState(false);
   const pins = !challenge && s.mode === "Inspect" && s.focus < 0;
   function setMode(mode: Mode) {
     change({ ...initial, mode, red: s.red, reset: s.reset + 1 });
@@ -146,15 +144,16 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
             />
           </div>
         </div>
-        <div className="world" onPointerDown={()=>mark(true)} onKeyDown={()=>mark(true)} onWheel={()=>mark(true)}>
+        <div
+          className="world"
+          onPointerDown={() => mark(true)}
+          onKeyDown={() => mark(true)}
+          onWheel={() => mark(true)}
+        >
           <div className="ground">
             <div />
           </div>
-          <div
-            className="viewport"
-            ref={host}
-            
-          >
+          <div className="viewport" ref={host}>
             {systems.map(({ name }, i) => (
               <button
                 className="pin"
@@ -164,7 +163,8 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
                 onClick={() => pick(i)}
                 aria-label={"Inspect " + name}
               >
-                <i/><span>{name}</span>
+                <i />
+                <span>{name}</span>
               </button>
             ))}
             {error && (
@@ -177,7 +177,11 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
           <div className="tools">
             <Tool icon="zoom" label="Zoom in" onClick={() => engine.current?.zoom(0.83)} />
             <Tool icon="minus" label="Zoom out" onClick={() => engine.current?.zoom(1.21)} />
-            <Tool icon="reset" label="Reset camera" onClick={() => change({ view: 0, reset: s.reset + 1 })} />
+            <Tool
+              icon="reset"
+              label="Reset camera"
+              onClick={() => change({ view: 0, reset: s.reset + 1 })}
+            />
           </div>
           {s.mode === "Power & CAN" && (
             <div className="legend glass">
@@ -188,7 +192,10 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
             </div>
           )}
         </div>
-        <div className="hint" style={{opacity:used?0:1}}><span className="mouse">Drag to orbit · Scroll to zoom</span><span className="touch">Swipe to orbit · Pinch to zoom</span></div>
+        <div className="hint" style={{ opacity: used ? 0 : 1 }}>
+          <span className="mouse">Drag to orbit · Scroll to zoom</span>
+          <span className="touch">Swipe to orbit · Pinch to zoom</span>
+        </div>
         <div className="toolbar glass">
           <Icon name="layers" size={21} />
           <Slider
