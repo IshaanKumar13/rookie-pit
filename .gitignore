@@ -13,3 +13,14 @@ Thumbs.db
 # Local secrets
 .env
 .env.*
+*.jar
+desktop/build/
+desktop/lib/
+dist/
+web/public/java/
+web/public/desktop/
+web/public/preview.png
+web/public/icon-*.png
+web/test-results/
+web/playwright-report/
+web/.lighthouseci/
