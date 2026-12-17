@@ -30,5 +30,6 @@ export const steps=(l:Lesson)=>l.exercise?["Read","Predict","Modify","Debug","Ch
 export function sourceFiles(ex:Exercise,code:string){
  // Use the exact same class and calls in the browser, desktop exercise pack and javac checks.
  const calls=ex.tests.map(({input},i)=>'try { System.out.println("case'+i+'="+Solution.solve('+input+')); } catch (Throwable t) { System.out.println("case'+i+'=error"); }');
+ if(ex.id==="capstone") calls.unshift("Solution.Intake probe = new Solution.Intake(); edu.wpi.first.wpilibj2.command.Command action = probe.collect(false); if(!action.getRequirements().contains(probe)) throw new AssertionError(); edu.wpi.first.wpilibj2.command.CommandScheduler.getInstance().schedule(action); edu.wpi.first.wpilibj2.command.CommandScheduler.getInstance().run(); if(Math.abs(probe.read()-.6)>1e-6) throw new AssertionError(); action.cancel(); if(probe.read()!=0) throw new AssertionError();");
  return {"Solution.java":code,"Grade.java":"public class Grade { public static void main(String[] args) {\n"+calls.join("\n")+"\n} }"};
 }

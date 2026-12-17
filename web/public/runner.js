@@ -12,7 +12,7 @@ self.onmessage=async({data})=>{
   compiler.setSdk(sdk); compiler.setTeaVMClasslib(lib);
   const errors=[];
   compiler.onDiagnostic(d=>{if(d.severity==="error")errors.push({line:d.lineNumber,column:d.columnNumber,message:d.message})});
-  for(const [file,code] of Object.entries(data))compiler.addSourceFile(file,code);
+  for(const [file,code] of Object.entries(data))compiler.addSourceFile(file.split("/").pop(),code);
   if(!compiler.compile()||!await compiler.generateWebAssembly({outputName:"program",mainClass:"Grade",strictMode:true})){
     self.postMessage({errors:errors.length?errors:[{message:"Could not compile. Check the class and method signature."}]});return;
   }
