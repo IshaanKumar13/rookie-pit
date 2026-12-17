@@ -1,4 +1,8 @@
 const paths: Record<string, string> = {
+  home:"m3 11 9-8 9 8v10h-7v-7h-4v7H3z",
+  chart:"M4 4v16h17M9 16v-5m5 5V6m5 10V9",
+  help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.2",
+  search:"M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0m-2 5 6 6",
   pointer: "M4 3l16.5 8.1-7 2.1-3.6 7.6zM14 14l6 6",
   zoom: "M12 5v14M5 12h14",
   minus: "M5 12h14",
@@ -41,26 +45,6 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
       aria-hidden="true"
     >
       <path d={paths[name]} />
-    </svg>
-  );
-}
-export function Logo() {
-  return (
-    <svg aria-hidden="true" width="37" height="38" viewBox="0 0 38 38">
-      <defs>
-        <linearGradient id="top" x2=".9" y2=".8">
-          <stop stopColor="#b8adff" />
-          <stop offset="1" stopColor="#7855ff" />
-        </linearGradient>
-        <linearGradient id="side" x2=".8" y2=".9">
-          <stop stopColor="#9f86ff" />
-          <stop offset="1" stopColor="#4930d6" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#top)" d="M19 1 36 10 19 20 2 10Z" />
-      <path fill="url(#side)" d="M2 10 19 20V37L2 27Z" />
-      <path fill="#4d33c7" d="M19 20 36 10V27L19 37Z" />
-      <path fill="white" d="m19 7 7.8 4.2-7.8 4.5-7.8-4.5Zm-12 11 7.7 4.5v5L7 23Z" />
     </svg>
   );
 }
