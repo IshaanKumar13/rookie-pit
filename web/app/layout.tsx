@@ -1,6 +1,27 @@
+import localFont from "next/font/local";
 import { base } from "@/data/versions";
 import Shell from "@/components/Shell";
+import "../design/tokens.css";
 import "./globals.css";
+
+const sourceSans3 = localFont({
+  src: "../design/fonts/SourceSans3.woff2",
+  variable: "--source-sans-3",
+  weight: "400 700",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: false,
+});
+const sourceCodePro = localFont({
+  src: "../design/fonts/SourceCodePro.woff2",
+  variable: "--source-code-pro",
+  weight: "400 700",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+  adjustFontFallback: false,
+  preload: false,
+});
+
 const title = "Rookie Pit · Java for FRC";
 const description =
   "Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab.";
@@ -15,7 +36,7 @@ export const metadata = {
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={sourceSans3.variable + " " + sourceCodePro.variable}>
       <body>
         <noscript>Enable JavaScript to run lessons, save progress and explore the robot.</noscript>
         <Shell>{children}</Shell>
