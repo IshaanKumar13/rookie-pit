@@ -1,5 +1,6 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
+import DrivePlot from "./DrivePlot";
 import {basicSetup} from "codemirror";
 import {EditorView} from "@codemirror/view";
 import {java} from "@codemirror/lang-java";
@@ -18,6 +19,7 @@ function Visual({ex,result}:{ex:Exercise;result:string[]}){
  const scale=126/Math.max(1,Math.abs(x),Math.abs(target));
  const phases=["initialize() — reserve the subsystem","execute() — write the output","isFinished() — test the stop condition","end(false) — release ownership"];
  return <><label>Plot case <select value={index} onChange={e=>select(+e.target.value)}>{ex.tests.map((t,i)=><option key={i} value={i}>{i+1}</option>)}</select></label>
+ {["match","turn","drift"].includes(ex.id)&&<DrivePlot left={ex.id==="match"?.4:Number(ex.tests[index].input)} right={ex.id==="drift"?x*.8:x}/>}
  <svg viewBox="0 0 340 80" role="img" aria-label={"Output "+x+" versus expected "+target}>
  <path d="M10 40H330 M170 8v60" stroke="#8291af"/><path d={"M"+(170+scale*target)+" 6v65"} stroke="#106f43" strokeWidth="3" strokeDasharray="4 3"/>
  <g style={{transform:"translate("+(170+x*scale)+"px,40px)",transition:"transform .55s"}}><rect x="-14" y="-11" width="28" height="22" fill="#304cc0"/><path d="M-12 -12h9m6 0h9m-24 24h9m6 0h9" stroke="#18243d" strokeWidth="5"/></g></svg>
@@ -38,16 +40,17 @@ export function PID(){
  <svg role="img" aria-label="Setpoint at one meter and simulated lift height" viewBox="0 0 340 180"><path d="M0 92H340" stroke="#137140" strokeDasharray="5 3"/><polyline points={points.join(" ")} fill="none" stroke="#304cc0" strokeWidth={2}/></svg>
  <small>Green target · Blue height · Final {x.toFixed(2)} m. Simplified damped mass with capped input.</small></div>
 }
-export default function Java({ex,debug=false,assessment=false,onResult}:{ex:Exercise;debug?:boolean;assessment?:boolean;onResult:(pass:boolean)=>void}){
+export default function Java({ex,debug=false,assessment=false,onResult}:{ex:Exercise;debug?:boolean;assessment?:boolean;onResult:(pass:boolean,finished?:boolean)=>void}){
  const host=useRef<HTMLDivElement>(null),editor=useRef<EditorView|null>(null),worker=useRef<Worker|null>(null);
  const {p,update}=useCourse();
  const [out,show]=useState<Result>(),[busy,run]=useState(false),[hint,reveal]=useState(0);
+ // The capstone removes the scaffold after students have practiced individual methods.
  const starter=debug?ex.broken:ex.id==="capstone"?"":ex.starter;
  const live=useRef(onResult);live.current=onResult;
  useEffect(()=>{
   const view=new EditorView({doc:starter,parent:host.current!,extensions:[basicSetup,java(),EditorView.lineWrapping,EditorView.contentAttributes.of({"aria-label":"Java source",spellcheck:"false",autocapitalize:"off"}),EditorView.updateListener.of(v=>{if(v.docChanged){show(undefined);live.current(false)}})]});
   editor.current=view;
-  return ()=>{worker.current?.terminate();view.destroy()}
+  return ()=>{worker.current?.terminate();worker.current=null;view.destroy()}
  },[starter]);
  function replace(value:string){const v=editor.current!;v.dispatch({changes:{from:0,to:v.state.doc.length,insert:value}});v.focus()}
  function execute(){
@@ -66,7 +69,7 @@ export default function Java({ex,debug=false,assessment=false,onResult}:{ex:Exer
     return {from,to:Math.min(from+1,line.to),severity:"error",message:e.message}
    })));
    if(!assessment)update(p=>({...p,attempts:{...p.attempts,[ex.id]:(p.attempts[ex.id]||0)+1}}));
-   onResult(ex.tests.every((t,i)=>passes(data.result?.[i],t.expected)))
+   onResult(ex.tests.every((t,i)=>passes(data.result?.[i],t.expected)),true)
   }
   w.onmessage=e=>finish(e.data);w.onerror=()=>finish({errors:[{message:"This browser could not load the Java compiler. Try a current browser with WebAssembly GC or use the desktop pack."}]});
   w.postMessage({...stubs(code),...sourceFiles(ex,code)})
@@ -87,5 +90,5 @@ export default function Java({ex,debug=false,assessment=false,onResult}:{ex:Exer
  <div role="status">{busy&&"Compiling in this browser…"}{out?.errors.map((e,i)=><p key={i} className="error">{e.line?"Line "+e.line+" · ":""}{e.message}</p>)}{out?.result&&<p className={pass?"success":"error"}>{pass?"All cases passed.":"Check the failing rows. "+(assessment?"":ex.diagnostic)}</p>}</div>
  <table><thead><tr><th>Inputs</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody>{ex.tests.map((t,i)=>t.hidden&&!out?.result?<tr key={i}><td colSpan={4}>One more case revealed on run</td></tr>:<tr key={i}><td>{t.input||"()"}</td><td>{t.expected}</td><td>{out?.result?.[i]??"—"}</td><td>{!out?.result?"—":passes(out.result[i],t.expected)?"Pass":"Fail"}</td></tr>)}</tbody></table>
  {out?.result&&<Visual ex={ex} result={out.result}/>}
- {!assessment&&<div>{hint<3&&<button onClick={help}>{["Hint 1","Hint 2","Show solution · add to review"][hint]}</button>}{ex.hints.slice(0,hint).map(h=><p key={h}>{h}</p>)}{hint===3&&<p>Assisted · Practice again tomorrow.</p>}</div>}</div>
+ {!assessment&&<div>{hint<3&&<button disabled={busy} onClick={help}>{["Hint 1","Hint 2","Show solution · add to review"][hint]}</button>}{ex.hints.slice(0,hint).map(h=><p key={h}>{h}</p>)}{hint===3&&<p>Assisted · Practice again tomorrow.</p>}</div>}</div>
 }

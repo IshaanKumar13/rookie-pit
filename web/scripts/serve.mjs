@@ -13,4 +13,4 @@ createServer(async(req,res)=>{
  const data=await readFile(file);
  res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(data)
  }catch{res.writeHead(404,{"Content-Type":"text/html"});res.end(await readFile("out/404.html").catch(()=>"Build first"))}
-}).listen(3462,"127.0.0.1");
+}).listen(Number(process.env.PORT||3462),"127.0.0.1");

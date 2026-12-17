@@ -58,7 +58,7 @@ export default function Robot({fault}:{fault?:string}){
  {s.focus===4&&<label>Lift height <input type="range" min="0" max="1" step=".01" value={s.lift} onChange={e=>change({lift:+e.target.value})}/></label>}
  <h3>Related lessons</h3>{lessons.filter(l=>l.system===s.focus).map(l=><LessonLink key={l.id} id={l.id}/>)}</>:systems.map((sys,j)=>{
  const ls=lessons.filter(l=>l.system===j),todo=ls.filter(l=>!p.lessonsCompleted.includes(l.id));
- return <div className="system" key={j}><button onClick={()=>inspect(j)}>{sys.name}</button><small>{Object.values(sys.specs)[0]}</small><div className="between"><small>{ls.length-todo.length}/{ls.length} lessons complete</small><Link href={pathFor(todo[0]||ls[0])}>Learn →</Link></div></div>
+ return <div className="system" key={j}><button onClick={()=>inspect(j)}>{sys.name}</button><small>{Object.entries(sys.specs)[0].join(" · ")}</small><div className="between"><small>{ls.length-todo.length}/{ls.length} lessons complete</small><Link href={pathFor(todo[0]||ls[0])}>Learn →</Link></div></div>
  })}</>}
  </Explorer></>
 }

@@ -30,6 +30,7 @@ function Search(){
 export default function Shell({children}:{children:ReactNode}){
  const path=usePathname()||"/";
  const [p,set]=useState(()=>empty()),[ready,start]=useState(false),[error,warn]=useState(""),[focus,hide]=useState(false);
+ // Leave a damaged save untouched until the student explicitly imports or clears data.
  const writable=useRef(false);
  useEffect(()=>{
   try{set(migrate(localStorage,fresh()));writable.current=true}
@@ -51,10 +52,10 @@ export default function Shell({children}:{children:ReactNode}){
  return <State.Provider value={{p,update:set,replace,clear,ready,focus,toggle:()=>hide(!focus)}}>
  <a className="skip" href="#main">Skip to content</a>
  {!focus&&<header><div className="head"><Link href="/" className="brand"><img width="34" height="34" src={base+"/icon-mark.svg"} alt=""/>Rookie Pit</Link>
- <nav aria-label="Main">{nav.map(([url,title,icon])=><Link key={url} href={url} aria-current={active===url?"page":undefined}><Icon name={icon} size={18}/>{title}</Link>)}</nav>
- <div className="row actions"><Search/><Link className="ring" href="/progress" title={breakdown} aria-label={pct+"% complete. "+breakdown} style={{background:"conic-gradient(var(--accent) "+pct+"%,#dbe1ef 0)"}}><span>{pct}%</span></Link><Link className="btn primary" href={p.lastVisited||n.href}>Resume <Icon name="arrow" size={16}/></Link></div></div></header>}
+ <nav aria-label="Main">{nav.map(([url,title,icon])=><Link prefetch={false} key={url} href={url} aria-current={active===url?"page":undefined}><Icon name={icon} size={18}/>{title}</Link>)}</nav>
+ <div className="row actions"><Search/><Link className="ring" href="/progress" title={breakdown} aria-label={pct+"% complete. "+breakdown} style={{background:"conic-gradient(var(--accent) "+pct+"%,#dbe1ef 0)"}}><span>{pct}%</span></Link><Link className="btn primary" prefetch={false} href={p.lastVisited||n.href}>Resume <Icon name="arrow" size={16}/></Link></div></div></header>}
  <main id="main" tabIndex={-1}>{error&&<p role="alert">{error} <Link href="/settings">Settings</Link></p>}{children}</main>
  {!focus&&<footer><span>Rookie Pit · FRC student pathway</span><Link href="/download">Desktop download</Link><Link href="/settings">Settings &amp; data</Link></footer>}
  </State.Provider>
 }
-export function LessonLink({id}:{id:string}){const l=lessons.find(x=>x.id===id)!;const {p}=useCourse();return <Link className="line" href={pathFor(l)}><span>{p.lessonsCompleted.includes(id)?"✓ ":""}{l.title}</span><small>{total(l)} min</small></Link>}
+export function LessonLink({id}:{id:string}){const l=lessons.find(x=>x.id===id)!;const {p}=useCourse();return <Link className="line" prefetch={false} href={pathFor(l)}><span>{p.lessonsCompleted.includes(id)?"✓ ":""}{l.title}</span><small>{total(l)} min</small></Link>}

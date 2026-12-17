@@ -7,7 +7,7 @@
     "dev": "pnpm prepareWeb && next dev",
     "build": "pnpm prepareWeb && next build --webpack",
     "typecheck": "tsc --noEmit",
-    "prepareWeb": "node scripts/assets.mjs && node scripts/compiler.mjs",
+    "prepareWeb": "node scripts/prepare.mjs",
     "lint": "eslint app components data scripts tests public/runner.js",
     "test": "node --import tsx --test tests/*.test.ts",
     "smoke": "playwright test",

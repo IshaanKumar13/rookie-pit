@@ -21,10 +21,10 @@ function Split({children}:{children:ReactNode[]}){
 }
 export function Lab({id}:{id:string}){
  const {p,update}=useCourse(),i=labs.findIndex(l=>l.id===id),ex=labs[i],passed=p.labsPassed.includes(id);
- const related=lessons.find(l=>l.skill===ex.skill&&l.exercise)!;
+ const related=lessons.find(l=>l.id===["wheel-speed","wheel-speed","bang","wheel-speed","sampling","odometry","intake","subsystem","lifecycle","bang","groups","chooser"][i])!;
  return <><Link href="/lab">Coding lab / Challenge {i+1}</Link><Split><><h1>{ex.title}</h1><p><Terms text={ex.goal}/></p><small>About 12 min · {ex.skill}</small>
  {passed&&<section className="note"><h2>Passed</h2><p>{ex.diagnostic}</p>{labs[i+1]?<Link className="btn primary" href={"/lab/"+labs[i+1].id}>Next · {labs[i+1].title}</Link>:<Link href="/lab">View lab summary</Link>}</section>}
- <p>Related lesson</p><Link href={pathFor(related)}>{related.title}</Link><p><a href={ex.source[0]}>Java reference</a></p><Link href="/download">Download desktop exercises</Link></>
+ <details><summary>Related lesson and downloads</summary><Link href={pathFor(related)}>{related.title}</Link><p><a href={ex.source[0]}>Java reference</a></p><Link href="/download">Download desktop exercises</Link></details></>
  <Java key={id} ex={ex} onResult={ok=>{if(ok)update(p=>({...p,labsPassed:unique(p.labsPassed,id)}))}}/></Split></>
 }
 function Arrange({l}:{l:Lesson}){
@@ -71,7 +71,7 @@ export function Study({id}:{id:string}){
  <Split><><h1>{l.title}</h1><p className="lead"><Terms text={l.goal}/></p>
  {step===0&&<><p><Terms text={l.concept}/></p><h3>What to watch for</h3><p>{l.mistake}</p></>}
  {mode==="Predict"&&<Predict l={l}/>}
- {mode==="Modify"&&<p>{l.annotate} Write your version in the editor.</p>}
+ {mode==="Modify"&&<p>{l.annotate} {l.id==="capstone"?"Declare public class Solution. Inside it, define public static class Intake, public Command collect(boolean blocked), public double read() and the solve method below. Use explicit imports from edu.wpi.first.wpilibj2.command.":"Write your version in the editor."}</p>}
  {mode==="Debug"&&<p>The starter has a bug. Run the tests, trace a failing input and fix the implementation.</p>}
  {mode==="Try"&&<p>{l.annotate}</p>}
  {mode==="Check"&&<Check l={l}/>}
@@ -79,5 +79,5 @@ export function Study({id}:{id:string}){
  <div className="row">{step>0?<button onClick={()=>go(step-1)}>Previous</button>:before?<Link href={pathFor(before)}>Previous lesson</Link>:null}{step<list.length-1&&<button className="primary" disabled={locked} onClick={()=>go(step+1)}>Next step →</button>}</div>
  {locked&&<p>Pass the Java tests to continue.</p>}
  <div className="row"><Link href={"/explorer/?part="+l.system}>View {systems[l.system].name} in 3D</Link>{l.source.map((url,i)=><a key={url} href={url}>Source {i+1}</a>)}</div></>
- <div key={mode}>{mode==="Modify"||mode==="Debug"?<Java ex={ex!} debug={mode==="Debug"} onResult={pass}/>:mode==="Try"||(!ex&&step===0)?<><h2>In the pit</h2><p>{l.annotate}</p>{mode==="Try"&&<Arrange l={l}/>}</>:mode==="Check"?<><h2>Review</h2><p>{l.concept}</p><Link href="/lab">Practice in the lab</Link></>:<><h2>Worked example</h2><pre tabIndex={0}>{ex?.solution}</pre><p>{l.annotate}</p>{l.track===3&&<Project/>}{l.order&&<Arrange l={l}/>}</>}{id==="pid"&&<PID/>}</div></Split></div></>
+ <div key={mode}>{mode==="Modify"||mode==="Debug"?<Java ex={ex!} debug={mode==="Debug"} onResult={ok=>pass(ok)}/>:mode==="Try"||(!ex&&step===0)?<><h2>In the pit</h2><p>{l.annotate}</p>{mode==="Try"&&<Arrange l={l}/>}</>:mode==="Check"?<><h2>Review</h2><p>{l.concept}</p><Link href="/lab">Practice in the lab</Link></>:<><h2>Worked example</h2><pre tabIndex={0}>{ex?.solution}</pre><p>{l.annotate}</p>{l.track===3&&<Project/>}{l.order&&<Arrange l={l}/>}</>}{id==="pid"&&<PID/>}</div></Split></div></>
 }

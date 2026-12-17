@@ -383,10 +383,11 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
         const x = Math.round(((project.x + 1) * width) / 2),
           y = Math.round(((1 - project.y) * height) / 2);
         // Assign label lanes independently of the projected anchors so orbiting never stacks labels.
-        const ids=width<570?[5,3,1]:[5,4,2,3,1];
+        const ids=width<570?[5,1,3]:[5,4,2,1,3];
         const lane=ids.indexOf(i);
         pin.style.display=lane<0?"none":"";
-        const px=lane%2?width-91:91, py=40+lane*(height-80)/(ids.length-1);
+        const px=lane%2?width-91:91;
+        const py=width<570 ? lane===0?40:height-(lane===1?90:34) : 40+lane*(height-80)/(ids.length-1);
         pin.style.transform="translate("+px+"px,"+py+"px) translate(-50%,-50%)";
         const leader=pin.querySelector("i")!;
         leader.style.width=Math.hypot(x-px,y-py)+"px";

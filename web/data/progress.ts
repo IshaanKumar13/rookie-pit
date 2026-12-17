@@ -3,14 +3,14 @@ import {lessons,originalIds} from "./curriculum";
 import {labs} from "./exercises";
 import {slug} from "./faults";
 import {skills,pathFor,total} from "./types";
-import {tests,bank,type Test} from "./bank";
+import {tests,bank,matches,type Test} from "./bank";
 export const key="rookie-pit:progress:3";
 export const legacy=["rp-pilot-v2","rp-pilot-v2-last","rookie-pit:frc-2026:v1"];
 const number=z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const identifier=z.string().regex(/^[a-z0-9][a-z0-9-]{0,70}$/);
 const list=(ids:string[])=>z.array(z.enum(ids as [string,...string[]])).refine(a=>new Set(a).size===a.length);
 const record=z.record(identifier,number);
-const response=z.strictObject({item:identifier,skill:z.enum(skills),ok:z.boolean(),confidence:z.number().int().min(1).max(4),ms:number,choice:z.string().max(48).regex(/^(?:pass|fail|unknown|[0-9.,+ -]+)$/),attempt:number});
+const response=z.strictObject({item:identifier,skill:z.enum(skills),ok:z.boolean(),confidence:z.number().int().min(1).max(4),ms:number,choice:z.string().max(48).regex(/^(?:pass|fail|unknown|-?[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?|[0-9]+(?:,[0-9]+)+)$/),attempt:number});
 export const schema=z.strictObject({
  version:z.literal(3),lessonsCompleted:list(lessons.map(l=>l.id)),labsPassed:list(labs.map(l=>l.id)),pitCleared:list(slug),
  attempts:record,hintsUsed:record,lastVisited:z.string().regex(/^\/(?:learn|lab|pit|test)(?:\/[a-z0-9-]+){0,2}$/).nullable(),
@@ -20,11 +20,13 @@ export const schema=z.strictObject({
  pending:z.partialRecord(z.enum(tests),z.array(response).max(16)),steps:record
 }).superRefine((p,ctx)=>{
  const fail=()=>ctx.addIssue({code:"custom",message:"Invalid course data"});
+ const activities=[...lessons.map(l=>l.id),...labs.map(e=>e.id)];
+ if(p.assisted.some(id=>!activities.includes(id))||Object.keys(p.review).some(id=>!activities.includes(id)))fail();
  const validPaths=["/learn","/lab","/pit",...lessons.map(pathFor),...labs.map(l=>"/lab/"+l.id),...slug.map(x=>"/pit/"+x),...tests.map(t=>"/test/"+t)];
  if(p.lastVisited&&!validPaths.includes(p.lastVisited))fail();
  for(const [test,answers,finished] of [...p.history.map(h=>[h.test,h.answers,true] as const),...Object.entries(p.pending).map(([t,a])=>[t as Test,a,false] as const)]){
    const items=bank(test,p.form);
-   if(!answers||(finished?answers.length!==items.length:answers.length>=items.length)||answers.some((a,i)=>items[i]?.id!==a.item||items[i]?.skill!==a.skill))fail();
+   if(!answers||(finished?answers.length!==items.length:answers.length>=items.length)||answers.some((a,i)=>items[i]?.id!==a.item||items[i]?.skill!==a.skill||matches(items[i],a.choice)!==a.ok))fail();
  }
  for(const [id,step] of Object.entries(p.steps)){
   const lesson=lessons.find(l=>l.id===id);
@@ -38,6 +40,7 @@ export function readProgress(raw:string){
  if(raw.length>3000000)throw Error("The backup exceeds 3 MB.");
  return schema.parse(JSON.parse(raw));
 }
+// The pilot stored numeric task positions, so map them before changing the study order.
 export function migrate(store:Pick<Storage,"getItem">,form:"A"|"B"){
  const saved=store.getItem(key);
  if(saved!==null)return readProgress(saved);
