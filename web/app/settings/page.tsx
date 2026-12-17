@@ -11,7 +11,7 @@ export default function Settings(){
  }
  return <div className="medium"><h1>Settings &amp; data</h1><section className="sheet"><h2>Backups</h2><p>Saved only in this browser. JSON includes your activity, test records and local course settings. CSV contains completed assessment responses. Neither includes names, IP addresses or Java source.</p>
  <div className="row"><button onClick={()=>set("json")}>Preview JSON</button><button onClick={()=>set("csv")}>Preview CSV</button></div>
- {file&&<><pre>{raw}</pre><button onClick={download}>Download {file.toUpperCase()}</button></>}
+ {file&&<><pre tabIndex={0}>{raw}</pre><button onClick={download}>Download {file.toUpperCase()}</button></>}
  <p><label>Import a JSON backup <input type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];load(undefined);if(!f)return;try{if(f.size>3000000)throw Error();load(readProgress(await f.text()));say("Valid backup. Compare it below or replace this device’s progress.")}catch{say("Invalid backup. Your progress is unchanged.")}}}/></label></p><p role="status">{message}</p>
  {backup&&<button onClick={()=>{replace(backup);load(undefined);say("Backup restored.")}}>Replace progress with backup ({percent(backup)}%)</button>}</section>
  <section className="sheet"><h2>Mentor view</h2><p>Enter a shared team code to label this local comparison. Load a teammate’s anonymous JSON above without replacing your progress. No network lookup or accounts.</p><label>Team code <input maxLength={12} value={team} onChange={e=>code(e.target.value)}/></label>

@@ -10,6 +10,17 @@ Start on **Drivetrain exercises**. Choose a right motor input to drive straight,
 
 The desktop app runs offline. The optional links on the help page open in your browser. This package includes the Java simulator dependencies from WPILib **2027.0.0-alpha-8**, a preseason release. All four exercises use that drivetrain model. The guided exercises use the selected motor inputs or distance threshold. The code exercise compiles the learner's method using the JDK compiler and uses it to decide when to cut power.
 
+## Practice from the course
+
+The release ZIP includes exercises/ for the web lessons and labs. Use the four drivetrain activities in the graphical simulator separately. In each exercise folder, Goal.txt lists the cases, Starter.txt is the scaffold and Solution.java contains the worked answer. Copy the folder before replacing Solution.java with your attempt. From the copied folder run the following commands in a terminal with JDK 25 on the path.
+
+```text
+javac --release 17 -d classes -sourcepath . Solution.java Grade.java
+java -cp classes Grade
+```
+
+Compare the numbered output with Goal.txt. The included edu/ sources model the same selected WPILib calls as the browser. The example/ directory contains a separate command-based robot walkthrough and its JUnit test. The build compiles this example against the course libraries in isolation from the simulator.
+
 ## Source
 
 - `RookiePit.java` handles the interface and dispatches compilation and simulation to a background worker.
@@ -17,7 +28,7 @@ The desktop app runs offline. The optional links on the help page open in your b
 - `Practice.java` and `DriveSubsystem.java` run the command and WPILib drivetrain.
 - `FieldView.java` projects the original mesh, renders the field, and draws the recorded path.
 
-The ZIP contains the compiled app. To run from source in the extracted folder, create a `build` directory and run these commands with the Java 25 JDK. Use the classpath command for your platform.
+From a Git checkout in desktop/ after the dependency build, create a `build` directory and run these commands with the Java 25 JDK. Use the classpath command for your platform.
 
 ```text
 javac -cp "lib/*" -d build src/*.java

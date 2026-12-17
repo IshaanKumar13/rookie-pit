@@ -1,0 +1,34 @@
+name: Publish desktop ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New release tag
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: pnpm install --frozen-lockfile && pnpm java
+        working-directory: web
+      - name: Create release for this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9][a-zA-Z0-9._-]*$ ]] || exit 1
+          gh release create "$TAG" web/public/desktop/Rookie-Pit.zip web/public/desktop/Rookie-Pit.zip.sha256 --target "$GITHUB_SHA" --title "Rookie Pit $TAG" --notes "Requires JDK 25. Includes the offline simulator and course exercise sources."

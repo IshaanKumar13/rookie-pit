@@ -19,7 +19,7 @@ function Question({item,send}:{item:Item;send:(answer:Answer)=>void}){
   else set(k)
  }
  return <><h2>{item.stem}</h2>
- {kind==="diagram"?<div className="note">{item.code?.split("|").map(k=>k==="?"?"[ "+(item.options[Number(answer||-1)]||"?")+" ]":k).join(" → ")}</div>:item.code&&<pre>{item.code}</pre>}
+ {kind==="diagram"?<div className="note">{item.code?.split("|").map(k=>k==="?"?"[ "+(item.options[Number(answer||-1)]||"?")+" ]":k).join(" → ")}</div>:item.code&&<pre tabIndex={0}>{item.code}</pre>}
  {kind==="write"&&<Java ex={item.exercise!} assessment onResult={pass=>set(pass?"pass":"fail")}/>}
  {["number","read"].includes(kind)&&<input type="number" aria-label="Numeric answer" value={answer==="unknown"?"":answer} onChange={e=>set(e.target.value)}/>}
  <div className="answers">{item.options.map((text,i)=><button key={i} disabled={kind==="order"&&choices.includes(String(i))} onClick={()=>choose(String(i))} aria-pressed={choices.includes(String(i))}>{kind==="bug"?<code>{i+1}. {text}</code>:text}</button>)}</div>

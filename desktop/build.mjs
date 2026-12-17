@@ -20,6 +20,7 @@ for(const line of readFileSync('dependencies.sha256','utf8').trim().split('\n'))
   const prefix=id.startsWith('wpi')?frc+'org/wpilib/'+id.split('-')[0]+'/':maven+(id.startsWith('ejml')?'org/ejml/':'us/hebi/quickbuf/');
   get(path,prefix+id+'/'+ver+'/'+path.slice(4),hash);
 }
+get("build/junit.jar",maven+"org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar","b016ef6b1c3454d6d7c2c88ce081dabf289699686af6622d6e4e2e1b54b4a2fc");
 const v=versions.web;
 for(const name of ['wpilibj','wpilibNewCommands','wpimath','wpiutil','wpiunits','hal','ntcore','wpinet','cscore','cameraserver','apriltag']){
   const file=name+'-java-'+v+'.jar';
@@ -35,6 +36,7 @@ mkdirSync(dir,{recursive:true});
 run('jar','--create','--file',dir+'/RookiePit.jar','--manifest','build/MANIFEST.MF','-C','build/classes','.','-C','resources','.');
 for(const item of ['lib','../licenses','Launch Rookie Pit.cmd','Launch Rookie Pit.command','README.md'])cpSync(item,dir+'/'+item.replace('../',''),{recursive:true});
 if(existsSync('build/exercises'))cpSync('build/exercises',dir+'/exercises',{recursive:true});
+if(existsSync("build/example"))cpSync("build/example",dir+"/example",{recursive:true});
 const zip='Rookie-Pit.zip';
 execFileSync('zip',['-qr','-X','../'+zip,'Rookie-Pit'],{cwd:'build'});
 const out='../web/public/desktop/';

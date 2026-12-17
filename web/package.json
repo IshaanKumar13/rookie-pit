@@ -4,9 +4,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build --webpack",
-    "typecheck": "tsc --noEmit"
+    "dev": "pnpm prepareWeb && next dev",
+    "build": "pnpm prepareWeb && next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "prepareWeb": "node scripts/assets.mjs && node scripts/compiler.mjs",
+    "lint": "eslint app components data scripts tests public/runner.js",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "smoke": "playwright test",
+    "links": "node --import tsx scripts/links.ts",
+    "java": "node ../desktop/build.mjs && node --import tsx scripts/check-java.ts && node --import tsx scripts/check-project.ts && node ../desktop/build.mjs",
+    "wasm": "node --import tsx scripts/check-wasm.ts"
   },
   "dependencies": {
     "@codemirror/lang-java": "^6.0.3",
