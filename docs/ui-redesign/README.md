@@ -2,6 +2,8 @@
 
 Phase 0 compares the local Pages build of `e3fc709` with the proposed [design system](../../web/design/DESIGN.md). The [implementation plan](PLAN.md) maps components, files, routes, owners and risks. The [duration review](DURATIONS.md) lists every lesson with a repeated estimate.
 
+The [Phase 1 report](foundation/README.md) compares the updated shell with this baseline and includes desktop, tablet and mobile captures.
+
 ## Measurements
 
 The [raw audit](before/report.json) covers 67 local application pages, one missing-page response, and three additional states per width. The additional states are a returning dashboard, an active pre-test question and pre-test results. The 213 samples use independent temporary data at each viewport. The test result is an illustrative fixture. It never reaches student storage.
@@ -46,4 +48,4 @@ From web/, build the site with `NEXT_PUBLIC_BASE_PATH=/rookie-pit pnpm build`. T
 | `node scripts/audit-ui.mjs after` | Final report and matching 24 screenshots. |
 | `node scripts/audit-ui.mjs check` | CI measurements in web/test-results/ui-audit/ without changing committed evidence. |
 
-The audit checks rendered style and accessibility in selected states. Keyboard journeys, grading flows and mobile Lighthouse budgets require their own Phase 5 checks. No after captures or new performance scores exist at this checkpoint.
+The audit checks rendered style and accessibility in selected states. Keyboard journeys, grading flows and mobile Lighthouse budgets require their own Phase 5 checks. The baseline contains only Phase 0 captures and measurements.
