@@ -3,8 +3,6 @@ export const systems = [
     name: "Swerve drivetrain",
     detail: "Chassis & wheel modules",
     icon: "drive",
-    tone: "purple",
-    lesson: 4,
     about:
       "Four independent corners steer and drive the robot. Each module bolts to the 2 × 1 inch aluminum frame.",
     specs: {
@@ -20,8 +18,6 @@ export const systems = [
     name: "Alliance bumpers",
     detail: "Padding & team numbers",
     icon: "shield",
-    tone: "blue",
-    lesson: 0,
     about:
       "Fabric wraps two rows of foam on rigid backing. The corners stay padded when the robot contacts another bumper.",
     specs: {
@@ -36,8 +32,6 @@ export const systems = [
     name: "Control system",
     detail: "Electronics & wiring",
     icon: "chip",
-    tone: "orange",
-    lesson: 8,
     about:
       "The battery feeds the PDH through the main breaker. The roboRIO sends commands on CAN and receives driver input through the radio.",
     specs: {
@@ -53,8 +47,6 @@ export const systems = [
     name: "Intake & conveyor",
     detail: "Rollers & four-bar arms",
     icon: "intake",
-    tone: "teal",
-    lesson: 6,
     about:
       "Parallel links carry the compliant roller over the bumper. The belts bring a piece past a beam break into the scoring mechanism.",
     specs: {
@@ -69,8 +61,6 @@ export const systems = [
     name: "Elevator & scorer",
     detail: "Lift stages & flywheels",
     icon: "lift",
-    tone: "pink",
-    lesson: 7,
     about:
       "Belt-driven rails lift the carriage. A pair of powered rollers and a clear hood guide the game piece out. Limit switches mark the ends of travel.",
     specs: {
@@ -85,8 +75,6 @@ export const systems = [
     name: "Vision & sensors",
     detail: "Camera, gyro & beam break",
     icon: "camera",
-    tone: "indigo",
-    lesson: 15,
     about:
       "The camera observes AprilTags. The Pigeon 2 measures rotation, and the beam break reports whether a game piece is present.",
     specs: {

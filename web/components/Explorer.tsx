@@ -21,7 +21,7 @@ type Props = {
   inspect: (id: number) => void;
   children: ReactNode;
   challenge: boolean;
-  lesson: boolean;
+
 };
 
 export function Slider({
@@ -74,7 +74,7 @@ function Toggle({ name, on, set }: { name: string; on: boolean; set: () => void 
 }
 
 const modes: Mode[] = ["Inspect", "Swerve", "Power & CAN"];
-export function Explorer({ settings: s, change, inspect, children, challenge, lesson }: Props) {
+export function Explorer({ settings: s, change, inspect, children, challenge }: Props) {
   const host = useRef<HTMLDivElement>(null),
     engine = useRef<ReturnType<typeof studio>>(undefined);
   const click = useRef(inspect);
@@ -95,9 +95,9 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
   }, []);
   useEffect(() => {
     expand(false);
-  }, [challenge, lesson]);
+  }, [challenge]);
   function pick(id: number) {
-    if (lesson && s.focus === id) return;
+
     expand(false);
     inspect(id);
   }
@@ -105,15 +105,16 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
     click.current = pick;
     engine.current?.refresh(s);
   }, [s, inspect]);
-  const pins = !lesson && !challenge && s.mode === "Inspect" && s.focus < 0;
+  const [used,mark]=useState(false);
+  const pins = !challenge && s.mode === "Inspect" && s.focus < 0;
   function setMode(mode: Mode) {
     change({ ...initial, mode, red: s.red, reset: s.reset + 1 });
   }
   return (
-    <main className={"workspace" + (full ? " immersive" : "")}>
+    <div className={"workspace" + (full ? " immersive" : "")}>
       <section className="lab" aria-label="3D robot studio">
         <div className="topbar">
-          {!challenge && !lesson ? (
+          {!challenge ? (
             <div className="segmented glass" aria-label="Simulator mode">
               {modes.map((mode, i) => (
                 <button key={mode} aria-pressed={s.mode === mode} onClick={() => setMode(mode)}>
@@ -122,17 +123,10 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
                 </button>
               ))}
             </div>
-          ) : (
-            <div className="badge glass">
-              <Icon name={challenge ? "flag" : "book"} />
-              {challenge ? "Pit challenge" : s.mode === "Inspect" ? "Lesson view" : s.mode + " lab"}
-            </div>
-          )}
+          ) : null}
           <div className="row camera-tools">
             <label className="preset glass">
               <Icon name="camera" size={19} />
-              <span>{views[s.view]}</span>
-              <Icon name="down" size={15} />
               <select
                 aria-label="Camera view"
                 value={s.view}
@@ -152,14 +146,14 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
             />
           </div>
         </div>
-        <div className="world">
+        <div className="world" onPointerDown={()=>mark(true)} onKeyDown={()=>mark(true)} onWheel={()=>mark(true)}>
           <div className="ground">
             <div />
           </div>
           <div
             className="viewport"
             ref={host}
-            aria-label="Team 6324 robot. Drag to orbit or select a subsystem."
+            
           >
             {systems.map(({ name }, i) => (
               <button
@@ -170,7 +164,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
                 onClick={() => pick(i)}
                 aria-label={"Inspect " + name}
               >
-                <span>{name}</span>
+                <i/><span>{name}</span>
               </button>
             ))}
             {error && (
@@ -194,10 +188,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
             </div>
           )}
         </div>
-        <div className="hint">
-          <Icon name="mouse" size={16} />
-          Drag to rotate<span>·</span>Scroll to zoom
-        </div>
+        <div className="hint" style={{opacity:used?0:1}}><span className="mouse">Drag to orbit · Scroll to zoom</span><span className="touch">Swipe to orbit · Pinch to zoom</span></div>
         <div className="toolbar glass">
           <Icon name="layers" size={21} />
           <Slider
@@ -211,67 +202,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge, le
         </div>
       </section>
       <aside className="inspector">{children}</aside>
-    </main>
-  );
-}
-
-export function SystemList({
-  red,
-  change,
-  inspect,
-  learn,
-  started,
-}: {
-  red: boolean;
-  change: Change;
-  inspect: (id: number) => void;
-  learn: () => void;
-  started: boolean;
-}) {
-  return (
-    <>
-      <div className="team row">
-        <div>
-          <div className="season">2026 REBUILT</div>
-          <h1>Team 6324</h1>
-        </div>
-        <div className="colors" aria-label="Alliance">
-          {[false, true].map((r) => (
-            <button
-              key={String(r)}
-              aria-label={r ? "Red alliance" : "Blue alliance"}
-              title={r ? "Red alliance" : "Blue alliance"}
-              onClick={() => change({ red: r })}
-              aria-pressed={red === r}
-            >
-              {red === r && <Icon name="check" size={17} />}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="system-title">
-        <h2>Subsystems</h2>
-        <p>Select a part on the robot or in the list.</p>
-      </div>
-      <div className="systems">
-        {systems.map(({ name, detail, icon, tone }, i) => (
-          <button key={name} onClick={() => inspect(i)}>
-            <span className={"tile " + tone}>
-              <Icon name={icon} size={23} />
-            </span>
-            <span className="text">
-              {name}
-              <small>{detail}</small>
-            </span>
-            <Icon name="next" size={17} />
-          </button>
-        ))}
-      </div>
-      <button className="primary wide" onClick={learn}>
-        <Icon name="book" />
-        {started ? "Continue learning" : "Start learning"}
-      </button>
-    </>
+    </div>
   );
 }
 
@@ -289,7 +220,7 @@ export function Simulation({
   return (
     <div className="readings">
       <div className="season">Live simulation</div>
-      <h1>{driving ? "Swerve kinematics" : "Power & CAN"}</h1>
+      <h2>{driving ? "Swerve kinematics" : "Power & CAN"}</h2>
       {driving ? (
         <>
           <p>
@@ -360,7 +291,7 @@ export function Simulation({
           </div>
         </>
       )}
-      <button className="primary wide" onClick={() => learn(driving ? 14 : 9)}>
+      <button className="primary wide" onClick={() => learn(driving ? 25 : 9)}>
         <Icon name="book" />
         Open related lesson
       </button>

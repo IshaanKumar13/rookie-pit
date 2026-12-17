@@ -293,11 +293,11 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
       const hidden = next.mode !== "Inspect" && id !== (bus.g.visible ? 2 : 0) && !(next.fov && id === 5);
       mesh.visible = !hidden || next.explosion > 0 || next.xray || (bus.g.visible && id === 0);
       const wire = next.xray && !selected;
-      m.opacity = wire ? 0.12 : hidden ? 0.16 : fading ? 0.043 : opacity;
+      m.opacity = wire ? 0.12 : hidden ? 0.16 : fading ? 0.29 : opacity;
       m.transparent = m.opacity < 1;
       m.depthWrite = !m.transparent;
       m.wireframe = wire;
-      if (m.emissive) m.emissive.set(selected ? 0x231666 : 0).multiplyScalar(0.38);
+      if (m.emissive) m.emissive.set(selected ? next.diagnostic>=0?0xda5000:0x231666 : 0).multiplyScalar(0.38);
       if (m.name === "fabric") m.color.set(next.red ? "#ed2437" : "#184ede");
       if (m.name === "binding") m.color.set(next.red ? "#a21629" : "#1137a3");
       mesh.renderOrder = m.transparent ? 1 : 0;
@@ -382,7 +382,15 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
         project.project(camera);
         const x = Math.round(((project.x + 1) * width) / 2),
           y = Math.round(((1 - project.y) * height) / 2);
-        pin.style.transform = "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
+        // Assign label lanes independently of the projected anchors so orbiting never stacks labels.
+        const ids=width<570?[5,3,1]:[5,4,2,3,1];
+        const lane=ids.indexOf(i);
+        pin.style.display=lane<0?"none":"";
+        const px=lane%2?width-91:91, py=40+lane*(height-80)/(ids.length-1);
+        pin.style.transform="translate("+px+"px,"+py+"px) translate(-50%,-50%)";
+        const leader=pin.querySelector("i")!;
+        leader.style.width=Math.hypot(x-px,y-py)+"px";
+        leader.style.transform="rotate("+Math.atan2(y-py,x-px)+"rad)";
       });
   }
   const resize = new ResizeObserver(() => {
@@ -402,6 +410,20 @@ export function studio(host: HTMLDivElement, initial: Settings, select: (id: num
   orbit.addEventListener("start", () => {
     move = false;
   });
+  canvas.tabIndex=0;
+  canvas.setAttribute("aria-label","Robot. Arrow keys orbit, plus and minus zoom. Escape clears selection.");
+  canvas.onkeydown=e=>{
+    if(e.key==="Escape"){select(-1);return}
+    if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","=","+","-"].includes(e.key))return;
+    e.preventDefault(); move=false;
+    const sphere=new T.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
+    if(e.key.startsWith("Arrow")){
+      sphere.theta+=e.key==="ArrowLeft"?-.13:e.key==="ArrowRight"?.13:0;
+      sphere.phi+=e.key==="ArrowUp"?-.1:e.key==="ArrowDown"?.1:0;
+    }else sphere.radius*=e.key==="-"?1.21:.83;
+    camera.position.setFromSpherical(sphere.makeSafe()).add(orbit.target);
+    orbit.update();invalidate();
+  }
   let start = [0, 0];
   canvas.onpointerdown = (e) => {
     start = [e.clientX, e.clientY];
