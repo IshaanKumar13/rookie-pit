@@ -1,4 +1,5 @@
 "use client";
+import { ProgressBar } from "@/components/ui/Primitives";
 import { useState } from "react";
 import Link from "next/link";
 import { useCourse } from "@/components/Shell";
@@ -103,7 +104,7 @@ export default function Progress() {
             {[r.first, r.last].map((a, i) => (
               <div key={i}>
                 {i ? "Post" : "Pre"} {a.length ? score(a) + "%" : "—"}
-                <progress aria-label={r.skill + (i ? " post" : " pre")} max={100} value={score(a)} />
+                <ProgressBar label={r.skill + (i ? " post" : " pre")} max={100} value={score(a)} />
               </div>
             ))}
             <small>
@@ -112,9 +113,9 @@ export default function Progress() {
             </small>
           </div>
         ))}
-        {weak.first.length && (
+        {weak.first.length > 0 && (
           <p>
-            {best.last.length && best.delta > 0 && "You improved most in " + best.skill + ". "}Review{" "}
+            {best.last.length > 0 && best.delta > 0 && "You improved most in " + best.skill + ". "}Review{" "}
             {weak.skill} next.
           </p>
         )}

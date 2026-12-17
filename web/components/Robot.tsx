@@ -92,7 +92,7 @@ export function Gate() {
         eligible(p) ? (
           <Link className="line" key={i} href={"/pit/" + slug[i]}>
             {t.title}
-            <small>{p.pitCleared.includes(slug[i]) ? "✓ Cleared" : "Inspect →"}</small>
+            <small>{p.pitCleared.includes(slug[i]) ? "✓ Cleared" : "Inspect"}</small>
           </Link>
         ) : (
           <div className="line" key={i}>
@@ -132,7 +132,7 @@ export default function Robot({ fault }: { fault?: string }) {
     <>
       <div className="between">
         <h1>{pit ? "Pit challenge" : "Robot explorer"}</h1>
-        {!pit && <Link href={n.href}>Continue · {n.title} →</Link>}
+        {!pit && <Link href={n.href}>Continue · {n.title}</Link>}
       </div>
       <div className="sr" aria-live="polite">
         {selected?.name || "Full robot"}
@@ -161,7 +161,7 @@ export default function Robot({ fault }: { fault?: string }) {
             </div>
             {selected ? (
               <>
-                <button onClick={() => inspect(-1)}>← All subsystems</button>
+                <button onClick={() => inspect(-1)}>All subsystems</button>
                 <h2>{selected.name}</h2>
                 <p>
                   <Terms text={selected.about} />
@@ -219,7 +219,7 @@ export default function Robot({ fault }: { fault?: string }) {
                       <small>
                         {ls.length - todo.length}/{ls.length} lessons complete
                       </small>
-                      <Link href={pathFor(todo[0] || ls[0])}>Learn →</Link>
+                      <Link href={pathFor(todo[0] || ls[0])}>Learn</Link>
                     </div>
                   </div>
                 );

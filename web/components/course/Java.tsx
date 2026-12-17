@@ -1,6 +1,9 @@
 "use client";
+import { Table } from "@/components/ui/Primitives";
 import { useState, useEffect, useRef } from "react";
 import DrivePlot from "./DrivePlot";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { EditorView } from "@codemirror/view";
 import { java } from "@codemirror/lang-java";
@@ -10,6 +13,15 @@ import { base, versions } from "@/data/versions";
 import { stubs } from "@/data/stubs";
 import { useCourse } from "../Shell";
 import { unique } from "@/data/progress";
+const javaColors = syntaxHighlighting(
+  HighlightStyle.define([
+    { tag: [tags.keyword, tags.typeName], color: "var(--primary)", fontWeight: "600" },
+    { tag: [tags.string, tags.number, tags.bool], color: "var(--success)" },
+    { tag: tags.comment, color: "var(--secondary)" },
+    { tag: tags.invalid, color: "var(--error)" },
+  ]),
+);
+
 type ErrorInfo = { message: string; line?: number; column?: number };
 type Result = { errors: ErrorInfo[]; result?: string[] };
 const passes = (actual: string | undefined, expected: number) =>
@@ -39,24 +51,19 @@ function Visual({ ex, result }: { ex: Exercise; result: string[] }) {
         </select>
       </label>
       {["match", "turn", "drift"].includes(ex.id) && (
-        <DrivePlot
-          left={Number(ex.tests[index].input)}
-          right={ex.id === "drift" ? x * 0.8 : x}
-        />
+        <DrivePlot left={Number(ex.tests[index].input)} right={ex.id === "drift" ? x * 0.8 : x} />
       )}
       <svg viewBox="0 0 340 80" role="img" aria-label={"Output " + x + " versus expected " + target}>
-        <path d="M10 40H330 M170 8v60" stroke="#8291af" />
+        <path d="M10 40H330 M170 8v60" stroke="var(--strong)" />
         <path
           d={"M" + (170 + scale * target) + " 6v65"}
-          stroke="#106f43"
+          stroke="var(--success)"
           strokeWidth="3"
           strokeDasharray="4 3"
         />
-        <g
-          style={{ transform: "translate(" + (170 + x * scale) + "px,40px)", transition: "transform .55s" }}
-        >
-          <rect x="-14" y="-11" width="28" height="22" fill="#304cc0" />
-          <path d="M-12 -12h9m6 0h9m-24 24h9m6 0h9" stroke="#18243d" strokeWidth="5" />
+        <g style={{ transform: "translate(" + (170 + x * scale) + "px,40px)" }}>
+          <rect x="-14" y="-11" width="28" height="22" fill="var(--primary)" />
+          <path d="M-12 -12h9m6 0h9m-24 24h9m6 0h9" stroke="var(--ink)" strokeWidth="5" />
         </g>
       </svg>
       <small>Blue robot = output on a scaled number line. Green = target. Center = zero.</small>
@@ -109,8 +116,8 @@ export function PID() {
         </label>
       ))}
       <svg role="img" aria-label="Setpoint at one meter and simulated lift height" viewBox="0 0 340 180">
-        <path d="M0 92H340" stroke="#137140" strokeDasharray="5 3" />
-        <polyline points={points.join(" ")} fill="none" stroke="#304cc0" strokeWidth={2} />
+        <path d="M0 92H340" stroke="var(--success)" strokeDasharray="5 3" />
+        <polyline points={points.join(" ")} fill="none" stroke="var(--primary)" strokeWidth={2} />
       </svg>
       <small>
         Green target · Blue height · Final {x.toFixed(2)} m. Simplified damped mass with capped input.
@@ -147,6 +154,7 @@ export default function Java({
       extensions: [
         basicSetup,
         java(),
+        javaColors,
         EditorView.lineWrapping,
         EditorView.contentAttributes.of({
           "aria-label": "Java source",
@@ -258,7 +266,7 @@ export default function Java({
         <code>{ex.signature}</code>
       </p>
       {ex.params.length > 0 && (
-        <table>
+        <Table>
           <thead>
             <tr>
               <th>Parameter</th>
@@ -276,7 +284,7 @@ export default function Java({
               );
             })}
           </tbody>
-        </table>
+        </Table>
       )}
       <small className="phone">A desktop keyboard is recommended for editing Java.</small>
       <div className="between">
@@ -307,7 +315,7 @@ export default function Java({
           </p>
         )}
       </div>
-      <table>
+      <Table>
         <thead>
           <tr>
             <th>Inputs</th>
@@ -332,7 +340,7 @@ export default function Java({
             ),
           )}
         </tbody>
-      </table>
+      </Table>
       {out?.result && <Visual ex={ex} result={out.result} />}
       {!assessment && (
         <div>

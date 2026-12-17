@@ -1,0 +1,388 @@
+.header {
+  position: relative;
+  z-index: 20;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--border);
+}
+
+.bar,
+.columns {
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  height: calc(var(--header) - 1px);
+  gap: 24px;
+}
+
+.header a.wordmark {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.nav > a,
+.practice > button,
+.actions > a:not(.cta) {
+  position: relative;
+  justify-content: center;
+  font: inherit;
+  color: var(--ink);
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.nav > a[aria-current],
+.practice > button:is([aria-current], [aria-expanded="true"]),
+.actions > a[aria-current] {
+  font-weight: 600;
+}
+
+.nav > a[aria-current]::after,
+.practice > button:is([aria-current], [aria-expanded="true"])::after,
+.actions > a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 0;
+  height: 2px;
+  background: var(--ink);
+}
+
+.nav > a:not([aria-current]):hover,
+.practice > button:not([aria-current], [aria-expanded="true"]):hover,
+.actions > a:not(.cta, [aria-current]):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--ink);
+  background: none;
+}
+
+.header .cta {
+  max-width: 240px;
+  height: var(--cta);
+  font-size: 14px;
+  line-height: 20px;
+  padding: 4px 16px;
+  text-align: center;
+  white-space: normal;
+}
+.cta span {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.practice,
+.searchField {
+  position: relative;
+}
+
+.practiceLinks,
+.inlineSearch .results {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 1;
+  padding: 4px;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--border);
+  background: var(--canvas);
+  box-shadow: var(--shadow);
+}
+.practiceLinks {
+  width: 208px;
+}
+
+.practiceLinks a,
+.drawer nav a,
+.results [role="option"] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--control);
+  padding: 8px 12px;
+  color: var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.practiceLinks a:is(:hover, [aria-current]),
+.drawer nav a:is(:hover, [aria-current]),
+.results [role="option"]:is(:hover, [aria-selected="true"]) {
+  color: var(--ink);
+  background: var(--selected);
+}
+
+.practiceLinks a[aria-current],
+.drawer nav a[aria-current] {
+  font-weight: 600;
+}
+.results [role="listbox"]:focus-visible,
+.results [role="option"]:focus-visible,
+.practiceLinks a:focus-visible {
+  outline-offset: -2px;
+}
+
+.inputBox {
+  position: relative;
+  color: var(--secondary);
+}
+.inputBox svg {
+  position: absolute;
+  left: 12px;
+  top: calc(50% - 10px);
+  pointer-events: none;
+}
+.inputBox input[role="combobox"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 12px 4px 40px;
+  background: var(--canvas);
+  height: var(--control);
+  border: 1px solid var(--strong);
+  border-radius: var(--radius);
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ink);
+}
+.inputBox input::placeholder {
+  opacity: 1;
+  color: var(--secondary);
+}
+.inlineSearch .results {
+  width: max(100%, 360px);
+  max-height: min(70dvh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.results .groupTitle,
+.drawer h3 {
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 600;
+  padding: 12px 12px 4px;
+  line-height: 20px;
+  margin: 0;
+}
+.results [role="group"] + [role="group"] {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+.results p {
+  margin: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.header :is(.searchTrigger, .menuTrigger, .dialogHeading button) {
+  border: 0;
+  padding: 0;
+  width: var(--control);
+  height: var(--control);
+  background: var(--canvas);
+  color: var(--ink);
+}
+.header :is(.searchTrigger, .menuTrigger, .dialogHeading button):hover {
+  background: var(--selected);
+  color: var(--ink);
+}
+.header :is(.menuTrigger, .searchTrigger) {
+  display: none;
+}
+.header .drawer,
+.header .searchDialog {
+  color: var(--ink);
+  background: var(--canvas);
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 16px;
+  position: fixed;
+  max-width: 100%;
+  max-height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.header .drawer {
+  inset: 0 0 0 auto;
+  height: 100dvh;
+  width: min(360px, 100%);
+}
+.header .searchDialog {
+  inset: 0 0 auto;
+  width: min(100%, 600px);
+  margin-inline: auto;
+}
+.searchDialog .results {
+  margin-top: 8px;
+  max-height: calc(100dvh - 152px);
+  overflow-y: auto;
+}
+.searchDialog .inputBox {
+  position: sticky;
+  top: 0;
+}
+.dialogHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.dialogHeading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  margin: 0;
+}
+.drawer nav {
+  display: grid;
+  gap: 4px;
+  padding-block: 8px;
+  border-block: 1px solid var(--border);
+}
+.drawer nav h3 {
+  font: var(--small);
+  font-weight: 600;
+  color: var(--secondary);
+  padding: 8px 12px 0;
+}
+.drawer nav a {
+  min-height: 44px;
+}
+.header .drawer .cta {
+  margin-top: 24px;
+  width: 100%;
+  max-width: none;
+}
+
+.footer {
+  background: var(--band);
+  border-top: 1px solid var(--border);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding-block: 32px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.columns h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.columns a,
+.columns summary {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.columns a {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.columns summary {
+  cursor: pointer;
+  min-height: var(--control);
+  padding-block: calc((var(--control) - 20px) / 2);
+}
+.columns a:hover,
+.columns summary:hover {
+  text-decoration: underline;
+  color: var(--ink);
+}
+.versions {
+  color: var(--secondary);
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1119px) {
+  .bar {
+    gap: 16px;
+  }
+  .nav,
+  .actions,
+  .inlineSearch input[role="combobox"],
+  .actions .cta {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .nav,
+  .actions {
+    gap: 8px;
+  }
+  .actions .cta {
+    max-width: 224px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 1023px) {
+  .inlineSearch {
+    display: none;
+  }
+  .header .searchTrigger {
+    display: inline-flex;
+    justify-self: end;
+  }
+}
+@media (max-width: 899px) {
+  .bar {
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+  }
+  .nav,
+  .actions {
+    display: none;
+  }
+  .header .menuTrigger {
+    display: inline-flex;
+  }
+  .header a.wordmark {
+    justify-self: start;
+  }
+}
+@media (max-width: 740px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding-block: 24px;
+  }
+}
+@media print {
+  .header,
+  .footer {
+    display: none;
+  }
+}

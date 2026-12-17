@@ -1,14 +1,14 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { Icon } from "./ui/Icon";
+import { Banner, TextLink as Link } from "./ui/Primitives";
+import { StatusIcon } from "./ui/Icon";
+import { Header, Footer } from "./Navigation";
 import { lessons } from "@/data/curriculum";
 import { glossary } from "@/data/glossary";
 import { base } from "@/data/versions";
 import { pathFor, total } from "@/data/types";
-import { labs } from "@/data/exercises";
-import { empty, key, migrate, legacy, next, percent, schema, type Progress } from "@/data/progress";
+import { empty, key, migrate, legacy, schema, type Progress } from "@/data/progress";
 type Context = {
   p: Progress;
   update: (f: (old: Progress) => Progress) => void;
@@ -22,72 +22,33 @@ const State = createContext<Context | null>(null);
 export function useCourse() {
   return useContext(State)!;
 }
-const nav = [
-  ["/", "Home", "home"],
-  ["/learn", "Course", "book"],
-  ["/lab", "Coding lab", "code"],
-  ["/explorer", "Robot explorer", "drive"],
-  ["/pit", "Pit challenge", "flag"],
-  ["/progress", "Progress", "chart"],
-  ["/help", "Help", "help"],
-];
 const fresh = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? "A" : "B");
 export function Terms({ text }: { text: string }) {
-  return text.split(new RegExp("\\b(" + Object.keys(glossary).join("|") + ")\\b", "ig")).map((word, i) => {
-    const key = Object.keys(glossary).find((t) => t.toLowerCase() === word.toLowerCase());
-    return key ? (
-      <a key={i} title={glossary[key]} className="term" href={base + "/help/#" + encodeURIComponent(key)}>
-        {word}
-      </a>
-    ) : (
-      word
-    );
-  });
-}
-function Search() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [q, type] = useState("");
-  const items = [
-    ...lessons.map((l) => [l.title, pathFor(l), l.concept + " " + (l.exercise?.solution || ""), "Course"]),
-    ...labs.map((l) => [l.title, "/lab/" + l.id, l.goal, "Lab"]),
-    ...Object.entries(glossary).map(([k, v]) => [k, "/help/#" + encodeURIComponent(k), v, "Glossary"]),
-  ];
-  const hits = items.filter(([title, , body]) =>
-    (title + " " + body).toLowerCase().includes(q.trim().toLowerCase()),
+  // Keep definitions in the same paragraph without making each line as tall as a touch target.
+  const terms = Object.keys(glossary).filter((term) =>
+    new RegExp("\\b" + term + "\\b", term === "CAN" ? "" : "i").test(text),
   );
   return (
     <>
-      <button
-        className="tool"
-        aria-label="Search"
-        title="Search"
-        onClick={() => dialog.current?.showModal()}
-      >
-        <Icon name="search" />
-      </button>
-      <dialog ref={dialog} aria-label="Search">
-        <div className="between">
-          <h2>Search Rookie Pit</h2>
-          <button onClick={() => dialog.current?.close()}>Close</button>
-        </div>
-        <input
-          autoFocus
-          type="search"
-          aria-label="Search lessons, terms and APIs"
-          placeholder="Lessons, terms and APIs"
-          value={q}
-          onChange={(e) => type(e.target.value)}
-        />
-        {hits.length === 0 && <p>Try a term like PID or a class like Pose2d.</p>}
-        {hits.map(([title, url, , tag]) => (
-          <Link className="line" href={url} key={url} onClick={() => dialog.current?.close()}>
-            {title} <small>{tag}</small>
-          </Link>
-        ))}
-      </dialog>
+      {text}
+      {terms.length > 0 && (
+        <span className="term-list" role="group" aria-label="Glossary">
+          {terms.map((term) => (
+            <a
+              key={term}
+              title={glossary[term]}
+              className="term"
+              href={base + "/help/#" + encodeURIComponent(term)}
+            >
+              {term}
+            </a>
+          ))}
+        </span>
+      )}
     </>
   );
 }
+
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
   const [p, set] = useState(() => empty()),
@@ -137,78 +98,21 @@ export default function Shell({ children }: { children: ReactNode }) {
       warn("Storage is unavailable.");
     }
   }
-  const n = next(p),
-    pct = percent(p),
-    breakdown =
-      p.lessonsCompleted.length +
-      "/36 lessons · " +
-      p.labsPassed.length +
-      "/12 labs · " +
-      p.pitCleared.length +
-      "/4 faults";
-  const active = path.startsWith("/test")
-    ? "/progress"
-    : path.startsWith("/download") || path.startsWith("/settings")
-      ? "/help"
-      : "/" + path.split("/")[1];
   return (
     <State.Provider value={{ p, update: set, replace, clear, ready, focus, toggle: () => hide(!focus) }}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {!focus && (
-        <header>
-          <div className="head">
-            <Link href="/" className="brand">
-              <img width="34" height="34" src={base + "/icon-mark.svg"} alt="" />
-              Rookie Pit
-            </Link>
-            <nav aria-label="Main">
-              {nav.map(([url, title, icon]) => (
-                <Link
-                  prefetch={false}
-                  key={url}
-                  href={url}
-                  aria-current={active === url ? "page" : undefined}
-                >
-                  <Icon name={icon} size={18} />
-                  {title}
-                </Link>
-              ))}
-            </nav>
-            <div className="row actions">
-              <Search />
-              <Link
-                className="ring"
-                href="/progress"
-                title={breakdown}
-                aria-label={pct + "% complete. " + breakdown}
-                style={{ background: "conic-gradient(var(--accent) " + pct + "%,#dbe1ef 0)" }}
-              >
-                <span>{pct}%</span>
-              </Link>
-              <Link className="btn primary" prefetch={false} href={p.lastVisited || n.href}>
-                Resume <Icon name="arrow" size={16} />
-              </Link>
-            </div>
-          </div>
-        </header>
-      )}
-      <main id="main" tabIndex={-1}>
+      {!focus && <Header key={path} path={path.replace(/\/$/, "") || "/"} progress={p} />}
+      <main id="main" tabIndex={-1} data-page-frame>
         {error && (
-          <p role="alert">
+          <Banner tone="error">
             {error} <Link href="/settings">Settings</Link>
-          </p>
+          </Banner>
         )}
         {children}
       </main>
-      {!focus && (
-        <footer>
-          <span>Rookie Pit · FRC student pathway</span>
-          <Link href="/download">Desktop download</Link>
-          <Link href="/settings">Settings &amp; data</Link>
-        </footer>
-      )}
+      {!focus && <Footer />}
     </State.Provider>
   );
 }
@@ -217,8 +121,10 @@ export function LessonLink({ id }: { id: string }) {
   const { p } = useCourse();
   return (
     <Link className="line" prefetch={false} href={pathFor(l)}>
-      <span>
-        {p.lessonsCompleted.includes(id) ? "✓ " : ""}
+      <span className="item-title">
+        <StatusIcon
+          state={p.lessonsCompleted.includes(id) ? "Complete" : p.steps[id] ? "In progress" : "Not started"}
+        />
         {l.title}
       </span>
       <small>{total(l)} min</small>

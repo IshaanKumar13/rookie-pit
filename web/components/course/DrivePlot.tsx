@@ -40,20 +40,20 @@ export default function DrivePlot({ left, right }: { left: number; right: number
         role="img"
         aria-label={"Differential drive path for left " + left + " and right " + right}
       >
-        <rect width="340" height="190" fill="#f2f6fb" />
-        <path stroke="#a8b2c9" d="M110 0V190M0 95H340" strokeDasharray="4 4" />
+        <rect width="340" height="190" fill="var(--canvas)" />
+        <path stroke="var(--strong)" d="M110 0V190M0 95H340" strokeDasharray="4 4" />
         <polyline
           points={poses
             .slice(0, frame + 1)
             .map((v) => v.x + "," + v.y)
             .join(" ")}
           fill="none"
-          stroke="#2949ae"
+          stroke="var(--primary)"
           strokeWidth="2"
         />
         <g transform={"translate(" + p.x + "," + p.y + ") rotate(" + (-p.yaw * 180) / Math.PI + ")"}>
-          <rect x="-16" y="-15" width="32" height="30" fill="#304cc0" />
-          <path d="M-14 -16H14 M-14 16H14" stroke="#18243d" strokeWidth="5" />
+          <rect x="-16" y="-15" width="32" height="30" fill="var(--primary)" />
+          <path d="M-14 -16H14 M-14 16H14" stroke="var(--ink)" strokeWidth="5" />
           <path fill="white" d="M9 0L-5 -8v16Z" />
         </g>
       </svg>

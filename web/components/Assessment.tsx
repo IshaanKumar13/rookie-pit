@@ -6,6 +6,8 @@ import { bank, matches, type Item, type Test } from "@/data/bank";
 import { latest, score, type Answer, next } from "@/data/progress";
 import { lessons } from "@/data/curriculum";
 import { pathFor } from "@/data/types";
+import { Dialog } from "./ui/Controls";
+import { Breadcrumb, CodeBlock } from "./ui/Primitives";
 import { useCourse } from "./Shell";
 const Java = dynamic(() => import("./course/Java"), { ssr: false });
 export const title = (test: Test) =>
@@ -34,7 +36,7 @@ function Question({ item, send }: { item: Item; send: (answer: Answer) => void }
             .join(" → ")}
         </div>
       ) : (
-        item.code && <pre tabIndex={0}>{item.code}</pre>
+        item.code && <CodeBlock>{item.code}</CodeBlock>
       )}
       {kind === "write" && (
         <Java
@@ -165,7 +167,7 @@ export default function Assessment({ test }: { test: Test }) {
   const blocked = test === "post" && p.pitCleared.length < 4;
   return (
     <section className="sheet narrow">
-      <Link href="/progress">Progress / Assessments</Link>
+      <Breadcrumb items={[{ label: "Course", href: "/learn" }]} current="Assessments" />
       <h1>{title(test)}</h1>
       {!ready ? null : blocked ? (
         <p>
@@ -228,7 +230,7 @@ export default function Assessment({ test }: { test: Test }) {
               <button onClick={() => dialog.current?.showModal()}>Skip pre-test</button>
             )}
           </div>
-          <dialog ref={dialog} aria-label="Skip pre-test">
+          <Dialog ref={dialog} aria-label="Skip pre-test">
             <h2>Skip your starting score?</h2>
             <p>You will lose a baseline for measuring improvement and get the standard course order.</p>
             <div className="row">
@@ -241,7 +243,7 @@ export default function Assessment({ test }: { test: Test }) {
                 Skip and start course
               </Link>
             </div>
-          </dialog>
+          </Dialog>
         </>
       )}
     </section>

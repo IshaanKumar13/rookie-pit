@@ -13,7 +13,7 @@ export default function Course() {
     <div className="medium">
       <div className="between">
         <h1>Course</h1>
-        <Link href="/lab">Coding lab →</Link>
+        <Link href="/lab">Coding lab</Link>
       </div>
       <div className="sheet">
         <h2>{pre ? "Your study plan" : "Start here"}</h2>
@@ -48,7 +48,7 @@ export default function Course() {
                     }
                   >
                     {" "}
-                    Extra practice →
+                    Extra practice
                   </Link>
                 )}
               </p>
@@ -76,11 +76,11 @@ export default function Course() {
             {ls.map((l) => (
               <LessonLink id={l.id} key={l.id} />
             ))}
-            <Link href={"/test/track-" + (i + 1)}>Track {i + 1} checkpoint · 5 questions →</Link>
+            <Link href={"/test/track-" + (i + 1)}>Track {i + 1} checkpoint · 5 questions</Link>
           </section>
         );
       })}
-      <Link href="/pit">Pit challenge →</Link>
+      <Link href="/pit">Pit challenge</Link>
     </div>
   );
 }

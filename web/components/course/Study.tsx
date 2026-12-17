@@ -1,4 +1,5 @@
 "use client";
+import { ProgressBar, Button, CodeBlock, Breadcrumb, Accordion } from "@/components/ui/Primitives";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -19,7 +20,11 @@ function Split({ children }: { children: ReactNode[] }) {
     set(Math.max(30, Math.min(70, n)));
   }
   return (
-    <div className="split" ref={box} style={{ gridTemplateColumns: pos + "% 16px 1fr" }}>
+    <div
+      className="split"
+      ref={box}
+      style={{ gridTemplateColumns: pos + "% var(--control) minmax(0, 1fr)" }}
+    >
       <article>{children[0]}</article>
       <div
         role="separator"
@@ -70,7 +75,7 @@ export function Lab({ id }: { id: string }) {
   )!;
   return (
     <>
-      <Link href="/lab">Coding lab / Challenge {i + 1}</Link>
+      <Breadcrumb items={[{ label: "Coding lab", href: "/lab" }]} current={"Challenge " + (i + 1)} />
       <Split>
         <>
           <h1>{ex.title}</h1>
@@ -91,14 +96,13 @@ export function Lab({ id }: { id: string }) {
               )}
             </section>
           )}
-          <details>
-            <summary>Related lesson and downloads</summary>
+          <Accordion heading="Related lesson and downloads">
             <Link href={pathFor(related)}>{related.title}</Link>
             <p>
               <a href={ex.source[0]}>Java reference</a>
             </p>
             <Link href="/download">Download desktop exercises</Link>
-          </details>
+          </Accordion>
         </>
         <Java
           key={id}
@@ -256,7 +260,8 @@ export function Study({ id }: { id: string }) {
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (!e.altKey) return;
+      if (!e.altKey || document.querySelector("dialog:modal") || e.target instanceof HTMLInputElement)
+        return;
       if (e.key === "ArrowLeft" && step > 0) {
         e.preventDefault();
         go(step - 1);
@@ -272,7 +277,7 @@ export function Study({ id }: { id: string }) {
   return (
     <>
       <div className="between">
-        <Link href="/learn">Course / {tracks[l.track].title}</Link>
+        <Breadcrumb items={[{ label: "Course", href: "/learn" }]} current={tracks[l.track].title} />
         <div className="row">
           <button onClick={() => open(!outline)} aria-expanded={outline}>
             Outline
@@ -281,7 +286,7 @@ export function Study({ id }: { id: string }) {
         </div>
       </div>
       <div className="steps">
-        <progress aria-label="Lesson step" value={step + 1} max={list.length} />
+        <ProgressBar label="Lesson step" value={step + 1} max={list.length} />
         <small>
           Step {step + 1} of {list.length} · {mode} · {l.minutes[step]} min
         </small>
@@ -361,9 +366,9 @@ export function Study({ id }: { id: string }) {
                 <Link href={pathFor(before)}>Previous lesson</Link>
               ) : null}
               {step < list.length - 1 && (
-                <button className="primary" disabled={locked} onClick={() => go(step + 1)}>
-                  Next step →
-                </button>
+                <Button variant="primary" disabled={locked} onClick={() => go(step + 1)}>
+                  Next step
+                </Button>
               )}
             </div>
             {locked && <p>Pass the Java tests to continue.</p>}
@@ -394,7 +399,7 @@ export function Study({ id }: { id: string }) {
             ) : (
               <>
                 <h2>Worked example</h2>
-                <pre tabIndex={0}>{ex?.solution}</pre>
+                <CodeBlock>{ex?.solution}</CodeBlock>
                 <p>{l.annotate}</p>
                 {l.track === 3 && <Project />}
                 {l.order && <Arrange l={l} />}

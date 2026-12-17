@@ -1,3 +1,4 @@
+import { Table } from "./ui/Primitives";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, Tool } from "./ui/Icon";
 import { studio } from "./three/studio";
@@ -40,15 +41,11 @@ export function Slider({
   step?: number;
   unit?: string;
 }) {
-  const fill = ((value - min) / (max - min)) * 100;
   return (
     <label className="slider">
       <span>{name}</span>
       <input
         type="range"
-        style={{
-          background: "linear-gradient(to right, var(--accent) " + fill + "%, #deddf1 " + fill + "%)",
-        }}
         min={min}
         max={max}
         value={value}
@@ -113,18 +110,18 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
       <section className="lab" aria-label="3D robot studio">
         <div className="topbar">
           {!challenge ? (
-            <div className="segmented glass" aria-label="Simulator mode">
+            <div className="segmented" aria-label="Simulator mode">
               {modes.map((mode, i) => (
                 <button key={mode} aria-pressed={s.mode === mode} onClick={() => setMode(mode)}>
-                  <Icon name={["pointer", "steer", "bolt"][i]} size={18} />
+                  <Icon name={(["pointer", "steer", "bolt"] as const)[i]} />
                   {mode}
                 </button>
               ))}
             </div>
           ) : null}
           <div className="row camera-tools">
-            <label className="preset glass">
-              <Icon name="camera" size={19} />
+            <label className="preset">
+              <Icon name="camera" />
               <select
                 aria-label="Camera view"
                 value={s.view}
@@ -150,9 +147,6 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
           onKeyDown={() => mark(true)}
           onWheel={() => mark(true)}
         >
-          <div className="ground">
-            <div />
-          </div>
           <div className="viewport" ref={host}>
             {systems.map(({ name }, i) => (
               <button
@@ -184,7 +178,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
             />
           </div>
           {s.mode === "Power & CAN" && (
-            <div className="legend glass">
+            <div className="legend">
               <i />
               12 V power
               <i />
@@ -196,8 +190,8 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
           <span className="mouse">Drag to orbit · Scroll to zoom</span>
           <span className="touch">Swipe to orbit · Pinch to zoom</span>
         </div>
-        <div className="toolbar glass">
-          <Icon name="layers" size={21} />
+        <div className="toolbar">
+          <Icon name="layers" />
           <Slider
             name="Exploded view"
             value={Math.round(s.explosion * 100)}
@@ -253,7 +247,7 @@ export function Simulation({
           <button className="secondary wide" onClick={() => change({ drive: [0, 0, 0] })}>
             Stop wheels
           </button>
-          <table>
+          <Table>
             <thead>
               <tr>
                 <th>Module</th>
@@ -270,7 +264,7 @@ export function Simulation({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </>
       ) : (
         <>

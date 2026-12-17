@@ -1,4 +1,5 @@
 "use client";
+import { Button, CodeBlock } from "@/components/ui/Primitives";
 import { useState } from "react";
 import { useCourse } from "@/components/Shell";
 import { csv, readProgress, schema, percent, type Progress } from "@/data/progress";
@@ -35,7 +36,7 @@ export default function Settings() {
         </div>
         {file && (
           <>
-            <pre tabIndex={0}>{raw}</pre>
+            <CodeBlock>{raw}</CodeBlock>
             <button onClick={download}>Download {file.toUpperCase()}</button>
           </>
         )}
@@ -90,11 +91,14 @@ export default function Settings() {
         )}
       </section>
       <section className="sheet">
-        <button onClick={() => allow(true)}>Clear all data</button>
+        <Button variant="destructive" onClick={() => allow(true)}>
+          Clear all data
+        </Button>
         {clearable && (
           <>
             <p>Erase saved lessons, tests and legacy progress from this browser?</p>
-            <button
+            <Button
+              variant="destructive"
               onClick={() => {
                 clear();
                 set(undefined);
@@ -105,7 +109,7 @@ export default function Settings() {
               }}
             >
               Confirm clear
-            </button>{" "}
+            </Button>{" "}
             <button onClick={() => allow(false)}>Cancel</button>
           </>
         )}

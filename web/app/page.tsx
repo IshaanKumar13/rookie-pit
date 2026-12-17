@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { TextLink as Link, Card } from "@/components/ui/Primitives";
 import { LessonLink, useCourse } from "@/components/Shell";
 import { base } from "@/data/versions";
 import { next, percent, plan, latest, score } from "@/data/progress";
@@ -16,19 +16,23 @@ export default function Home() {
         <div>
           {intro ? (
             <>
-              <span className="meta">FIRST Robotics Competition · Student pathway</span>
-              <h1>Welcome to Rookie Pit</h1>
+              <h1>Learn to program an FRC robot in Java</h1>
               <p>
-                Learn to program an FRC robot in Java. Start with a safety check, then write and test
-                commands for a virtual robot.
+                Start with a FIRST Robotics Competition safety check, then write and test commands for a
+                virtual robot.
               </p>
+              <small>
+                {lessons.length} lessons · About{" "}
+                {Math.round(lessons.reduce((sum, lesson) => sum + total(lesson), 0) / 60)} hours of lesson
+                time
+              </small>
               <fieldset>
                 <legend>Where are you starting?</legend>
                 <div className="row">
                   {(["New to coding", "AP CSA", "Built robots before"] as const).map((level) => (
                     <button
                       key={level}
-                      aria-pressed={p.level === level}
+                      aria-pressed={(p.level ?? "AP CSA") === level}
                       onClick={() => update((p) => ({ ...p, level }))}
                     >
                       {level}
@@ -37,16 +41,19 @@ export default function Home() {
                 </div>
               </fieldset>
               <div className="row">
-                {p.level ? (
-                  <Link className="btn primary" href="/test/pre">
-                    Start pre-test <Icon name="arrow" />
-                  </Link>
-                ) : (
-                  <button className="primary" disabled>
-                    Start pre-test <Icon name="arrow" />
-                  </button>
-                )}
-                <small>{p.level ? "20–25 min · Optional" : "Choose your experience first"}</small>
+                <Link variant="primary" href={n.href}>
+                  Start course
+                </Link>
+                <Link
+                  variant="secondary"
+                  href="/test/pre"
+                  onClick={() => {
+                    if (!p.level) update((p) => ({ ...p, level: "AP CSA" }));
+                  }}
+                >
+                  Start pre-test
+                </Link>
+                <small>20–25 min · Optional</small>
               </div>
             </>
           ) : (
@@ -57,8 +64,8 @@ export default function Home() {
                 {percent(p)}% complete · {p.lessonsCompleted.length} lessons · {p.labsPassed.length} labs ·{" "}
                 {p.pitCleared.length} faults
               </p>
-              <Link className="btn primary" href={n.href}>
-                Continue <Icon name="arrow" />
+              <Link variant="primary" href={n.href}>
+                Continue
               </Link>
             </>
           )}
@@ -72,7 +79,7 @@ export default function Home() {
             src={base + "/robot-820.webp"}
           />
           <span>
-            <Icon name="cube" /> Explore in 3D <Icon name="arrow" size={16} />
+            <Icon name="cube" /> Explore in 3D
           </span>
         </Link>
       </div>
@@ -80,14 +87,13 @@ export default function Home() {
         <>
           <div className="between">
             <h2>Course overview</h2>
-            <Link href="/learn">View course →</Link>
+            <Link href="/learn">View course</Link>
           </div>
           <div className="grid4">
             {tracks.map((t, i) => {
               const list = lessons.filter((l) => l.track === i);
               return (
                 <Link key={t.slug} className="sheet track" prefetch={false} href={"/learn/#" + t.slug}>
-                  <Icon name={["shield", "drive", "bolt", "code"][i]} size={25} />
                   <small>Track {i + 1}</small>
                   <h3>{t.title}</h3>
                   <small>
@@ -100,16 +106,16 @@ export default function Home() {
         </>
       ) : (
         <div className="pair">
-          <section className="sheet">
+          <Card>
             <h2>Up next</h2>
             {plan(p)
               .slice(1, 4)
               .map((l) => (
                 <LessonLink id={l.id} key={l.id} />
               ))}
-            <Link href="/learn">Your course plan →</Link>
-          </section>
-          <section className="sheet">
+            <Link href="/learn">Your course plan</Link>
+          </Card>
+          <Card>
             <h2>Recent results</h2>
             {p.history
               .slice(-3)
@@ -120,8 +126,8 @@ export default function Home() {
                 </div>
               ))}
             {!p.history.length && <p>Take a checkpoint to see your score.</p>}
-            <Link href="/progress">Progress and review →</Link>
-          </section>
+            <Link href="/progress">Progress and review</Link>
+          </Card>
         </div>
       )}
     </>
