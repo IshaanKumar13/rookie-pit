@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
+import { readBackup, saveNote, readNotes } from "../components/course/notes";
 import { lessons, originalIds } from "../data/curriculum";
 import { labs } from "../data/exercises";
 import { forms, tests, bank } from "../data/bank";
@@ -123,4 +124,29 @@ test("invalid backups cannot pass validation", () => {
     assert(!schema.safeParse({ ...p, ...patch }).success);
   assert.throws(() => readProgress("{"));
   assert.equal(percent(p), 0);
+});
+
+test("progress-only and private backups validate independent lesson notes", () => {
+  const progress = empty("A");
+  assert.deepEqual(readBackup(JSON.stringify(progress)), { progress });
+  const notes = { inspection: "Check frame height" };
+  const paired = { progress, notes };
+  assert.deepEqual(readBackup(JSON.stringify(paired)), paired);
+  for (const invalid of [{ inspection: 5 }, { nonexistent: "text" }, null]) {
+    assert.throws(() => readBackup(JSON.stringify({ progress, notes: invalid })));
+  }
+  assert.throws(() => readBackup(JSON.stringify({ ...paired, progress: {} })));
+  let value = JSON.stringify(notes);
+  const store = {
+    getItem: () => value,
+    setItem: (_key: string, v: string) => {
+      value = v;
+    },
+  };
+  saveNote(store, "fasteners", "Recheck the joint");
+  saveNote(store, "inspection", "");
+  assert.deepEqual(readNotes(store), { fasteners: "Recheck the joint" });
+  value = "bad data";
+  assert.throws(() => saveNote(store, "inspection", "Overwrite?"));
+  assert.equal(value, "bad data");
 });

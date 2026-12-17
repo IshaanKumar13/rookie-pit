@@ -50,13 +50,18 @@ test("explorer controls and all four repairs", async ({ page }) => {
 test("edit a Java lesson, fix its bug, then complete the checkpoint", async ({ page }) => {
   await page.goto("learn/java/pid/");
   const l = lessons.find((l) => l.id === "pid")!;
-  const go = () => page.getByText("Next step").click();
+  const go = () => page.locator("[data-lesson-footer] .primary").click();
   await go();
   await page.getByLabel("Prediction").fill("1");
   await page.getByText("Reveal result").click();
   await expect(page.getByText(/Correct. It returns/)).toBeVisible();
   await go();
   for (const mode of ["modify", "debug"]) {
+    await expect(page.locator("[data-player-bar] button", { hasText: "Next" })).toBeDisabled();
+    await expect(page.locator("[data-lesson-footer] .primary")).toBeDisabled();
+    await page.locator("h1").focus();
+    await page.keyboard.press("Alt+ArrowRight");
+    await expect(page.getByText("Pass the Java tests to continue.")).toBeVisible();
     const editor = page.locator(".cm-content");
     if (mode === "modify") {
       await editor.fill("public class Solution { int x = ; }");

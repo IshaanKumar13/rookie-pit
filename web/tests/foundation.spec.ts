@@ -41,6 +41,7 @@ test("search reaches a lesson, lab and glossary entry by keyboard", async ({ pag
     [labs[0].title, "/lab/" + labs[0].id + "/"],
     ["roboRIO", "/help/#roboRIO"],
   ]) {
+    if (url.startsWith("/lab/")) await loadHome(page);
     await search.fill(title);
     await search.press("ArrowDown");
     await expect(list.locator("[aria-selected=true]")).toHaveText(title);

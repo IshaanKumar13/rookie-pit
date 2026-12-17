@@ -16,8 +16,8 @@ for (const width of [1440, 390])
       await click("Submit answer");
     }
     await click("View study plan");
-    await page.getByText("Frame and bumper inspection", { exact: true }).first().click();
-    await click("Next step");
+    await page.locator('main [data-lesson-id="inspection"]').click();
+    await click("Mark complete and continue");
     for (const text of [
       "Form the starting configuration",
       "Measure the fixed perimeter",
@@ -25,28 +25,29 @@ for (const width of [1440, 390])
       "Verify both weight configurations",
     ])
       await click(text);
-    await click("Next step");
+    await click("Mark complete and continue");
     await click("116 lb under R103");
     await expect(page.getByText(/Lesson complete/)).toBeVisible();
     const openMenu = async () => {
       if (width === 390) await page.getByRole("button", { name: "Open menu" }).click();
     };
     const header = page.locator("header");
-    await openMenu();
-    await header.getByRole("link", { name: "My learning" }).click();
+    await header.getByRole("link", { name: /My learning/ }).click();
     await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
     await page.reload();
     await openMenu();
     await header.getByRole("link", { name: "Continue: Secure a moving joint" }).click();
     await expect(page.locator("h1")).toHaveText("Secure a moving joint");
     await page.goBack();
-    await expect(page.locator("h1")).toHaveText("Progress");
+    await expect(page.locator("h1")).toHaveText("My learning");
     await page.goBack();
     await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
     await page.goForward();
-    await expect(page.locator("h1")).toHaveText("Progress");
+    await expect(page.locator("h1")).toHaveText("My learning");
     await page.goForward();
     await expect(page.locator("h1")).toHaveText("Secure a moving joint");
+    await header.getByRole("link", { name: "Java for FRC" }).click();
+    await expect(page.locator("h1")).toHaveText("Java for FRC");
     await openMenu();
     if (width === 1440) await header.getByRole("button", { name: "Practice" }).click();
     await header.getByRole("link", { name: "Coding lab" }).click();
@@ -80,6 +81,7 @@ test("keyboard only lesson and skip warning", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("learn/safety/inspection/");
+  await expect(page.locator("[data-lesson-footer] .primary")).toBeEnabled();
   await page.keyboard.press("Alt+ArrowRight");
   await expect(page.getByText("Arrange the steps")).toBeVisible();
   await page.keyboard.press("Alt+ArrowRight");
