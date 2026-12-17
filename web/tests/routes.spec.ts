@@ -28,17 +28,33 @@ for (const width of [1440, 900, 390])
     for (let i = 0; i < 10; i++) {
       await page.goto(i % 2 ? "lab/" : "./");
       await page.waitForFunction((k) => localStorage.getItem(k), key);
-      await page.waitForTimeout(100);
-      expect(await page.locator("nav a").allTextContents()).toEqual([
-        "Home",
-        "Course",
-        "Coding lab",
-        "Robot explorer",
-        "Pit challenge",
-        "Progress",
-        "Help",
-      ]);
-      await expect(page.locator("nav [aria-current]")).toHaveText(i % 2 ? "Coding lab" : "Home");
+      const header = page.locator("header");
+      const nav = header.getByRole("navigation", { name: "Main" });
+      if (width < 900) {
+        const menu = header.getByRole("button", { name: "Open menu" });
+        await expect(nav).toBeHidden();
+        await menu.click();
+        await expect(nav.getByRole("link")).toHaveText([
+          "Course",
+          "Coding lab",
+          "Pit challenge",
+          "Robot explorer",
+          "Help",
+          "My learning",
+        ]);
+        if (i % 2) await expect(nav.locator("[aria-current=page]")).toHaveText("Coding lab");
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeFocused();
+      } else {
+        await expect(nav.locator("a:visible, button:visible")).toHaveText([
+          "Course",
+          "Practice",
+          "Robot explorer",
+          "Help",
+        ]);
+        if (i % 2) await expect(nav.locator("[aria-current=location]")).toHaveText("Practice");
+      }
+      if (!(i % 2)) await expect(header.locator("a[aria-current=page]:visible")).toHaveText("Rookie Pit");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });

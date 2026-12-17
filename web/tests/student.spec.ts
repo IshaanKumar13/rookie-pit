@@ -17,7 +17,7 @@ for (const width of [1440, 390])
     }
     await click("View study plan");
     await page.getByText("Frame and bumper inspection", { exact: true }).first().click();
-    await click("Next step →");
+    await click("Next step");
     for (const text of [
       "Form the starting configuration",
       "Measure the fixed perimeter",
@@ -25,26 +25,38 @@ for (const width of [1440, 390])
       "Verify both weight configurations",
     ])
       await click(text);
-    await click("Next step →");
+    await click("Next step");
     await click("116 lb under R103");
     await expect(page.getByText(/Lesson complete/)).toBeVisible();
-    await click("Progress");
+    const openMenu = async () => {
+      if (width === 390) await page.getByRole("button", { name: "Open menu" }).click();
+    };
+    const header = page.locator("header");
+    await openMenu();
+    await header.getByRole("link", { name: "My learning" }).click();
     await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
     await page.reload();
-    await click("Resume");
-    await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
+    await openMenu();
+    await header.getByRole("link", { name: "Continue: Secure a moving joint" }).click();
+    await expect(page.locator("h1")).toHaveText("Secure a moving joint");
     await page.goBack();
     await expect(page.locator("h1")).toHaveText("Progress");
-    await page.goForward();
+    await page.goBack();
     await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
-    await click("Coding lab");
+    await page.goForward();
+    await expect(page.locator("h1")).toHaveText("Progress");
+    await page.goForward();
+    await expect(page.locator("h1")).toHaveText("Secure a moving joint");
+    await openMenu();
+    if (width === 1440) await header.getByRole("button", { name: "Practice" }).click();
+    await header.getByRole("link", { name: "Coding lab" }).click();
     await click("1. Match wheel power");
     await click("Run");
     await expect(page.getByText(/Check the failing rows/)).toBeVisible({ timeout: 35000 });
     await page.locator(".cm-content").fill(labs[0].solution);
     await click("Run");
     await expect(page.getByText("All cases passed.")).toBeVisible({ timeout: 35000 });
-    await click("Settings & data");
+    await page.locator("footer").getByRole("link", { name: "Settings & data" }).click();
     await click("Preview JSON");
     const download = page.waitForEvent("download");
     await click("Download JSON");

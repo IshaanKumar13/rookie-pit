@@ -50,7 +50,7 @@ test("explorer controls and all four repairs", async ({ page }) => {
 test("edit a Java lesson, fix its bug, then complete the checkpoint", async ({ page }) => {
   await page.goto("learn/java/pid/");
   const l = lessons.find((l) => l.id === "pid")!;
-  const go = () => page.getByText("Next step →").click();
+  const go = () => page.getByText("Next step").click();
   await go();
   await page.getByLabel("Prediction").fill("1");
   await page.getByText("Reveal result").click();

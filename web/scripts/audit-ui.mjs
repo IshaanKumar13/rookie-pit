@@ -123,6 +123,7 @@ function inspect(rules) {
     e.title ||
     "";
   const colors = new Set(),
+    unpaintedFills = new Set(),
     weights = new Set(),
     families = new Set(),
     gradients = new Set(),
@@ -181,7 +182,13 @@ function inspect(rules) {
     for (const edge of ["Top", "Right", "Bottom", "Left"])
       if (parseFloat(cs["border" + edge + "Width"])) paint(cs["border" + edge + "Color"], e);
     if (e instanceof SVGElement && !(e instanceof SVGSVGElement)) {
-      if (cs.fill !== "none") paint(cs.fill, e);
+      if (cs.fill !== "none") {
+        // The browser assigns a fill even to a straight line. Its stroke still paints,
+        // but a shape with no width or height has no interior to fill.
+        const box = e instanceof SVGGeometryElement ? e.getBBox() : null;
+        if (box && (!box.width || !box.height)) unpaintedFills.add(normal(cs.fill));
+        else paint(cs.fill, e);
+      }
       if (cs.stroke !== "none") paint(cs.stroke, e);
     }
     if (cs.backgroundImage.includes("gradient(")) gradients.add(cs.backgroundImage);
@@ -232,7 +239,11 @@ function inspect(rules) {
     .filter((e) => /^H[1-6]$/.test(e.tagName))
     .map((e) => e.localName + " " + e.textContent.trim());
   const frame = document.querySelector("[data-page-frame]") || document.querySelector("main");
-  const boxes = [...document.querySelectorAll("[data-page-frame],main,.medium,.narrow,.head,body>footer")]
+  // Measure the centered content inside the full-width header and footer bands.
+  const shellFrames = document.querySelector("[data-page-frame]")
+    ? "body>header>div:first-child,body>footer>div:only-child"
+    : ".head,body>footer";
+  const boxes = [...document.querySelectorAll("main,.medium,.narrow," + shellFrames)]
     .filter(visible)
     .map((e) => ({
       node: describe(e),
@@ -260,6 +271,7 @@ function inspect(rules) {
     getComputedStyle(frame).paddingRight !== gutter + "px"
   )
     violations.add("frame");
+  if (boxes.some((box) => box.max !== rules.container + "px")) violations.add("frame");
   if (badFonts.size) violations.add("fonts");
   if ([...weights].some((w) => !rules.weights.includes(w))) violations.add("weights");
   if (unapproved.size) violations.add("palette");
@@ -280,6 +292,7 @@ function inspect(rules) {
     weights: sorted(weights),
     colorCount: colors.size,
     colors: sorted(colors),
+    unpaintedFills: sorted(unpaintedFills),
     unapprovedColors: sorted(unapproved),
     shadowCount: shadows.size,
     shadows: sorted(shadows),
@@ -358,6 +371,8 @@ try {
         throw Error("Bad response on " + id);
       await page.locator("main h1").first().waitFor();
       if (path === "explorer" || path.startsWith("pit/")) await page.locator("canvas").first().waitFor();
+      if (path === "learn/java/pid")
+        await page.getByRole("img", { name: /simulated lift height/i }).waitFor();
       if (path.startsWith("lab/")) await page.locator(".cm-content,.monaco-editor").first().waitFor();
       if (state === "question")
         await page
