@@ -1,0 +1,161 @@
+.dashboard h1 {
+  margin-bottom: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 31%);
+  gap: 32px 48px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+.grid .overview {
+  margin: 0;
+  background: var(--band);
+}
+.overview > div:first-child strong {
+  font: var(--lead);
+  font-weight: 600;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 24px;
+}
+.counts a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font: var(--small);
+}
+.counts strong {
+  font: var(--h3);
+}
+.activity {
+  border-block: 1px solid var(--border);
+  padding-block: 24px;
+}
+.activity small {
+  display: block;
+}
+.activity p,
+.activity a {
+  margin-block: 4px 16px;
+  font-weight: 600;
+}
+.activity p:last-child {
+  margin-bottom: 0;
+}
+.activity a {
+  justify-content: space-between;
+  width: 100%;
+}
+.scores {
+  font: var(--body);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.scores th,
+.scores td {
+  padding: 8px 12px;
+}
+.scores tr > :first-child {
+  width: 28%;
+  padding-left: 0;
+}
+.scores tr > :last-child {
+  width: 16%;
+  padding-right: 0;
+  text-align: right;
+}
+.emptyBar {
+  display: block;
+  height: var(--progress);
+  background: var(--border);
+}
+.scores progress,
+.emptyBar {
+  margin: 4px 0;
+}
+.note {
+  color: var(--secondary);
+  font: var(--small);
+}
+.explanation summary {
+  font: var(--small);
+  font-weight: 600;
+  padding-block: 12px;
+}
+.explanation p {
+  font: var(--small);
+}
+.results details {
+  border-top: 1px solid var(--border);
+}
+.stack section > a:last-of-type {
+  border-bottom: 1px solid var(--border);
+}
+.stack section > a + p {
+  margin-top: 12px;
+}
+@media (max-width: 1119px) {
+  .grid {
+    column-gap: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .stack {
+    gap: 24px;
+  }
+  .activity {
+    padding-block: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .counts {
+    gap: 8px;
+    margin-block: 16px;
+  }
+  .counts strong {
+    font: var(--lead);
+    font-weight: 600;
+  }
+  .scores {
+    font: var(--small);
+  }
+  .scores th,
+  .scores td {
+    padding: 8px 4px;
+  }
+  .scores tr > :first-child {
+    width: 30%;
+  }
+  .scores tr > :last-child {
+    width: 16%;
+  }
+  .overview > a {
+    width: 100%;
+  }
+}
+@media print {
+  .dashboard :is(button, a):not(.counts a) {
+    display: none;
+  }
+  .grid {
+    display: block;
+  }
+  .activity,
+  .stack > section {
+    break-inside: avoid;
+    margin-block: 24px;
+  }
+}
