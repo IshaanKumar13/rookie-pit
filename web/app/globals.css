@@ -395,7 +395,6 @@ progress::-moz-progress-bar {
 .pair,
 .skill,
 .split,
-.withOutline,
 .workspace,
 .answers {
   display: grid;
@@ -501,16 +500,6 @@ progress::-moz-progress-bar {
   justify-content: flex-start;
   padding-block: 8px;
 }
-.steps {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--canvas);
-  padding-block: 8px;
-}
-.steps progress {
-  margin-bottom: 4px;
-}
 .split {
   gap: 0;
   margin-block: 12px;
@@ -541,35 +530,12 @@ progress::-moz-progress-bar {
 .split [role="separator"]::before {
   content: "";
   height: 100%;
-  width: 1px;
-  background: var(--border);
+  width: 8px;
+  border-inline: 1px solid var(--border);
 }
 .split [role="separator"]:is(:hover, :focus-visible)::before {
-  background: var(--primary);
-  width: 2px;
-}
-.withOutline {
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 16px;
-}
-.outline {
-  padding: 16px;
-  max-height: 80vh;
-  overflow: auto;
-  background: var(--band);
-}
-.outline a {
-  display: flex;
-  padding-block: 8px;
-}
-.outline button {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: left;
-  margin-bottom: 4px;
-}
-.outline button[aria-current] {
-  border-left: 4px solid var(--primary);
+  background: var(--selected);
+  border-color: var(--primary);
 }
 .editor {
   border: 1px solid var(--strong);
@@ -783,8 +749,7 @@ input[type="range"] {
   height: calc(100svh - 216px);
 }
 @media (max-width: 950px) {
-  .workspace,
-  .withOutline {
+  .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
   .lab {

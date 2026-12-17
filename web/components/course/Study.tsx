@@ -1,120 +1,26 @@
 "use client";
-import { ProgressBar, Button, CodeBlock, Breadcrumb, Accordion } from "@/components/ui/Primitives";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { Button, CodeBlock, ProgressBar, TextLink } from "../ui/Primitives";
+import { Tabs } from "../ui/Controls";
+import { LessonTypeIcon, StatusIcon } from "../ui/Icon";
+import { Player } from "./Player";
+import LessonNotes from "./LessonNotes";
+import styles from "./Player.module.css";
+import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+
 import { lessons } from "@/data/curriculum";
-import { labs } from "@/data/exercises";
-import { type Lesson, steps, tracks, pathFor, total } from "@/data/types";
+import { type Lesson, steps, tracks, total } from "@/data/types";
 import { latest, score, unique } from "@/data/progress";
 import { systems } from "@/data/systems";
-import { Terms, useCourse } from "../Shell";
+import { GlossaryLinks, useCourse } from "../Shell";
 import Project from "./Project";
 import { versions } from "@/data/versions";
 const Java = dynamic(() => import("./Java"), { ssr: false, loading: () => <p>Loading editor…</p> });
+const PartView = dynamic(() => import("./PartView"), {
+  ssr: false,
+  loading: () => <p role="status">Loading robot…</p>,
+});
 const PID = dynamic(() => import("./Java").then((m) => m.PID), { ssr: false });
-function Split({ children }: { children: ReactNode[] }) {
-  const [pos, set] = useState(47),
-    box = useRef<HTMLDivElement>(null);
-  function move(n: number) {
-    set(Math.max(30, Math.min(70, n)));
-  }
-  return (
-    <div
-      className="split"
-      ref={box}
-      style={{ gridTemplateColumns: pos + "% var(--control) minmax(0, 1fr)" }}
-    >
-      <article>{children[0]}</article>
-      <div
-        role="separator"
-        tabIndex={0}
-        aria-label="Resize panes"
-        aria-orientation="vertical"
-        aria-valuemin={30}
-        aria-valuemax={70}
-        aria-valuenow={pos}
-        onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-            const rect = box.current!.getBoundingClientRect();
-            move(Math.round(((e.clientX - rect.left) * 100) / rect.width));
-          }
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") move(pos + 5);
-          if (e.key === "ArrowLeft") move(pos - 5);
-        }}
-      />
-      <section className="work">{children[1]}</section>
-    </div>
-  );
-}
-export function Lab({ id }: { id: string }) {
-  const { p, update } = useCourse(),
-    i = labs.findIndex((l) => l.id === id),
-    ex = labs[i],
-    passed = p.labsPassed.includes(id);
-  const related = lessons.find(
-    (l) =>
-      l.id ===
-      [
-        "wheel-speed",
-        "wheel-speed",
-        "bang",
-        "wheel-speed",
-        "sampling",
-        "odometry",
-        "intake",
-        "subsystem",
-        "lifecycle",
-        "bang",
-        "groups",
-        "chooser",
-      ][i],
-  )!;
-  return (
-    <>
-      <Breadcrumb items={[{ label: "Coding lab", href: "/lab" }]} current={"Challenge " + (i + 1)} />
-      <Split>
-        <>
-          <h1>{ex.title}</h1>
-          <p>
-            <Terms text={ex.goal} />
-          </p>
-          <small>About 12 min · {ex.skill}</small>
-          {passed && (
-            <section className="note">
-              <h2>Passed</h2>
-              <p>{ex.diagnostic}</p>
-              {labs[i + 1] ? (
-                <Link className="btn primary" href={"/lab/" + labs[i + 1].id}>
-                  Next · {labs[i + 1].title}
-                </Link>
-              ) : (
-                <Link href="/lab">View lab summary</Link>
-              )}
-            </section>
-          )}
-          <Accordion heading="Related lesson and downloads">
-            <Link href={pathFor(related)}>{related.title}</Link>
-            <p>
-              <a href={ex.source[0]}>Java reference</a>
-            </p>
-            <Link href="/download">Download desktop exercises</Link>
-          </Accordion>
-        </>
-        <Java
-          key={id}
-          ex={ex}
-          onResult={(ok) => {
-            if (ok) update((p) => ({ ...p, labsPassed: unique(p.labsPassed, id) }));
-          }}
-        />
-      </Split>
-    </>
-  );
-}
 function Arrange({ l }: { l: Lesson }) {
   const [items, set] = useState<string[]>([]),
     list = l.order!;
@@ -195,9 +101,7 @@ function Predict({ l }: { l: Lesson }) {
 function Check({ l }: { l: Lesson }) {
   const { p, update } = useCourse(),
     [choice, pick] = useState<number>();
-  const done = p.lessonsCompleted.includes(l.id),
-    i = lessons.indexOf(l),
-    after = lessons[i + 1];
+  const done = p.lessonsCompleted.includes(l.id);
   function answer(n: number) {
     pick(n);
     const ok = n === l.answer;
@@ -224,191 +128,238 @@ function Check({ l }: { l: Lesson }) {
       </p>
       {choice !== undefined && choice !== l.answer && <a href={l.source[0]}>Review the concept</a>}
       {done && (
-        <div className="note">
-          ✓ Checkpoint passed <br />
-          {after?.track === l.track ? (
-            <Link className="btn primary" href={pathFor(after)}>
-              Next · {after.title}
-            </Link>
-          ) : (
-            <Link className="btn primary" href={"/test/track-" + (l.track + 1)}>
-              Take track checkpoint
-            </Link>
-          )}
-        </div>
+        <p className={styles.passed}>
+          <StatusIcon state="Complete" />
+          Checkpoint passed
+        </p>
       )}
     </>
   );
 }
+
+// Keep the model and the compiler off the reading path until a learner needs them.
+function RobotPart({ part }: { part: number }) {
+  const [open, show] = useState(false);
+  return (
+    <div>
+      <Button onClick={() => show(!open)} aria-expanded={open}>
+        <LessonTypeIcon type="3D" />
+        {open ? "Close 3D view" : "View " + systems[part].name + " in 3D"}
+      </Button>
+      {open && <PartView part={part} />}
+    </div>
+  );
+}
+
+function LessonTabs({ lesson: l }: { lesson: Lesson }) {
+  const ex = l.exercise;
+  return (
+    <section className={styles.tools} aria-label="Lesson materials">
+      <Tabs
+        label="Lesson materials"
+        tabs={[
+          {
+            label: "Overview",
+            panel: (
+              <>
+                <div className={styles.facts}>
+                  <strong>{l.skill}</strong>
+                  <span>{total(l)} min</span>
+                  <span>{steps(l).length} steps</span>
+                  {ex && (
+                    <span>
+                      Java {versions.java} · WPILib {versions.web} teaching subset
+                    </span>
+                  )}
+                </div>
+                <RobotPart part={l.system} />
+              </>
+            ),
+          },
+          {
+            label: "Code",
+            panel: (
+              <>
+                {ex ? (
+                  <>
+                    <h3>Starter code</h3>
+                    <CodeBlock>{ex.starter}</CodeBlock>
+                  </>
+                ) : (
+                  <p>
+                    This lesson has no Java exercise. You can trace the intake command in the project below.
+                  </p>
+                )}
+                <Project />
+                <TextLink href="/lab">Practice in the coding lab</TextLink>
+              </>
+            ),
+          },
+          {
+            label: "Resources",
+            panel: (
+              <div className={styles.references}>
+                {l.source.map((url, i) => (
+                  <a key={url} href={url}>
+                    Source {i + 1} · {new URL(url).hostname}
+                  </a>
+                ))}
+                <TextLink href={"/explorer/?part=" + l.system}>
+                  Open {systems[l.system].name} in the robot explorer
+                </TextLink>
+                <TextLink href="/help">Help and glossary</TextLink>
+                <GlossaryLinks text={[l.goal, l.concept, l.annotate].join(" ")} />
+              </div>
+            ),
+          },
+          { label: "Notes", panel: <LessonNotes id={l.id} /> },
+        ]}
+      />
+    </section>
+  );
+}
+
+function Activity({
+  lesson: l,
+  mode,
+  pass,
+}: {
+  lesson: Lesson;
+  mode: string;
+  pass: (ok: boolean) => void;
+}) {
+  const ex = l.exercise;
+  if (mode === "Modify" || mode === "Debug")
+    return (
+      <>
+        {mode === "Debug" ? (
+          <p>The starter has a bug. Run the tests, trace a failing input and fix the implementation.</p>
+        ) : (
+          <p>
+            {l.annotate}{" "}
+            {l.id === "capstone"
+              ? "Declare public class Solution. Inside it, define public static class Intake, public Command collect(boolean blocked), public double read() and the solve method below. Use explicit imports from edu.wpi.first.wpilibj2.command."
+              : "Write your version in the editor."}
+          </p>
+        )}
+        <Java ex={ex!} debug={mode === "Debug"} onResult={pass} />
+      </>
+    );
+  if (mode === "Check")
+    return (
+      <>
+        <Check l={l} />
+        <details>
+          <summary>Review the concept</summary>
+          <p>{l.concept}</p>
+        </details>
+        <TextLink href="/lab">Practice in the lab</TextLink>
+      </>
+    );
+  if (mode === "Try")
+    return (
+      <>
+        <p>{l.annotate}</p>
+        <Arrange l={l} />
+      </>
+    );
+  return (
+    <>
+      {mode === "Read" ? (
+        <>
+          <p>{l.concept}</p>
+          <h2>What to watch for</h2>
+          <p>{l.mistake}</p>
+        </>
+      ) : (
+        <Predict l={l} />
+      )}
+      <h2>{ex ? "Worked example" : "In the pit"}</h2>
+      {ex && <CodeBlock>{ex.solution}</CodeBlock>}
+      <p>{l.annotate}</p>
+      {ex && l.order && <Arrange l={l} />}
+    </>
+  );
+}
+
 export function Study({ id }: { id: string }) {
-  const { p, update, focus, toggle } = useCourse(),
-    [outline, open] = useState(false),
-    [passed, pass] = useState(false);
-  const l = lessons.find((v) => v.id === id)!,
-    ex = l.exercise,
-    list = steps(l),
-    answers = latest(p, "pre")?.answers.filter((a) => a.skill === l.skill);
-  const short = !!(ex && answers && score(answers) >= 80),
-    step = p.steps[id] ?? (short ? 1 : 0),
-    mode = list[step],
-    before = lessons[lessons.indexOf(l) - 1];
-  const locked = !!ex && (step === 2 || step === 3) && !passed;
-  function go(i: number) {
+  const { p, update, ready } = useCourse();
+  const [passed, pass] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const lesson = lessons.find((l) => l.id === id)!;
+  const list = steps(lesson);
+  const answers = latest(p, "pre")?.answers.filter((a) => a.skill === lesson.skill);
+  const short = !!(lesson.exercise && answers && score(answers) >= 80);
+  const step = p.steps[id] ?? (short ? 1 : 0);
+  const mode = list[step];
+  const programming = mode === "Modify" || mode === "Debug";
+  const lockReason = !ready
+    ? "Loading progress…"
+    : programming && !passed
+      ? "Pass the Java tests to continue."
+      : mode === "Check" && !p.lessonsCompleted.includes(id)
+        ? "Answer the checkpoint correctly to complete this lesson."
+        : "";
+
+  // All controls share this gate. Only the existing checkpoint handler awards lesson credit.
+  function go(index: number) {
+    if (
+      !ready ||
+      index === step ||
+      index < 0 ||
+      index >= list.length ||
+      index > step + 1 ||
+      (index > step && lockReason)
+    )
+      return;
     pass(false);
-    update((p) => ({ ...p, steps: { ...p.steps, [id]: i } }));
+    update((old) => ({ ...old, steps: { ...old.steps, [id]: index } }));
     window.scrollTo(0, 0);
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
+
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (!e.altKey || document.querySelector("dialog:modal") || e.target instanceof HTMLInputElement)
+    function key(event: KeyboardEvent) {
+      if (
+        !event.altKey ||
+        document.querySelector("dialog:modal") ||
+        (event.target instanceof Element &&
+          event.target.closest("input,textarea,select,[contenteditable],canvas"))
+      )
         return;
-      if (e.key === "ArrowLeft" && step > 0) {
-        e.preventDefault();
+      if (event.key === "ArrowLeft" && step > 0) {
+        event.preventDefault();
         go(step - 1);
       }
-      if (e.key === "ArrowRight" && !locked && step < list.length - 1) {
-        e.preventDefault();
+      if (event.key === "ArrowRight" && step < list.length - 1) {
+        event.preventDefault();
         go(step + 1);
       }
-    };
+    }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
+
   return (
-    <>
-      <div className="between">
-        <Breadcrumb items={[{ label: "Course", href: "/learn" }]} current={tracks[l.track].title} />
-        <div className="row">
-          <button onClick={() => open(!outline)} aria-expanded={outline}>
-            Outline
-          </button>
-          <button onClick={toggle}>{focus ? "Exit focus" : "Focus mode"}</button>
-        </div>
+    <Player lesson={lesson} step={step} go={go} lockReason={lockReason}>
+      <div className={styles.step}>
+        <span>
+          Track {lesson.track + 1} · {tracks[lesson.track].title}
+        </span>
+        <span>
+          Step {step + 1} of {list.length} · <strong>{mode}</strong> · {lesson.minutes[step]} min
+        </span>
       </div>
-      <div className="steps">
-        <ProgressBar label="Lesson step" value={step + 1} max={list.length} />
-        <small>
-          Step {step + 1} of {list.length} · {mode} · {l.minutes[step]} min
-        </small>
+      <ProgressBar value={step + 1} max={list.length} label="Lesson step" />
+      <h1 tabIndex={-1} ref={heading}>
+        {lesson.title}
+      </h1>
+      <p className="lead">{lesson.goal}</p>
+      <div key={mode} className={styles.activity}>
+        <Activity lesson={lesson} mode={mode} pass={pass} />
+        {id === "pid" && <PID />}
       </div>
-      <div className={outline ? "withOutline" : ""}>
-        {outline && (
-          <aside className="sheet outline">
-            {tracks.map((t, i) => (
-              <details open={i === l.track} key={i}>
-                <summary>{t.title}</summary>
-                {lessons
-                  .filter((a) => a.track === i)
-                  .map((a) => (
-                    <div key={a.id}>
-                      <Link href={pathFor(a)}>
-                        {p.lessonsCompleted.includes(a.id) ? "✓ " : ""}
-                        {a.title} ·{" "}
-                        {total(a) - a.minutes.slice(0, p.steps[a.id] || 0).reduce((x, y) => x + y, 0)} min
-                      </Link>
-                      {a === l &&
-                        list.map((s, k) => (
-                          <button
-                            key={s}
-                            onClick={() => go(k)}
-                            disabled={k > step}
-                            aria-current={step === k ? "step" : undefined}
-                          >
-                            {k < step ? "✓ " : k > step ? "Locked · " : ""}
-                            {s}
-                          </button>
-                        ))}
-                    </div>
-                  ))}
-              </details>
-            ))}
-            <small>Use Next step to unlock the next activity.</small>
-          </aside>
-        )}
-        <Split>
-          <>
-            <h1>{l.title}</h1>
-            <p className="lead">
-              <Terms text={l.goal} />
-            </p>
-            {step === 0 && (
-              <>
-                <p>
-                  <Terms text={l.concept} />
-                </p>
-                <h3>What to watch for</h3>
-                <p>{l.mistake}</p>
-              </>
-            )}
-            {mode === "Predict" && <Predict l={l} />}
-            {mode === "Modify" && (
-              <p>
-                {l.annotate}{" "}
-                {l.id === "capstone"
-                  ? "Declare public class Solution. Inside it, define public static class Intake, public Command collect(boolean blocked), public double read() and the solve method below. Use explicit imports from edu.wpi.first.wpilibj2.command."
-                  : "Write your version in the editor."}
-              </p>
-            )}
-            {mode === "Debug" && (
-              <p>The starter has a bug. Run the tests, trace a failing input and fix the implementation.</p>
-            )}
-            {mode === "Try" && <p>{l.annotate}</p>}
-            {mode === "Check" && <Check l={l} />}
-            {ex && (
-              <small>
-                Java {versions.java} · WPILib {versions.web} · Teaching subset
-              </small>
-            )}
-            <div className="row">
-              {step > 0 ? (
-                <button onClick={() => go(step - 1)}>Previous</button>
-              ) : before ? (
-                <Link href={pathFor(before)}>Previous lesson</Link>
-              ) : null}
-              {step < list.length - 1 && (
-                <Button variant="primary" disabled={locked} onClick={() => go(step + 1)}>
-                  Next step
-                </Button>
-              )}
-            </div>
-            {locked && <p>Pass the Java tests to continue.</p>}
-            <div className="row">
-              <Link href={"/explorer/?part=" + l.system}>View {systems[l.system].name} in 3D</Link>
-              {l.source.map((url, i) => (
-                <a key={url} href={url}>
-                  Source {i + 1}
-                </a>
-              ))}
-            </div>
-          </>
-          <div key={mode}>
-            {mode === "Modify" || mode === "Debug" ? (
-              <Java ex={ex!} debug={mode === "Debug"} onResult={(ok) => pass(ok)} />
-            ) : mode === "Try" || (!ex && step === 0) ? (
-              <>
-                <h2>In the pit</h2>
-                <p>{l.annotate}</p>
-                {mode === "Try" && <Arrange l={l} />}
-              </>
-            ) : mode === "Check" ? (
-              <>
-                <h2>Review</h2>
-                <p>{l.concept}</p>
-                <Link href="/lab">Practice in the lab</Link>
-              </>
-            ) : (
-              <>
-                <h2>Worked example</h2>
-                <CodeBlock>{ex?.solution}</CodeBlock>
-                <p>{l.annotate}</p>
-                {l.track === 3 && <Project />}
-                {l.order && <Arrange l={l} />}
-              </>
-            )}
-            {id === "pid" && <PID />}
-          </div>
-        </Split>
-      </div>
-    </>
+      <LessonTabs lesson={lesson} />
+    </Player>
   );
 }

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, useRef, type ReactNode 
 import { usePathname } from "next/navigation";
 import { Banner, TextLink as Link } from "./ui/Primitives";
 import { StatusIcon } from "./ui/Icon";
+import { notesKey } from "./course/notes";
 import { Header, Footer } from "./Navigation";
 import { lessons } from "@/data/curriculum";
 import { glossary } from "@/data/glossary";
@@ -15,8 +16,7 @@ type Context = {
   replace: (p: Progress) => void;
   clear: () => void;
   ready: boolean;
-  focus: boolean;
-  toggle: () => void;
+  error: string;
 };
 const State = createContext<Context | null>(null);
 export function useCourse() {
@@ -24,37 +24,41 @@ export function useCourse() {
 }
 const fresh = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? "A" : "B");
 export function Terms({ text }: { text: string }) {
-  // Keep definitions in the same paragraph without making each line as tall as a touch target.
-  const terms = Object.keys(glossary).filter((term) =>
-    new RegExp("\\b" + term + "\\b", term === "CAN" ? "" : "i").test(text),
-  );
   return (
     <>
       {text}
-      {terms.length > 0 && (
-        <span className="term-list" role="group" aria-label="Glossary">
-          {terms.map((term) => (
-            <a
-              key={term}
-              title={glossary[term]}
-              className="term"
-              href={base + "/help/#" + encodeURIComponent(term)}
-            >
-              {term}
-            </a>
-          ))}
-        </span>
-      )}
+      <GlossaryLinks text={text} />
     </>
   );
+}
+
+export function GlossaryLinks({ text }: { text: string }) {
+  const terms = Object.keys(glossary).filter((term) =>
+    new RegExp("\\b" + term + "\\b", term === "CAN" ? "" : "i").test(text),
+  );
+  return terms.length > 0 ? (
+    <span className="term-list" role="group" aria-label="Glossary">
+      {terms.map((term) => (
+        <a
+          key={term}
+          title={glossary[term]}
+          className="term"
+          href={base + "/help/#" + encodeURIComponent(term)}
+        >
+          {term}
+        </a>
+      ))}
+    </span>
+  ) : null;
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
   const [p, set] = useState(() => empty()),
     [ready, start] = useState(false),
-    [error, warn] = useState(""),
-    [focus, hide] = useState(false);
+    [error, warn] = useState("");
+  const route = path.replace(/\/$/, "") || "/";
+  const player = lessons.some((l) => pathFor(l) === route);
   // Leave a damaged save untouched until the student explicitly imports or clears data.
   const writable = useRef(false);
   useEffect(() => {
@@ -77,7 +81,6 @@ export default function Shell({ children }: { children: ReactNode }) {
       }
   }, [ready, p]);
   useEffect(() => {
-    hide(false);
     const url = path.replace(/\/$/, "");
     if (ready && /^\/(learn|lab|pit|test)\//.test(url))
       set((old) =>
@@ -92,28 +95,41 @@ export default function Shell({ children }: { children: ReactNode }) {
   }
   function clear() {
     try {
-      [...legacy, key, "rp-team"].forEach((k) => localStorage.removeItem(k));
+      [...legacy, key, "rp-team", notesKey].forEach((k) => localStorage.removeItem(k));
       replace(empty(fresh()));
     } catch {
       warn("Storage is unavailable.");
     }
   }
   return (
-    <State.Provider value={{ p, update: set, replace, clear, ready, focus, toggle: () => hide(!focus) }}>
+    <State.Provider value={{ p, update: set, replace, clear, ready, error }}>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      {!focus && <Header key={path} path={path.replace(/\/$/, "") || "/"} progress={p} />}
-      <main id="main" tabIndex={-1} data-page-frame>
-        {error && (
-          <Banner tone="error">
-            {error} <Link href="/settings">Settings</Link>
-          </Banner>
-        )}
-        {children}
-      </main>
-      {!focus && <Footer />}
+      {player ? (
+        children
+      ) : (
+        <>
+          <Header key={path} path={route} progress={p} />
+          <PageFrame>{children}</PageFrame>
+          <Footer />
+        </>
+      )}
     </State.Provider>
+  );
+}
+
+export function PageFrame({ children, className }: { children: ReactNode; className?: string }) {
+  const { error } = useCourse();
+  return (
+    <main id="main" tabIndex={-1} data-page-frame className={className}>
+      {error && (
+        <Banner tone="error">
+          {error} <Link href="/settings">Settings</Link>
+        </Banner>
+      )}
+      {children}
+    </main>
   );
 }
 export function LessonLink({ id }: { id: string }) {

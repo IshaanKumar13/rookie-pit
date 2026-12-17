@@ -2,46 +2,63 @@
 import { Button, CodeBlock } from "@/components/ui/Primitives";
 import { useState } from "react";
 import { useCourse } from "@/components/Shell";
-import { csv, readProgress, schema, percent, type Progress } from "@/data/progress";
+import { csv, schema, percent } from "@/data/progress";
+import { notesKey, readNotes, readBackup, type Backup } from "@/components/course/notes";
 export default function Settings() {
   const { p, clear, replace } = useCourse(),
     [file, set] = useState<"json" | "csv">(),
     [message, say] = useState(""),
-    [backup, load] = useState<Progress>(),
+    [backup, load] = useState<Backup>(),
+    [notes, include] = useState<Backup["notes"]>(),
     [team, code] = useState(""),
     [clearable, allow] = useState(false);
-  const raw = file === "json" ? JSON.stringify(schema.parse(p), null, 2) : csv(p);
+  const raw =
+    file === "json" ? JSON.stringify(notes ? { progress: p, notes } : schema.parse(p), null, 2) : csv(p);
+  function preview(privateCopy: boolean) {
+    try {
+      include(privateCopy ? readNotes(localStorage) : undefined);
+      set("json");
+      say("");
+    } catch {
+      set(undefined);
+      say("Could not read the notes. You can still export progress separately.");
+    }
+  }
   function download() {
     const url = URL.createObjectURL(
       new Blob([raw], { type: file === "json" ? "application/json" : "text/csv" }),
     );
     const a = document.createElement("a");
     a.href = url;
-    a.download = "rookie-pit." + file;
+    a.download = file === "json" && notes ? "rookie-pit-private.json" : "rookie-pit." + file;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   return (
     <div className="medium">
       <h1>Settings &amp; data</h1>
-      <section className="sheet">
+      <section className="sheet" id="backups">
         <h2>Backups</h2>
         <p>
           Saved only in this browser. JSON includes your activity, test records and local course settings.
-          CSV contains completed assessment responses. Neither includes names, IP addresses or Java source.
+          CSV contains completed assessment responses. Choose the private backup to include lesson notes.
+          Keep that file to yourself.
         </p>
         <div className="row">
-          <button onClick={() => set("json")}>Preview JSON</button>
+          <button onClick={() => preview(false)}>Preview JSON</button>
+          <button onClick={() => preview(true)}>Preview progress and notes</button>
           <button onClick={() => set("csv")}>Preview CSV</button>
         </div>
         {file && (
           <>
             <CodeBlock>{raw}</CodeBlock>
-            <button onClick={download}>Download {file.toUpperCase()}</button>
+            <button onClick={download}>
+              Download {file === "json" && notes ? "progress and notes" : file.toUpperCase()}
+            </button>
           </>
         )}
         <p>
-          <label>
+          <label id="import">
             Import a JSON backup{" "}
             <input
               type="file"
@@ -51,9 +68,16 @@ export default function Settings() {
                 load(undefined);
                 if (!f) return;
                 try {
-                  if (f.size > 3000000) throw Error();
-                  load(readProgress(await f.text()));
-                  say("Valid backup. Compare it below or replace this device’s progress.");
+                  // Bound the file before reading it. Private backups include a separate notebook.
+                  if (f.size > 8_000_000) throw Error();
+                  const candidate = readBackup(await f.text());
+                  if (!candidate.notes && f.size > 3_000_000) throw Error();
+                  load(candidate);
+                  say(
+                    candidate.notes
+                      ? "Private backup. Restoring replaces your progress and all lesson notes."
+                      : "Valid backup. Compare it below or replace this device’s progress. Lesson notes stay unchanged.",
+                  );
                 } catch {
                   say("Invalid backup. Your progress is unchanged.");
                 }
@@ -65,12 +89,19 @@ export default function Settings() {
         {backup && (
           <button
             onClick={() => {
-              replace(backup);
-              load(undefined);
-              say("Backup restored.");
+              try {
+                if (backup.notes) localStorage.setItem(notesKey, JSON.stringify(backup.notes));
+                replace(backup.progress);
+                set(undefined);
+                include(undefined);
+                load(undefined);
+                say("Backup restored.");
+              } catch {
+                say("Could not restore the backup. Check your browser storage.");
+              }
             }}
           >
-            Replace progress with backup ({percent(backup)}%)
+            Replace progress {backup.notes ? "and notes " : ""}with backup ({percent(backup.progress)}%)
           </button>
         )}
       </section>
@@ -86,21 +117,22 @@ export default function Settings() {
         {team && (
           <p>
             {team} · This device {percent(p)}% ·{" "}
-            {backup ? "Backup " + percent(backup) + "%" : "Choose a backup to compare."}
+            {backup ? "Backup " + percent(backup.progress) + "%" : "Choose a backup to compare."}
           </p>
         )}
       </section>
-      <section className="sheet">
+      <section className="sheet" id="clear">
         <Button variant="destructive" onClick={() => allow(true)}>
           Clear all data
         </Button>
         {clearable && (
           <>
-            <p>Erase saved lessons, tests and legacy progress from this browser?</p>
+            <p>Erase lesson notes, saved lessons, tests and legacy progress from this browser?</p>
             <Button
               variant="destructive"
               onClick={() => {
                 clear();
+                include(undefined);
                 set(undefined);
                 load(undefined);
                 code("");
