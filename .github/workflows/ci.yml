@@ -35,6 +35,11 @@ jobs:
       - run: pnpm test
       - run: pnpm links
       - run: pnpm java
+      - name: Check packaged simulator and compiler
+        working-directory: desktop
+        run: |
+          javac -cp build/Rookie-Pit/RookiePit.jar -d build/test tests/DesktopSmoke.java
+          java -Djava.awt.headless=true -cp "build/test:build/Rookie-Pit/RookiePit.jar" DesktopSmoke
       - run: pnpm build
       - run: pnpm wasm
       - run: pnpm exec playwright install --with-deps chromium
