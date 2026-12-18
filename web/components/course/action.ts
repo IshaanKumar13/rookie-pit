@@ -8,6 +8,9 @@ import { pathFor } from "@/data/types";
 export const hasActivity = (p: Progress) =>
   !!p.introSkipped ||
   p.lessonsCompleted.length > 0 ||
+  p.labsPassed.length > 0 ||
+  p.pitCleared.length > 0 ||
+  !!p.lastVisited?.startsWith("/lab/") ||
   Object.values(p.steps).some(Boolean) ||
   Object.values(p.attempts).some(Boolean);
 

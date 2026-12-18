@@ -16,6 +16,7 @@ import styles from "./Curriculum.module.css";
 type Player = {
   id: string;
   step: number;
+  unlocked: number;
   go: (step: number) => void;
   close?: () => void;
 };
@@ -29,7 +30,7 @@ function LessonSteps({ lesson, player }: { lesson: Lesson; player: Player }) {
     <div className={styles.steps} role="group" aria-label="Lesson steps">
       {steps(lesson).map((name, index) => {
         const current = index === player.step;
-        const locked = index > player.step;
+        const locked = index > player.unlocked;
         return (
           <Button
             key={name}
@@ -37,7 +38,7 @@ function LessonSteps({ lesson, player }: { lesson: Lesson; player: Player }) {
             aria-current={current ? "step" : undefined}
             disabled={locked || (current && !player.close)}
             onClick={() => {
-              if (index < player.step) player.go(index);
+              if (!current) player.go(index);
               player.close?.();
             }}
           >

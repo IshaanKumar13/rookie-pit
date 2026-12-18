@@ -85,9 +85,9 @@ export default function Lab() {
                 </th>
                 <td>{lab.skill}</td>
                 <td>
-                  <Chip>Unassigned</Chip>
+                  <Chip>{lab.difficulty}</Chip>
                 </td>
-                <td>12 min</td>
+                <td>{lab.minutes} min</td>
                 <td>
                   <StatusIcon state={state} />
                 </td>
@@ -96,7 +96,7 @@ export default function Lab() {
           })}
         </tbody>
       </Table>
-      <small>Allow about 12 minutes per lab. Difficulty ratings have yet to be assigned.</small>
+      <small>Estimates include reading the problem, writing your solution and testing it.</small>
     </>
   );
 }

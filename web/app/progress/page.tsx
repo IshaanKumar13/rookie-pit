@@ -10,7 +10,7 @@ import { StatusIcon } from "@/components/ui/Icon";
 import { Accordion, Button, Card, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
 import { completedCore, latest, percent, score } from "@/data/progress";
 import { tests } from "@/data/bank";
-import { pathFor } from "@/data/types";
+import { pathFor, total } from "@/data/types";
 import { lessons, coreLessons, intro, optionalLessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug, trials } from "@/data/faults";
@@ -104,14 +104,20 @@ function Overview() {
           Pit faults
         </Link>
       </div>
-      <Link href={pathFor(intro)}>
-        FRC introduction ·{" "}
-        {p.lessonsCompleted.includes(intro.id) ? "Complete" : p.introSkipped ? "Skipped" : "Optional"}
-      </Link>
-      <Link href="/learn/#deeper">
-        Go Deeper · {optionalLessons.filter((l) => p.lessonsCompleted.includes(l.id)).length} of{" "}
-        {optionalLessons.length} optional lessons
-      </Link>
+      <div className={styles.optionalLinks}>
+        <Link href={pathFor(intro)}>
+          FRC introduction ·{" "}
+          {p.lessonsCompleted.includes(intro.id)
+            ? "Complete"
+            : p.introSkipped
+              ? "Skipped"
+              : total(intro) + " min"}
+        </Link>
+        <Link href="/learn/#deeper">
+          Optional · Go Deeper · {optionalLessons.filter((l) => p.lessonsCompleted.includes(l.id)).length} of{" "}
+          {optionalLessons.length} lessons
+        </Link>
+      </div>
       <Link variant="primary" href={action.href === "/progress" ? "#results" : action.href}>
         {action.label}
       </Link>
@@ -293,7 +299,7 @@ export default function Progress() {
           <Card className="certificate">
             <h2>Rookie Pit · Certificate of completion</h2>
             <p>
-              Completed all {coreLessons.length} core lessons, {labs.length} labs, {slug.length} pit repairs
+              Completed all {coreLessons.length} core lessons, {labs.length} labs, {slug.length} pit faults
               and the post-test.
             </p>
             <Button onClick={printCertificate}>Print certificate</Button>

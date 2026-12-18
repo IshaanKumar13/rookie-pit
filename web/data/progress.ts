@@ -2,7 +2,7 @@ import { z } from "zod";
 import { coreLessons, intro, lessons, originalIds } from "./curriculum";
 import { labs } from "./exercises";
 import { slug } from "./faults";
-import { skills, pathFor, total } from "./types";
+import { skills, pathFor, type Lesson } from "./types";
 import { tests, bank, matches, type Test } from "./bank";
 export const key = "rookie-pit:progress:3";
 export const legacy = ["rp-pilot-v2", "rp-pilot-v2-last", "rookie-pit:frc-2026:v1"];
@@ -44,6 +44,7 @@ export const schema = z
     history: z.array(z.strictObject({ test: z.enum(tests), at: number, answers: z.array(response).max(16) })),
     pending: z.partialRecord(z.enum(tests), z.array(response).max(16)),
     steps: record,
+    unlocked: record.optional(),
   })
   .superRefine((p, ctx) => {
     const fail = () => ctx.addIssue({ code: "custom", message: "Invalid course data" });
@@ -78,7 +79,7 @@ export const schema = z
       )
         fail();
     }
-    for (const [id, step] of Object.entries(p.steps)) {
+    for (const [id, step] of [...Object.entries(p.steps), ...Object.entries(p.unlocked ?? {})]) {
       const lesson = lessons.find((l) => l.id === id);
       if (!lesson || step >= lesson.minutes.length) fail();
     }
@@ -138,21 +139,34 @@ export const latest = (p: Progress, test: Test) => p.history.filter((h) => h.tes
 export const score = (a: Answer[]) =>
   a.length ? Math.round((a.filter((x) => x.ok).length * 100) / a.length) : 0;
 export function plan(p: Progress) {
-  // Keep prerequisites in order. The pre-test still targets practice and skips familiar reading.
+  // Keep prerequisites in order. The pre-test still targets practice.
   return coreLessons.filter((lesson) => !p.lessonsCompleted.includes(lesson.id));
 }
+// Older saves recorded the current page, even when Try was empty. Only trust that
+// inspection shortcut if the learner has already earned credit or unlocked it here.
+export function lessonPosition(p: Progress, l: Lesson) {
+  const saved = p.steps[l.id] ?? 0;
+  const last = l.minutes.length - 1;
+  const done = p.lessonsCompleted.includes(l.id);
+  const legacy = l.id === "inspection" && !completedCore(p) ? 0 : saved;
+  const unlocked = done ? last : (p.unlocked?.[l.id] ?? legacy);
+  return {
+    step: Math.min(saved, unlocked),
+    unlocked,
+    left: done ? 0 : l.minutes.slice(unlocked).reduce((sum, minutes) => sum + minutes, 0),
+  };
+}
 export function next(p: Progress) {
-  // Offer the introduction once to newcomers. Skipping never awards a checkpoint.
-  const offerIntro = !p.introSkipped && !p.lessonsCompleted.includes(intro.id) && !completedCore(p);
-  const l = offerIntro ? intro : plan(p)[0];
+  const startedIntro = !p.introSkipped && !p.lessonsCompleted.includes(intro.id) && p.steps[intro.id];
+  const l = startedIntro && !completedCore(p) ? intro : plan(p)[0];
   if (l)
     return {
       title: l.title,
       href: pathFor(l),
-      left: total(l) - l.minutes.slice(0, p.steps[l.id] ?? 0).reduce((a, b) => a + b, 0),
+      left: lessonPosition(p, l).left,
     };
   const lab = labs.find((l) => !p.labsPassed.includes(l.id));
-  if (lab) return { title: lab.title, href: "/lab/" + lab.id, left: 12 };
+  if (lab) return { title: lab.title, href: "/lab/" + lab.id, left: lab.minutes };
   return p.pitCleared.length < 4
     ? { title: "Pit challenge", href: "/pit", left: 12 }
     : latest(p, "post")

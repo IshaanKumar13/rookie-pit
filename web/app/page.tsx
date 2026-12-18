@@ -5,11 +5,11 @@ import { useCourse } from "@/components/Shell";
 import { courseAction, hasActivity } from "@/components/course/action";
 import { Card, CourseCard, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
 import { duration } from "@/components/course/duration";
-import { lessons, coreLessons, coreMinutes, sections, sectionFor } from "@/data/curriculum";
+import { intro, lessons, coreLessons, coreMinutes, sections, sectionFor } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug } from "@/data/faults";
 import { bank } from "@/data/bank";
-import { completedCore, latest, percent, plan, score } from "@/data/progress";
+import { completedCore, latest, lessonPosition, percent, plan, score } from "@/data/progress";
 import { pathFor, skills, total, tracks } from "@/data/types";
 import { base } from "@/data/versions";
 import styles from "./Home.module.css";
@@ -18,6 +18,8 @@ const levels = ["New to coding", "AP CSA", "Built robots before"] as const;
 function Start() {
   const { p, drafts, update } = useCourse();
   const level = p.level ?? "AP CSA";
+  const action = courseAction(p);
+  const first = coreLessons.find((l) => pathFor(l) === action.href) ?? coreLessons[0];
   function choose(value: typeof level) {
     update((old) => ({ ...old, level: value }));
   }
@@ -27,10 +29,10 @@ function Start() {
   return (
     <div className={styles.welcome}>
       <div>
-        <h1>Learn to program an FRC robot in Java</h1>
+        <h1>Start learning</h1>
         <p className="lead">
-          Know basic Java? Learn how a FIRST Robotics Competition match works, then write WPILib commands and
-          test them on a virtual robot.
+          Learn to program a FIRST Robotics Competition robot in Java. Write WPILib commands and test them on
+          a virtual robot.
         </p>
         <ul className={styles.facts}>
           <li>{duration(coreMinutes)} core bootcamp</li>
@@ -54,8 +56,12 @@ function Start() {
             ))}
           </div>
         </fieldset>
+        <div className={styles.firstLesson}>
+          <h2>{first.title}</h2>
+          <span>{lessonPosition(p, first).left} min left</span>
+        </div>
         <div className={styles.buttons}>
-          <Link variant="primary" href={courseAction(p).href} prefetch={false} onClick={saveDefault}>
+          <Link variant="primary" href={action.href} prefetch={false} onClick={saveDefault}>
             Start learning
           </Link>
           <Link variant="secondary" href="/test/pre" prefetch={false} onClick={saveDefault}>
@@ -64,7 +70,12 @@ function Start() {
               : "Take the " + bank("pre", p.form).length + "-question pre-test"}
           </Link>
         </div>
-        <small>Free · No account needed · Progress stays in this browser</small>
+        <Link href={pathFor(intro)} className={styles.introLink}>
+          New to FRC? Read the optional introduction
+        </Link>
+        <small>
+          0 of {coreLessons.length} core complete · 0/{labs.length} labs · 0/{slug.length} pit faults
+        </small>
       </div>
       <Link href="/explorer" prefetch={false} className={styles.robot}>
         <img
@@ -89,7 +100,7 @@ function activity(href: string) {
   const lesson = lessons.find((l) => pathFor(l) === href);
   if (lesson) return { lesson, title: lesson.title, type: sectionFor(lesson).title };
   const lab = labs.find((l) => "/lab/" + l.id === href);
-  if (lab) return { title: lab.title, type: "Coding lab · About 12 min" };
+  if (lab) return { title: lab.title, type: "Coding lab · " + lab.difficulty + " · " + lab.minutes + " min" };
   if (href === "/pit") return { title: "Pit challenge", type: "Practice · About 12 min" };
   if (href === "/test/post") return { title: "Post-test", type: "Assessment · 20–25 min" };
   return { title: "Your results", type: "My learning" };
@@ -99,12 +110,12 @@ function Continue() {
   const { p } = useCourse();
   const { href, label } = courseAction(p);
   const { lesson, title, type } = activity(href);
-  const remaining = lesson?.minutes.slice(p.steps[lesson.id] ?? 0).reduce((sum, n) => sum + n, 0);
+  const remaining = lesson && lessonPosition(p, lesson).left;
   const value = percent(p);
   const finished = href === "/progress";
   return (
     <>
-      <h1>{finished ? "Course complete" : "Continue learning"}</h1>
+      <h1>{finished ? "Course complete" : value > 0 ? "Continue learning" : "Start learning"}</h1>
       <Card className={styles.resume}>
         <img
           alt=""
@@ -115,13 +126,13 @@ function Continue() {
         <div>
           <small>
             {type}
-            {lesson && " · About " + remaining + " min left"}
+            {lesson && " · " + remaining + " min left"}
           </small>
           <h2>{title}</h2>
           <ProgressBar label="Core progress" value={value} />
           <small>
             {value}% · {completedCore(p)} of {coreLessons.length} core complete · {p.labsPassed.length}/
-            {labs.length} labs · {p.pitCleared.length}/{slug.length} pit repairs
+            {labs.length} labs · {p.pitCleared.length}/{slug.length} pit faults
           </small>
         </div>
         <Link href={href} variant="primary" prefetch={false}>
@@ -201,7 +212,6 @@ function TrackList() {
         {sections.map((track) => {
           const items = track.counted;
           const done = items.filter((l) => p.lessonsCompleted.includes(l.id)).length;
-          const started = done > 0 || items.some((l) => p.steps[l.id] > 0);
           return (
             <CourseCard
               key={track.slug}
@@ -212,7 +222,7 @@ function TrackList() {
               description={track.goal}
               lessons={items.length}
               minutes={track.minutes}
-              completed={started ? done : undefined}
+              completed={done}
             />
           );
         })}

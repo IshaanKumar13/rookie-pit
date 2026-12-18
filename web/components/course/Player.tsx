@@ -11,10 +11,10 @@ import { Button, ProgressRing, TextLink } from "../ui/Primitives";
 import { Curriculum } from "./Curriculum";
 import styles from "./Player.module.css";
 
-type Position = { lesson: Lesson; step: number; go: (index: number) => void };
+type Position = { lesson: Lesson; step: number; unlocked: number; go: (index: number) => void };
 const icon = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 
-function Contents({ lesson, step, go, close }: { close?: () => void } & Position) {
+function Contents({ lesson, step, unlocked, go, close }: { close?: () => void } & Position) {
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = scroll.current;
@@ -38,20 +38,20 @@ function Contents({ lesson, step, go, close }: { close?: () => void } & Position
       tabIndex={0}
       aria-label="Lessons and steps"
     >
-      <Curriculum player={{ id: lesson.id, step, go, close }} />
+      <Curriculum player={{ id: lesson.id, step, unlocked, go, close }} />
     </div>
   );
 }
 
 type Props = Position & { lockReason: string; children: ReactNode };
-export function Player({ lesson, step, go, lockReason, children }: Props) {
+export function Player({ lesson, step, unlocked, go, lockReason, children }: Props) {
   const { p } = useCourse();
   const [collapsed, collapse] = useState(false);
   const [drawerOpen, showDrawer] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const position = { lesson, step, go };
+  const position = { lesson, step, unlocked, go };
   const sequence = courseLessons.includes(lesson) ? courseLessons : optionalLessons;
   const index = sequence.indexOf(lesson);
   const following = sequence[index + 1];

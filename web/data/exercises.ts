@@ -45,8 +45,15 @@ export function exercise(
   };
 }
 // Pilot IDs retain their original positions for localStorage migration. All constants here describe simulated cases.
-export const labs: Exercise[] = [
-  exercise(
+type Difficulty = "Beginner" | "Intermediate" | "Advanced";
+// Estimates include reading the prompt and debugging boundary cases on a first attempt.
+function lab(difficulty: Difficulty, minutes: number, ...args: Parameters<typeof exercise>) {
+  return { ...exercise(...args), difficulty, minutes };
+}
+export const labs = [
+  lab(
+    "Beginner",
+    5,
     "match",
     "Match wheel power",
     "Java",
@@ -63,7 +70,9 @@ export const labs: Exercise[] = [
     "Check the direction first.",
     "Equal inputs give equal forward wheel speeds.",
   ),
-  exercise(
+  lab(
+    "Beginner",
+    5,
     "turn",
     "Turn clockwise",
     "Motion",
@@ -80,7 +89,9 @@ export const labs: Exercise[] = [
     "Think about signs.",
     "Negate the input, including reverse inputs.",
   ),
-  exercise(
+  lab(
+    "Intermediate",
+    12,
     "drift",
     "Fix a drifting drive",
     "Control",
@@ -97,7 +108,9 @@ export const labs: Exercise[] = [
     "Undo a multiplication.",
     "Divide by 0.8 before clipping the command.",
   ),
-  exercise(
+  lab(
+    "Beginner",
+    7,
     "coast",
     "Account for coasting",
     "Motion",
@@ -114,7 +127,9 @@ export const labs: Exercise[] = [
     "The wheels continue moving.",
     "Cut power before reaching the target.",
   ),
-  exercise(
+  lab(
+    "Beginner",
+    6,
     "boundary",
     "Stop at the boundary",
     "Java",
@@ -131,7 +146,9 @@ export const labs: Exercise[] = [
     "Consider an exact reading.",
     "Include equality at the boundary.",
   ),
-  exercise(
+  lab(
+    "Intermediate",
+    10,
     "park",
     "Park at any target",
     "Motion",
@@ -148,7 +165,9 @@ export const labs: Exercise[] = [
     "Use all three inputs.",
     "Add coasting travel to measured travel.",
   ),
-  exercise(
+  lab(
+    "Beginner",
+    6,
     "collect",
     "Collect one ball",
     "Commands",
@@ -164,7 +183,9 @@ export const labs: Exercise[] = [
     "Trace the two states.",
     "A blocked beam means the piece has arrived.",
   ),
-  exercise(
+  lab(
+    "Intermediate",
+    9,
     "feed",
     "Protect the conveyor",
     "Commands",
@@ -182,7 +203,9 @@ export const labs: Exercise[] = [
     "All conditions must hold.",
     "Use conjunction. Never omit the enable check.",
   ),
-  exercise(
+  lab(
+    "Advanced",
+    15,
     "jam",
     "Clear a jam",
     "Commands",
@@ -200,7 +223,9 @@ export const labs: Exercise[] = [
     "Start with the highest priority.",
     "Check disabled before jam and jam before full.",
   ),
-  exercise(
+  lab(
+    "Intermediate",
+    12,
     "speed",
     "Check wheel speed",
     "Control",
@@ -218,7 +243,9 @@ export const labs: Exercise[] = [
     "Use distance from the setpoint.",
     "The acceptable interval includes both ends.",
   ),
-  exercise(
+  lab(
+    "Advanced",
+    16,
     "action",
     "Choose the next action",
     "Commands",
@@ -236,7 +263,9 @@ export const labs: Exercise[] = [
     "Use early returns.",
     "Distance has priority over scoring readiness.",
   ),
-  exercise(
+  lab(
+    "Advanced",
+    20,
     "auto",
     "One-ball autonomous",
     "Commands",

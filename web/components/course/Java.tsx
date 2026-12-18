@@ -8,7 +8,7 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import DrivePlot from "./DrivePlot";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
-import { basicSetup } from "codemirror";
+import { editorSetup } from "./editorSetup";
 import { EditorView } from "@codemirror/view";
 import { java } from "@codemirror/lang-java";
 import { setDiagnostics } from "@codemirror/lint";
@@ -170,7 +170,7 @@ export default function Java({
       doc: draft.current ?? starter,
       parent: host.current!,
       extensions: [
-        basicSetup,
+        editorSetup,
         java(),
         javaColors,
         EditorView.lineWrapping,

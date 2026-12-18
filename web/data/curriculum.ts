@@ -108,7 +108,7 @@ const bootcamp: Section[] = [
     title: "FRC Crash Course & Safety",
     image: "safety",
     goal: "Follow a match, check the robot and hand off a code change.",
-    items: [workflow, battery, inspection, fasteners],
+    items: [workflow, inspection, battery, fasteners],
     checks: [0],
   },
   {

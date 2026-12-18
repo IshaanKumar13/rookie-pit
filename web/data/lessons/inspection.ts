@@ -27,7 +27,7 @@ export default {
     },
   ],
   activity:
-    "Put a pre-event inspection check in the order an inspector walks through it before handing off the robot to drive team.",
+    "Put a pre-event inspection check in the order an inspector walks through it before handing off the robot to the drive team.",
   annotate:
     "R405 requires backed padding throughout 2.5–5.75 in above the floor in normal travel. Compare both edges. A tall bumper can still leave the bottom of the band uncovered.",
   mistake: "Treating the floor clearance as bumper height misses a low gap.",

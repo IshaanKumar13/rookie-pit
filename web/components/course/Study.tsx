@@ -10,8 +10,8 @@ import dynamic from "next/dynamic";
 
 import { intro, lessons, sectionFor } from "@/data/curriculum";
 import { introQuestions } from "@/data/lessons/workflow";
-import { type Lesson, steps, total } from "@/data/types";
-import { latest, next, score, unique } from "@/data/progress";
+import { manual, safety, type Lesson, steps, total } from "@/data/types";
+import { lessonPosition, next, unique } from "@/data/progress";
 import { systems } from "@/data/systems";
 import { GlossaryLinks, useCourse } from "../Shell";
 import Project from "./Project";
@@ -24,9 +24,11 @@ const PartView = dynamic(() => import("./PartView"), {
   loading: () => <p role="status">Loading robot…</p>,
 });
 const PID = dynamic(() => import("./Java").then((m) => m.PID), { ssr: false });
-function Arrange({ l }: { l: Lesson }) {
-  const [items, set] = useState<string[]>([]),
-    list = l.order!;
+function Arrange({ l, pass }: { l: Lesson; pass?: (ok: boolean) => void }) {
+  const { p, update } = useCourse();
+  const list = l.order!;
+  const { step, unlocked } = lessonPosition(p, l);
+  const [items, set] = useState<string[]>(pass && unlocked > step ? list : []);
   const wire = ["power", "can"].includes(l.id);
   // Drag, touch and keyboard actions all update the same sequence.
   function place(item: string, index: number) {
@@ -34,6 +36,12 @@ function Arrange({ l }: { l: Lesson }) {
     const sequence = items.filter((value) => value !== item);
     sequence.splice(index, 0, item);
     set(sequence);
+    const correct = sequence.length === list.length && sequence.every((value, i) => value === list[i]);
+    pass?.(correct);
+    // A correct sequence earns access to Check even if the student reloads before pressing Next.
+    if (pass && correct && unlocked === step) {
+      update((old) => ({ ...old, unlocked: { ...old.unlocked, [l.id]: step + 1 } }));
+    }
   }
   const wrong = items.findIndex((v, i) => v !== list[i]);
   return (
@@ -94,11 +102,20 @@ function Arrange({ l }: { l: Lesson }) {
             ? "Sequence complete."
             : ""}
       </p>
-      <button onClick={() => set([])}>Try again</button>
+      {items.length > 0 && (
+        <button
+          onClick={() => {
+            set([]);
+            pass?.(false);
+          }}
+        >
+          Try again
+        </button>
+      )}
     </>
   );
 }
-function Predict({ l }: { l: Lesson }) {
+function Predict({ l, pass }: { l: Lesson; pass: (ok: boolean) => void }) {
   const [answer, set] = useState(""),
     [revealed, show] = useState(false);
   const t = l.exercise!.tests[0];
@@ -115,9 +132,16 @@ function Predict({ l }: { l: Lesson }) {
         onChange={(e) => {
           set(e.target.value);
           show(false);
+          pass(false);
         }}
       />
-      <button disabled={!answer} onClick={() => show(true)}>
+      <button
+        disabled={!answer}
+        onClick={() => {
+          show(true);
+          pass(true);
+        }}
+      >
         Reveal result
       </button>
       {revealed && (
@@ -235,7 +259,11 @@ function LessonTabs({ lesson: l }: { lesson: Lesson }) {
               <div className={styles.references}>
                 {l.source.map((url, i) => (
                   <a key={url} href={url}>
-                    Source {i + 1} · {new URL(url).hostname}
+                    {url === manual
+                      ? "2026 FRC Game Manual (FIRST)"
+                      : url === safety
+                        ? "FIRST Safety Manual"
+                        : "Source " + (i + 1) + " · " + new URL(url).hostname}
                   </a>
                 ))}
                 <TextLink href={"/explorer/?part=" + l.system}>
@@ -291,7 +319,7 @@ function Activity({ lesson: l, mode, pass }: { lesson: Lesson; mode: string; pas
     return (
       <>
         <p>{l.activity}</p>
-        <Arrange l={l} />
+        <Arrange l={l} pass={pass} />
       </>
     );
   const reading = l.reading?.map(({ heading, text }) => (
@@ -350,7 +378,7 @@ function Activity({ lesson: l, mode, pass }: { lesson: Lesson; mode: string; pas
           <p>{l.mistake}</p>
         </>
       ) : (
-        <Predict l={l} />
+        <Predict l={l} pass={pass} />
       )}
       <h2>{ex ? "Worked example" : "In the pit"}</h2>
       {ex && <CodeBlock>{ex.solution}</CodeBlock>}
@@ -367,22 +395,25 @@ export function Study({ id }: { id: string }) {
   const lesson = lessons.find((l) => l.id === id)!;
   const list = steps(lesson);
   const section = sectionFor(lesson);
-  const answers = latest(p, "pre")?.answers.filter((a) => a.skill === lesson.skill);
-  const short = !!(lesson.exercise && answers && score(answers) >= 80);
-  const step = p.steps[id] ?? (short ? 1 : 0);
+  const { step, unlocked } = lessonPosition(p, lesson);
   const mode = list[step];
-  const programming = mode === "Modify" || mode === "Debug";
+  const done = p.lessonsCompleted.includes(id);
+  const check = mode === "Check" || mode === "Question 2";
+  const gates: Record<string, string> = {
+    Try: "Put all the steps in order to continue.",
+    Predict: "Enter a prediction and reveal the result to continue.",
+    Modify: "Pass the Java tests to continue.",
+    Debug: "Pass the Java tests to continue.",
+    "Question 1": "Choose the correct answer to continue.",
+  };
   const lockReason = !ready
     ? "Loading progress…"
-    : programming && !passed
-      ? "Pass the Java tests to continue."
-      : mode === "Question 1" && !passed && !p.lessonsCompleted.includes(id)
-        ? "Choose the correct answer to continue."
-        : mode === "Question 2" && !p.lessonsCompleted.includes(id)
-          ? "Choose the correct answer to finish the introduction."
-          : mode === "Check" && !p.lessonsCompleted.includes(id)
-            ? "Answer the checkpoint correctly to complete this lesson."
-            : "";
+    : check && !done
+      ? "Choose the correct answer to finish this lesson."
+      : step < unlocked || passed
+        ? ""
+        : (gates[mode] ?? "");
+  const available = passed ? Math.max(unlocked, step + 1) : unlocked;
 
   // All controls share this gate. Only the existing checkpoint handler awards lesson credit.
   function go(index: number) {
@@ -391,12 +422,15 @@ export function Study({ id }: { id: string }) {
       index === step ||
       index < 0 ||
       index >= list.length ||
-      index > step + 1 ||
-      (index > step && lockReason)
+      (index > available && (index !== step + 1 || lockReason))
     )
       return;
     pass(false);
-    update((old) => ({ ...old, steps: { ...old.steps, [id]: index } }));
+    update((old) => ({
+      ...old,
+      steps: { ...old.steps, [id]: index },
+      unlocked: { ...old.unlocked, [id]: Math.max(available, index) },
+    }));
     window.scrollTo(0, 0);
     requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
@@ -424,7 +458,7 @@ export function Study({ id }: { id: string }) {
   });
 
   return (
-    <Player lesson={lesson} step={step} go={go} lockReason={lockReason}>
+    <Player lesson={lesson} step={step} unlocked={available} go={go} lockReason={lockReason}>
       <div className={styles.step}>
         <span>
           {section.label} · {section.title}

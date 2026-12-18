@@ -24,6 +24,17 @@
   margin: 0;
   background: var(--band);
 }
+.optionalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-bottom: 16px;
+}
+.optionalLinks a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .overview > div:first-child strong {
   font: var(--lead);
   font-weight: 600;
@@ -113,6 +124,7 @@
   .dashboard .tools,
   .dashboard .review,
   .overview > a,
+  .optionalLinks,
   .overview progress,
   .activity svg,
   .results details > :not(summary) {

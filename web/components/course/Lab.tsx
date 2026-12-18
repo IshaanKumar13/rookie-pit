@@ -81,7 +81,7 @@ export function Lab({ id }: { id: string }) {
       <div className={styles.heading}>
         <h1>{ex.title}</h1>
         <small>
-          {ex.skill} · About 12 min{p.assisted.includes(id) && " · Assisted"}
+          {ex.skill} · {ex.difficulty} · {ex.minutes} min{p.assisted.includes(id) && " · Assisted"}
         </small>
       </div>
       {passed && (

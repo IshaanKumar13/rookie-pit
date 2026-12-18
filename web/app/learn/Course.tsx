@@ -57,7 +57,7 @@ function StudyPlan() {
                 {skill === "Safety"
                   ? "Complete the safety lessons first."
                   : result >= 80
-                    ? "Coding lessons start at Predict. You can always return to Read."
+                    ? "Skim the worked example, then predict the result."
                     : result < 50
                       ? "Review the worked example, then practice in the lab."
                       : "Follow the full lesson sequence."}
@@ -182,8 +182,8 @@ export default function Course({ updated }: { updated?: string }) {
           </p>
           <p>
             The FRC introduction is optional. You can skip it and still finish the course. The introduction,
-            the {optionalLessons.length} lessons in <a href="#deeper">Go Deeper</a>, practice labs, pit
-            repairs and assessments are separate from the core time estimate.
+            the {optionalLessons.length} lessons in <a href="#deeper">Go Deeper</a>, practice labs, pit faults
+            and assessments are separate from the core time estimate.
           </p>
         </section>
         <section>

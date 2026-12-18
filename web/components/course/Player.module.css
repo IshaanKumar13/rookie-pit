@@ -430,11 +430,13 @@
   fill: currentColor;
   font-size: 15px;
 }
+.references a,
 .practiceLink {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.references a:hover,
 .practiceLink:hover {
   color: var(--hover);
   text-decoration-thickness: 2px;

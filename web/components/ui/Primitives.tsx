@@ -65,7 +65,7 @@ type Course = {
   level?: string;
   lessons: number;
   minutes: number;
-  completed?: number;
+  completed: number;
 };
 export function CourseCard({
   href,
@@ -84,10 +84,9 @@ export function CourseCard({
       <h3>{title}</h3>
       <span>{description}</span>
       <small>
-        {completed !== undefined ? completed + " of " : ""}
-        {lessons} lessons · {duration(minutes)}
+        {completed} of {lessons} lessons · {duration(minutes)}
       </small>
-      {completed !== undefined && <ProgressBar label={title} value={completed} max={lessons} />}
+      <ProgressBar label={title} value={completed} max={lessons} />
     </TextLink>
   );
 }

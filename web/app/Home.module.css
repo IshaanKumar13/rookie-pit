@@ -69,6 +69,29 @@
   outline: none;
   flex-shrink: 0;
 }
+.firstLesson {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.firstLesson h2 {
+  font: var(--h3);
+  margin: 0;
+}
+.firstLesson span {
+  font: var(--small);
+  color: var(--secondary);
+}
+.introLink {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--primary);
+}
+.welcome small {
+  display: block;
+}
 .buttons {
   gap: 12px;
   margin-bottom: 12px;
@@ -101,6 +124,9 @@
 .heading a {
   font-weight: 600;
   gap: 4px;
+}
+.tracks {
+  grid-auto-rows: 1fr;
 }
 .tracks,
 .recommendations {
