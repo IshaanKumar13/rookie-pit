@@ -1,4 +1,7 @@
-import { Table } from "./ui/Primitives";
+import { Button, Table, TextLink } from "./ui/Primitives";
+import { lessons } from "@/data/curriculum";
+import { pathFor } from "@/data/types";
+import styles from "./Robot.module.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, Tool } from "./ui/Icon";
 import { studio } from "./three/studio";
@@ -46,6 +49,8 @@ export function Slider({
       <span>{name}</span>
       <input
         type="range"
+        aria-label={name}
+        aria-valuetext={value + unit}
         min={min}
         max={max}
         value={value}
@@ -71,6 +76,7 @@ function Toggle({ name, on, set }: { name: string; on: boolean; set: () => void 
 
 const modes: Mode[] = ["Inspect", "Swerve", "Power & CAN"];
 export function Explorer({ settings: s, change, inspect, children, challenge }: Props) {
+  const stage = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null),
     engine = useRef<ReturnType<typeof studio>>(undefined);
   const click = useRef(inspect);
@@ -100,20 +106,64 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
     click.current = pick;
     engine.current?.refresh(s);
   }, [s, inspect]);
-  const [used, mark] = useState(false);
+
+  useEffect(() => {
+    if (!full) return;
+    const element = stage.current!;
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const items = element.querySelectorAll<HTMLElement>(
+        'button:not([hidden], [tabindex="-1"]), input, select, canvas',
+      );
+      const first = items[0],
+        last = items[items.length - 1];
+      if (document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
+    element.addEventListener("keydown", trap);
+    return () => element.removeEventListener("keydown", trap);
+  }, [full]);
   const pins = !challenge && s.mode === "Inspect" && s.focus < 0;
+  // Changing tabs resets the instruments but keeps the same WebGL canvas and camera controls.
   function setMode(mode: Mode) {
     change({ ...initial, mode, red: s.red, reset: s.reset + 1 });
   }
   return (
     <div className={"workspace" + (full ? " immersive" : "")}>
-      <section className="lab" aria-label="3D robot studio">
+      <section
+        ref={stage}
+        className={"lab " + styles.stage}
+        role={full ? "dialog" : undefined}
+        aria-modal={full || undefined}
+        aria-label="3D robot studio"
+      >
         <div className="topbar">
           {!challenge ? (
-            <div className="segmented" aria-label="Simulator mode">
+            <div className={"tabs " + styles.modes} role="tablist" aria-label="Simulator mode">
               {modes.map((mode, i) => (
-                <button key={mode} aria-pressed={s.mode === mode} onClick={() => setMode(mode)}>
-                  <Icon name={(["pointer", "steer", "bolt"] as const)[i]} />
+                <button
+                  key={mode}
+                  role="tab"
+                  aria-selected={s.mode === mode}
+                  tabIndex={s.mode === mode ? 0 : -1}
+                  id={"mode-" + i}
+                  aria-controls="mode-details"
+                  onClick={() => setMode(mode)}
+                  onKeyDown={(e) => {
+                    const next = {
+                      ArrowRight: (i + 1) % modes.length,
+                      ArrowLeft: (i + modes.length - 1) % modes.length,
+                      Home: 0,
+                      End: modes.length - 1,
+                    }[e.key];
+                    if (next === undefined) return;
+                    e.preventDefault();
+                    document.getElementById("mode-" + next)?.focus();
+                    setMode(modes[next]);
+                  }}
+                >
                   {mode}
                 </button>
               ))}
@@ -141,12 +191,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
             />
           </div>
         </div>
-        <div
-          className="world"
-          onPointerDown={() => mark(true)}
-          onKeyDown={() => mark(true)}
-          onWheel={() => mark(true)}
-        >
+        <div className="world">
           <div className="viewport" ref={host}>
             {systems.map(({ name }, i) => (
               <button
@@ -168,7 +213,7 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
               </p>
             )}
           </div>
-          <div className="tools">
+          <div className={"tools " + styles.zoom}>
             <Tool icon="zoom" label="Zoom in" onClick={() => engine.current?.zoom(0.83)} />
             <Tool icon="minus" label="Zoom out" onClick={() => engine.current?.zoom(1.21)} />
             <Tool
@@ -186,42 +231,42 @@ export function Explorer({ settings: s, change, inspect, children, challenge }: 
             </div>
           )}
         </div>
-        <div className="hint" style={{ opacity: used ? 0 : 1 }}>
+        <div className="hint">
           <span className="mouse">Drag to orbit · Scroll to zoom</span>
           <span className="touch">Swipe to orbit · Pinch to zoom</span>
         </div>
         <div className="toolbar">
-          <Icon name="layers" />
           <Slider
             name="Exploded view"
             value={Math.round(s.explosion * 100)}
             set={(v) => change({ explosion: v / 100 })}
           />
-          <div className="divider" />
-          <Toggle name="X-ray" on={s.xray} set={() => change({ xray: !s.xray })} />
-          <Toggle name="Field of view" on={s.fov} set={() => change({ fov: !s.fov })} />
+          <div className="row">
+            <Toggle name="X-ray" on={s.xray} set={() => change({ xray: !s.xray })} />
+            <Toggle name="Field of view" on={s.fov} set={() => change({ fov: !s.fov })} />
+          </div>
         </div>
       </section>
-      <aside className="inspector">{children}</aside>
+      <div
+        className={"inspector " + styles.panel}
+        id="mode-details"
+        role={challenge ? undefined : "tabpanel"}
+        tabIndex={challenge ? undefined : 0}
+        aria-labelledby={challenge ? undefined : "mode-" + modes.indexOf(s.mode)}
+      >
+        {children}
+      </div>
     </div>
   );
 }
 
-export function Simulation({
-  settings: s,
-  change,
-  learn,
-}: {
-  settings: Settings;
-  change: Change;
-  learn: (id: number) => void;
-}) {
+export function Simulation({ settings: s, change }: { settings: Settings; change: Change }) {
   const driving = s.mode === "Swerve";
+  const lesson = lessons.find((l) => l.id === (driving ? "swerve" : "can"))!;
   const [voltage, status, note] = faults[s.fault];
   return (
     <div className="readings">
-      <div className="season">Live simulation</div>
-      <h2>{driving ? "Swerve kinematics" : "Power & CAN"}</h2>
+      <h2>{driving ? "Swerve kinematics" : "Power diagnostics"}</h2>
       {driving ? (
         <>
           <p>
@@ -244,9 +289,9 @@ export function Simulation({
               }}
             />
           ))}
-          <button className="secondary wide" onClick={() => change({ drive: [0, 0, 0] })}>
+          <Button className="wide" onClick={() => change({ drive: [0, 0, 0] })}>
             Stop wheels
-          </button>
+          </Button>
           <Table>
             <thead>
               <tr>
@@ -269,19 +314,24 @@ export function Simulation({
       ) : (
         <>
           <p>Follow the orange supply branches and green CAN pair. A broken link is marked in red.</p>
-          <div className="diagram">
-            <div>Battery → 120 A breaker → PDH</div>
-            <div>↳ Motors, radio & roboRIO</div>
-            <hr />
-            <div>roboRIO → PDH → controllers</div>
-            <div>↳ Encoders → gyro → terminator</div>
-          </div>
-          <h2>Inject a fault</h2>
-          <div className="answers">
+          <dl className={styles.flow}>
+            <dt>12 V power</dt>
+            <dd>
+              The battery feeds the PDH through a 120 A breaker. Branches supply the motors, radio and
+              roboRIO.
+            </dd>
+            <dt>CAN data</dt>
+            <dd>
+              Trace the bus from the roboRIO through the PDH, controllers, encoders and gyro to the
+              terminator.
+            </dd>
+          </dl>
+          <h3>Inject a fault</h3>
+          <div className={styles.choices}>
             {(Object.keys(faults) as Fault[]).map((f) => (
-              <button key={f} aria-pressed={f === s.fault} onClick={() => change({ fault: f })}>
+              <Button key={f} aria-pressed={f === s.fault} onClick={() => change({ fault: f })}>
                 {f === "None" ? "No fault" : f}
-              </button>
+              </Button>
             ))}
           </div>
           <div className="note" role="status">
@@ -292,10 +342,10 @@ export function Simulation({
           </div>
         </>
       )}
-      <button className="primary wide" onClick={() => learn(driving ? 25 : 9)}>
+      <TextLink variant="primary" className="wide" href={pathFor(lesson)}>
         <Icon name="book" />
         Open related lesson
-      </button>
+      </TextLink>
     </div>
   );
 }

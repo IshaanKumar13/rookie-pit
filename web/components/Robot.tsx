@@ -1,20 +1,26 @@
 "use client";
+
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Check, ChevronRight } from "lucide-react";
 import { lessons } from "@/data/curriculum";
 import { pathFor } from "@/data/types";
 import { initial, type Settings } from "@/data/simulation";
 import { systems } from "@/data/systems";
 import { slug, trials, sources } from "@/data/faults";
-import { eligible, next, unique } from "@/data/progress";
+import { eligible, latest, unique } from "@/data/progress";
 import { useCourse, LessonLink, Terms } from "./Shell";
+import { Button, Card, ProgressBar, Skeleton, Table, TextLink as Link } from "./ui/Primitives";
+import { StatusIcon } from "./ui/Icon";
+import styles from "./Robot.module.css";
+
 const Explorer = dynamic(() => import("./Explorer").then((m) => m.Explorer), {
   ssr: false,
-  loading: () => <p>Loading robot…</p>,
+  loading: () => <Skeleton label="Loading robot" />,
 });
 const Simulation = dynamic(() => import("./Explorer").then((m) => m.Simulation), { ssr: false });
+const related = systems.map((_, i) => lessons.filter((l) => l.system === i));
+
 function Diagnostic({ i, fix }: { i: number; fix: () => void }) {
   const t = trials[i],
     { p, update } = useCourse();
@@ -36,84 +42,276 @@ function Diagnostic({ i, fix }: { i: number; fix: () => void }) {
   return (
     <>
       <small>
-        Fault {i + 1} of 4 · 3 min {done && "· Cleared"}
+        Fault {i + 1} of {trials.length} · About 3 min {done && "· Cleared"}
       </small>
       <h2>{t.title}</h2>
       <p>{t.evidence}</p>
-      <div className="answers">
+      <div className="answers" role="group" aria-label="Select a repair">
         {t.answers.map((a, j) => (
-          <button key={j} disabled={choice !== undefined} onClick={() => answer(j)}>
+          <Button
+            key={j}
+            aria-pressed={choice === j}
+            disabled={choice !== undefined}
+            onClick={() => answer(j)}
+          >
             {a}
-          </button>
+          </Button>
         ))}
       </div>
       {choice !== undefined && (
-        <div className="note">
-          <p role="status">{ok ? t.fixed : "The fault persists. Check the highlighted subsystem."}</p>
-          <button onClick={() => reveal(!show)}>{show ? "Hide" : "Reveal"} explanation</button>
+        <section className={styles.feedback}>
+          <div role="status">
+            <strong className={ok ? "success" : "error"}>
+              {ok ? "Fault cleared" : "Fault still present"}
+            </strong>
+            <p>{ok ? t.fixed : "Check the highlighted subsystem and try a different repair."}</p>
+          </div>
+          <Button variant="tertiary" aria-expanded={show} onClick={() => reveal(!show)}>
+            {show ? "Hide" : "Reveal"} explanation
+          </Button>
           {show && (
             <p>
               {t.why} <a href={sources[i]}>Source</a>
             </p>
           )}
           {ok ? (
-            <Link className="btn primary" href={pending ? "/pit/" + pending : "/test/post"}>
+            <Link variant="primary" href={pending ? "/pit/" + pending : "/test/post"}>
               {pending ? "Next fault" : "All clear · Post-test"}
             </Link>
           ) : (
-            <button
+            <Button
+              variant="primary"
               onClick={() => {
                 pick(undefined);
                 reveal(false);
               }}
             >
               Retry
-            </button>
+            </Button>
           )}
-        </div>
+        </section>
       )}
-      <Link href="/pit">All faults</Link>
     </>
   );
 }
+
 export function Gate() {
   const { p } = useCourse();
+  const unlocked = eligible(p),
+    remaining = slug.find((id) => !p.pitCleared.includes(id));
+  const started = p.pitCleared.length > 0 || slug.some((id) => p.attempts["pit-" + id]);
   return (
-    <section className="sheet narrow">
-      <h1>Pit challenge</h1>
-      <p>Inspect four faults before a match. Allow 12 minutes.</p>
-      {!eligible(p) && (
-        <p>
-          Unlock by completing 12 lessons and 3 coding labs. You have {p.lessonsCompleted.length} lessons
-          and {p.labsPassed.length} labs.
+    <div className={styles.gate}>
+      <section>
+        <h1>Pit challenge</h1>
+        <p className="lead">
+          Inspect a virtual robot before a match. Use the evidence to diagnose each fault and choose a
+          repair.
         </p>
-      )}
-      {trials.map((t, i) =>
-        eligible(p) ? (
-          <Link className="line" key={i} href={"/pit/" + slug[i]}>
-            {t.title}
-            <small>{p.pitCleared.includes(slug[i]) ? "✓ Cleared" : "Inspect"}</small>
-          </Link>
+        <div className={styles.listHeader}>
+          <h2>Faults</h2>
+          <small>
+            {trials.length} faults · About {trials.length * 3} min
+          </small>
+        </div>
+        {trials.map((trial, i) => {
+          const id = slug[i],
+            done = p.pitCleared.includes(id);
+          const state = !unlocked
+            ? "Locked"
+            : done
+              ? "Complete"
+              : p.attempts["pit-" + id]
+                ? "In progress"
+                : "Not started";
+          const row = (
+            <>
+              <StatusIcon state={state} />
+              <span>
+                <strong>{trial.title}</strong>
+                <small>{systems[trial.system].name}</small>
+              </span>
+              <small>{unlocked ? (done ? "Cleared" : "Inspect") : "Locked"}</small>
+              {unlocked && <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />}
+            </>
+          );
+          return unlocked ? (
+            <Link key={id} className={styles.fault} href={"/pit/" + id}>
+              {row}
+            </Link>
+          ) : (
+            <div key={id} className={styles.fault}>
+              {row}
+            </div>
+          );
+        })}
+      </section>
+      <Card className={styles.entry}>
+        <h2>{!unlocked ? "Requirements" : remaining ? "Challenge progress" : "All faults cleared"}</h2>
+        {!unlocked ? (
+          <>
+            <p>Unlock by completing 12 lessons and 3 coding labs.</p>
+            <Link href="/learn">
+              Lessons completed <strong>{Math.min(12, p.lessonsCompleted.length)} / 12</strong>
+            </Link>
+            <ProgressBar
+              label="Lessons required"
+              value={Math.min(12, p.lessonsCompleted.length)}
+              max={12}
+            />
+            <Link href="/lab">
+              Labs passed <strong>{Math.min(3, p.labsPassed.length)} / 3</strong>
+            </Link>
+            <ProgressBar label="Labs required" value={Math.min(3, p.labsPassed.length)} max={3} />
+            {p.lessonsCompleted.length < 12 ? (
+              <Link variant="primary" href="/learn">
+                Open course
+              </Link>
+            ) : (
+              <Link variant="primary" href="/lab">
+                Open coding lab
+              </Link>
+            )}
+          </>
         ) : (
-          <div className="line" key={i}>
-            {t.title} · Locked
-          </div>
-        ),
-      )}
-      <div className="row">
-        <Link href="/learn">Course</Link>
-        <Link href="/lab">Coding lab</Link>
-        {p.pitCleared.length === 4 && <Link href="/test/post">Post-test</Link>}
-      </div>
-    </section>
+          <>
+            <p>
+              {p.pitCleared.length} of {trials.length} faults cleared
+            </p>
+            <ProgressBar label="Faults cleared" value={p.pitCleared.length} max={trials.length} />
+            <Link variant="primary" href={remaining ? "/pit/" + remaining : "/test/post"}>
+              {remaining
+                ? started
+                  ? "Continue pit challenge"
+                  : "Start pit challenge"
+                : latest(p, "post")
+                  ? "View post-test results"
+                  : "Take post-test"}
+            </Link>
+            <div className="row">
+              <Link href="/learn">Course</Link>
+              <Link href="/lab">Coding lab</Link>
+            </div>
+          </>
+        )}
+      </Card>
+    </div>
   );
 }
+
+function Subsystems({ inspect }: { inspect: (index: number) => void }) {
+  const { p } = useCourse();
+  return (
+    <>
+      <h2 id="subsystems">Subsystems</h2>
+      <p>Select a name to inspect the part. Learn opens the next lesson for that subsystem.</p>
+      <Table className={styles.systems} aria-labelledby="subsystems">
+        <thead>
+          <tr>
+            <th scope="col">Subsystem</th>
+            <th scope="col">Progress</th>
+            <th scope="col">Lesson</th>
+          </tr>
+        </thead>
+        <tbody>
+          {systems.map(({ name, detail }, j) => {
+            const list = related[j],
+              todo = list.filter((l) => !p.lessonsCompleted.includes(l.id));
+            const next = todo[0] || list[0];
+            const completed = list.length - todo.length;
+            const started =
+              completed > 0 || list.some((l) => p.steps[l.id] || p.lastVisited === pathFor(l));
+            return (
+              <tr key={name}>
+                <th scope="row">
+                  <Button variant="tertiary" onClick={() => inspect(j)}>
+                    {name}
+                  </Button>
+                  <small>{detail}</small>
+                </th>
+                <td>
+                  <StatusIcon state={!todo.length ? "Complete" : started ? "In progress" : "Not started"} />
+                  <ProgressBar
+                    label={completed + " of " + list.length + " " + name + " lessons complete"}
+                    value={completed}
+                    max={list.length}
+                  />
+                </td>
+                <td>
+                  <Link
+                    prefetch={false}
+                    href={pathFor(next)}
+                    title={next.title}
+                    aria-label={"Learn about " + name}
+                  >
+                    Learn
+                  </Link>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+    </>
+  );
+}
+
+function Details({
+  settings: s,
+  change,
+  back,
+}: {
+  settings: Settings;
+  change: (v: Partial<Settings>) => void;
+  back: () => void;
+}) {
+  const selected = systems[s.focus];
+  const motion = s.focus === 3 ? "intake" : s.focus === 4 ? "lift" : null;
+  return (
+    <>
+      <Button variant="tertiary" onClick={back}>
+        All subsystems
+      </Button>
+      <h2>{selected.name}</h2>
+      <p>
+        <Terms text={selected.about} />
+      </p>
+      {motion && (
+        <label className="slider">
+          {motion === "intake" ? "Intake extension" : "Lift height"}
+          <input
+            type="range"
+            aria-label={motion === "intake" ? "Intake extension" : "Lift height"}
+            min="0"
+            max="1"
+            step=".01"
+            value={s[motion]}
+            onChange={(e) => change({ [motion]: +e.target.value })}
+          />
+          <output>{Math.round(s[motion] * 100)}%</output>
+        </label>
+      )}
+      <h3>Example robot configuration</h3>
+      <dl className={styles.specs}>
+        {Object.entries(selected.specs).map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3>Related lessons</h3>
+      {related[s.focus].map((l) => (
+        <LessonLink key={l.id} id={l.id} />
+      ))}
+    </>
+  );
+}
+
 export default function Robot({ fault }: { fault?: string }) {
   const i = slug.indexOf(fault || ""),
     pit = i >= 0;
-  const { p } = useCourse(),
-    n = next(p),
-    router = useRouter();
+  const { p } = useCourse();
   const [s, set] = useState({ ...initial, focus: pit ? trials[i].system : -1, diagnostic: i });
   function change(v: Partial<Settings>) {
     set((old) => ({ ...old, ...v }));
@@ -127,105 +325,41 @@ export default function Robot({ fault }: { fault?: string }) {
     if (q && systems[+q]) inspect(+q);
   }, [pit]);
   if (pit && !eligible(p)) return <Gate />;
-  const selected = systems[s.focus];
   return (
     <>
-      <div className="between">
+      <div className={styles.heading}>
         <h1>{pit ? "Pit challenge" : "Robot explorer"}</h1>
-        {!pit && <Link href={n.href}>Continue · {n.title}</Link>}
+        {pit ? (
+          <Link href="/pit">All faults</Link>
+        ) : (
+          <div className="row" role="group" aria-label="Alliance">
+            <span>Team 6324</span>
+            {["Blue", "Red"].map((c, i) => (
+              <Button
+                key={c}
+                aria-label={c + " alliance"}
+                aria-pressed={s.red === !!i}
+                onClick={() => change({ red: !!i })}
+              >
+                {s.red === !!i && <Check aria-hidden="true" size={20} strokeWidth={1.5} />}
+                {c}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="sr" aria-live="polite">
-        {selected?.name || "Full robot"}
+        {systems[s.focus]?.name || "Full robot"}
       </div>
       <Explorer settings={s} change={change} inspect={inspect} challenge={pit}>
         {pit ? (
           <Diagnostic i={i} fix={() => change({ diagnostic: -1 })} />
         ) : s.mode !== "Inspect" ? (
-          <Simulation settings={s} change={change} learn={(id) => router.push(pathFor(lessons[id]))} />
+          <Simulation settings={s} change={change} />
+        ) : s.focus >= 0 ? (
+          <Details settings={s} change={change} back={() => inspect(-1)} />
         ) : (
-          <>
-            <div className="between">
-              <b>Alliance · 6324</b>
-              <div className="row">
-                {["Blue", "Red"].map((c, i) => (
-                  <button
-                    key={c}
-                    aria-label={c + " alliance"}
-                    aria-pressed={s.red === !!i}
-                    onClick={() => change({ red: !!i })}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {selected ? (
-              <>
-                <button onClick={() => inspect(-1)}>All subsystems</button>
-                <h2>{selected.name}</h2>
-                <p>
-                  <Terms text={selected.about} />
-                </p>
-                <small>Example robot configuration</small>
-                {Object.entries(selected.specs).map(([k, v]) => (
-                  <div className="line" key={k}>
-                    {k}
-                    <b>{v}</b>
-                  </div>
-                ))}
-                {s.focus === 3 && (
-                  <label>
-                    Intake extension{" "}
-                    <input
-                      aria-label="Intake extension"
-                      type="range"
-                      min="0"
-                      max="1"
-                      step=".01"
-                      value={s.intake}
-                      onChange={(e) => change({ intake: +e.target.value })}
-                    />
-                  </label>
-                )}
-                {s.focus === 4 && (
-                  <label>
-                    Lift height{" "}
-                    <input
-                      type="range"
-                      min="0"
-                      max="1"
-                      step=".01"
-                      value={s.lift}
-                      onChange={(e) => change({ lift: +e.target.value })}
-                    />
-                  </label>
-                )}
-                <h3>Related lessons</h3>
-                {lessons
-                  .filter((l) => l.system === s.focus)
-                  .map((l) => (
-                    <LessonLink key={l.id} id={l.id} />
-                  ))}
-              </>
-            ) : (
-              systems.map((sys, j) => {
-                const ls = lessons.filter((l) => l.system === j),
-                  todo = ls.filter((l) => !p.lessonsCompleted.includes(l.id));
-                return (
-                  <div className="system" key={j}>
-                    <button onClick={() => inspect(j)}>{sys.name}</button>
-                    <small>{Object.entries(sys.specs)[0].join(" · ")}</small>
-                    <div className="between">
-                      <small>
-                        {ls.length - todo.length}/{ls.length} lessons complete
-                      </small>
-                      <Link href={pathFor(todo[0] || ls[0])}>Learn</Link>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </>
+          <Subsystems inspect={inspect} />
         )}
       </Explorer>
     </>

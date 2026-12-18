@@ -516,7 +516,6 @@ progress::-moz-progress-bar {
   max-width: 70ch;
 }
 .split .row,
-.java .row,
 .narrow .row {
   margin-block: 12px;
 }
@@ -604,7 +603,6 @@ progress::-moz-progress-bar {
   padding: 16px;
 }
 .topbar,
-.segmented,
 .preset,
 .toolbar,
 .slider,
@@ -618,7 +616,6 @@ progress::-moz-progress-bar {
 .toolbar {
   justify-content: space-between;
 }
-.segmented button,
 .camera-tools select {
   padding: 8px;
   font: var(--small);
@@ -728,17 +725,6 @@ input[type="range"] {
 .legend i + i {
   background: #1d9551;
 }
-.system {
-  border-top: 1px solid var(--border);
-  margin-top: 8px;
-}
-.system button {
-  border: 0;
-  padding: 0;
-}
-.system small {
-  display: block;
-}
 .immersive .lab {
   position: fixed;
   inset: 0;
@@ -808,15 +794,6 @@ input[type="range"] {
   }
   .topbar {
     justify-content: center;
-  }
-  .segmented {
-    gap: 4px;
-  }
-  .segmented button {
-    padding-inline: 8px;
-  }
-  .segmented svg {
-    display: none;
   }
   .line {
     gap: 8px;
