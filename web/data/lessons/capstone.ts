@@ -23,7 +23,7 @@ export default {
   answer: 0,
   why: "Cancel when the beam is still clear. On interruption the last duty cycle persists unless the end action writes zero.",
   mistake: "On interruption the last duty cycle persists unless the end action writes zero.",
-  minutes: [8, 5, 23, 12, 5],
+  minutes: [3, 2, 11, 7, 2],
   source,
   exercise: exercise(
     "capstone",

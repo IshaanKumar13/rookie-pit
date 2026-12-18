@@ -21,7 +21,7 @@ export default {
   answer: 1,
   why: "Repeated overshoot. Reversing measurement and setpoint makes positive feedback.",
   mistake: "Reversing measurement and setpoint makes positive feedback.",
-  minutes: [9, 5, 16, 10, 5],
+  minutes: [5, 2, 9, 6, 3],
   source,
   exercise: exercise(
     "pid",

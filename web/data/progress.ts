@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { lessons, originalIds } from "./curriculum";
+import { coreLessons, lessons, originalIds } from "./curriculum";
 import { labs } from "./exercises";
 import { slug } from "./faults";
 import { skills, pathFor, total } from "./types";
@@ -40,9 +40,7 @@ export const schema = z
     skipped: z.boolean(),
     review: z.record(identifier, number),
     assisted: z.array(identifier),
-    history: z.array(
-      z.strictObject({ test: z.enum(tests), at: number, answers: z.array(response).max(16) }),
-    ),
+    history: z.array(z.strictObject({ test: z.enum(tests), at: number, answers: z.array(response).max(16) })),
     pending: z.partialRecord(z.enum(tests), z.array(response).max(16)),
     steps: record,
   })
@@ -132,26 +130,15 @@ export function migrate(store: Pick<Storage, "getItem">, form: "A" | "B") {
 }
 export const unique = (values: string[], value: string) => [...new Set([...values, value])];
 export const eligible = (p: Progress) => p.lessonsCompleted.length >= 12 && p.labsPassed.length >= 3;
-export const percent = (p: Progress) =>
-  Math.round(
-    ((p.lessonsCompleted.length + p.labsPassed.length + p.pitCleared.length) * 100) /
-      (lessons.length + labs.length + slug.length),
-  );
+export const completedCore = (p: Progress) =>
+  coreLessons.filter((lesson) => p.lessonsCompleted.includes(lesson.id)).length;
+export const percent = (p: Progress) => Math.round((100 * completedCore(p)) / coreLessons.length);
 export const latest = (p: Progress, test: Test) => p.history.filter((h) => h.test === test).at(-1);
 export const score = (a: Answer[]) =>
   a.length ? Math.round((a.filter((x) => x.ok).length * 100) / a.length) : 0;
 export function plan(p: Progress) {
-  const pre = latest(p, "pre");
-  const priority = (l: (typeof lessons)[number]) => {
-    const answers = pre?.answers.filter((a) => a.skill === l.skill);
-    if (l.track === 0) return 0;
-    if (!answers?.length) return p.level === "New to coding" && l.id === "objects" ? 1 : 2;
-    if (["objects", "collections"].includes(l.id) && score(answers) < 50) return 1;
-    return score(answers) >= 80 ? 3 : 2;
-  };
-  return lessons
-    .filter((l) => !p.lessonsCompleted.includes(l.id))
-    .sort((a, b) => priority(a) - priority(b));
+  // Keep prerequisites in order. The pre-test still targets practice and skips familiar reading.
+  return coreLessons.filter((lesson) => !p.lessonsCompleted.includes(lesson.id));
 }
 export function next(p: Progress) {
   const l = plan(p)[0];

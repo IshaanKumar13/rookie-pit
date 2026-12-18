@@ -22,7 +22,7 @@ export default {
   answer: 1,
   why: "Other scheduled work. Milliseconds divided by 1000 give seconds. Multiplying by 20 uses the wrong unit.",
   mistake: "Milliseconds divided by 1000 give seconds. Multiplying by 20 uses the wrong unit.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 7, 5, 2],
   source,
   exercise: exercise(
     "periodic",

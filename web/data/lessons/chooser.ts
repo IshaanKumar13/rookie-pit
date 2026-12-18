@@ -21,7 +21,7 @@ export default {
   answer: 1,
   why: "Idle. Check the known literal against the nullable value.",
   mistake: "Check the known literal against the nullable value.",
-  minutes: [9, 5, 16, 10, 5],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "chooser",

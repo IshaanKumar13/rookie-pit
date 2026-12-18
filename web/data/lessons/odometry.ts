@@ -23,7 +23,7 @@ export default {
   answer: 1,
   why: "Measured distances and azimuths. Math.cos takes radians, not degrees.",
   mistake: "Math.cos takes radians, not degrees.",
-  minutes: [9, 5, 16, 10, 5],
+  minutes: [4, 3, 8, 6, 2],
   source,
   exercise: exercise(
     "odometry",

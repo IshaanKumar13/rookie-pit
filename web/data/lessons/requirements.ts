@@ -21,7 +21,7 @@ export default {
   answer: 0,
   why: "Once the subsystem is free. A one-shot stop still needs the same subsystem requirement.",
   mistake: "A one-shot stop still needs the same subsystem requirement.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "requirements",

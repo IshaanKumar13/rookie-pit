@@ -7,6 +7,12 @@ export default {
   system: 2,
   skill: "Electrical",
   goal: "Predict supply sag at a logged current.",
+  reading: [
+    {
+      heading: "What changed first?",
+      text: "A driver says the intake stopped when the robot accelerated. In the log, motor requests stayed steady while current rose and battery voltage fell. Several motors slowed at the same time. Check the supply and brownout status with your team before changing the intake command. A stalled command alone would not explain the voltage drop across the robot.",
+    },
+  ],
   concept:
     "A weak connection adds resistance in series with the battery. During acceleration high current can pull down the entire supply. The roboRIO can restrict outputs. Compare voltage and current on the same time axis before blaming one motor.",
   annotate:
@@ -17,7 +23,7 @@ export default {
   answer: 0,
   why: "Voltage and total current at the same instant. A factor of 1000 usually signals a missing unit conversion.",
   mistake: "A factor of 1000 usually signals a missing unit conversion.",
-  minutes: [5, 3, 8, 6, 3],
+  minutes: [4, 2, 4, 4, 2],
   source,
   exercise: exercise(
     "voltage",

@@ -46,6 +46,7 @@ export type Lesson = {
   minutes: number[];
   order?: string[];
   activity?: string;
+  reading?: { heading: string; text: string }[];
 };
 export function cases(rows: [string, number][]): Case[] {
   return rows.map(([input, expected], i) => ({ input, expected, hidden: i === rows.length - 1 }));

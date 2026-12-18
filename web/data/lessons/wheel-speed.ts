@@ -16,7 +16,7 @@ export default {
   answer: 1,
   why: "The signed contributions cancel. Group both sides before dividing.",
   mistake: "Group both sides before dividing.",
-  minutes: [5, 3, 8, 6, 3],
+  minutes: [3, 2, 4, 3, 2],
   source,
   exercise: exercise(
     "wheel-speed",

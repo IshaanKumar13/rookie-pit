@@ -12,6 +12,12 @@ export default {
   system: 3,
   skill: "Commands",
   goal: "Keep the motor output private and return its safe value.",
+  reading: [
+    {
+      heading: "Your first WPILib subsystem",
+      text: "Open the worked example and find Intake extends SubsystemBase. WPILib can now treat the intake as a resource that commands use. In Modify, create an Intake and call collect with the requested motor output. Try predicting the result for 1.8 before you run the tests. The intake should cap that request at 1.",
+    },
+  ],
   concept:
     "Subsystems should own actuators and expose actions. A command factory can return a command whose requirement is the owning subsystem. Other callers should not write to the actuator behind the scheduler’s back.",
   annotate:
@@ -22,7 +28,7 @@ export default {
   answer: 0,
   why: "The intake subsystem. Call the subsystem method so its bounds apply at every call site.",
   mistake: "Call the subsystem method so its bounds apply at every call site.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "subsystem",

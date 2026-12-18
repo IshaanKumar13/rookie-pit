@@ -16,7 +16,7 @@ export default {
   answer: 0,
   why: "At output saturation. A two-state output cannot distinguish a small error from a large one.",
   mistake: "A two-state output cannot distinguish a small error from a large one.",
-  minutes: [9, 5, 16, 10, 5],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "bang",

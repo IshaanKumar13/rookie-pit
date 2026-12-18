@@ -11,6 +11,8 @@ export default {
   annotate:
     "A cracked case may leak acid. Keep clear and tell an adult mentor or event safety staff. Trained personnel handle the battery. Do not try to test, charge or transport a damaged battery yourself.",
   mistake: "The absence of visible liquid does not clear a cracked case.",
+  activity:
+    "You spot a crack in the battery case just before the team leaves the pit. Put the response in order.",
   order: [
     "Notice a cracked case",
     "Keep others clear",
@@ -21,6 +23,6 @@ export default {
   options: ["Charge it separately", "Check its voltage first", "Keep everyone clear and alert a mentor"],
   answer: 2,
   why: "The crack is enough to stop use. Measuring voltage cannot rule out a leak.",
-  minutes: [5, 5, 3],
+  minutes: [5, 3, 2],
   source: [safety],
 } satisfies Lesson;

@@ -2,11 +2,29 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
 import { readBackup, saveNote, readNotes } from "../components/course/notes";
-import { lessons, originalIds } from "../data/curriculum";
+import {
+  lessons,
+  coreLessons,
+  coreMinutes,
+  sections,
+  optionalLessons,
+  originalIds,
+} from "../data/curriculum";
 import { labs } from "../data/exercises";
 import { forms, tests, bank } from "../data/bank";
-import { steps, skills } from "../data/types";
-import { empty, eligible, schema, percent, readProgress, migrate, key, legacy } from "../data/progress";
+import { steps, skills, pathFor } from "../data/types";
+import {
+  empty,
+  eligible,
+  plan,
+  completedCore,
+  schema,
+  percent,
+  readProgress,
+  migrate,
+  key,
+  legacy,
+} from "../data/progress";
 const text = z.string().trim().min(1);
 const urls = z.array(z.url({ protocol: /^https$/ })).min(1);
 const exercise = z.object({
@@ -103,7 +121,8 @@ test("migration preserves pilot records and all original mappings", () => {
   assert.deepEqual(p.pitCleared, ["bumpers", "can"]);
   assert.equal(p.hintsUsed.match, 2);
   assert.equal(p.attempts.match, 4);
-  assert.equal(percent(p), 37);
+  assert.equal(completedCore(p), 11);
+  assert.equal(percent(p), 48);
   assert(!eligible(p));
   p.labsPassed = labs.slice(0, 3).map((e) => e.id);
   assert(eligible(p));
@@ -149,4 +168,48 @@ test("progress-only and private backups validate independent lesson notes", () =
   value = "bad data";
   assert.throws(() => saveNote(store, "inspection", "Overwrite?"));
   assert.equal(value, "bad data");
+});
+
+test("every catalog entry appears once, and only core estimates count", () => {
+  assert.deepEqual(
+    sections.map((s) => s.items.length),
+    [4, 5, 14, 13],
+  );
+  assert.equal(new Set(sections.flatMap((s) => s.items)).size, lessons.length);
+  assert.equal(coreMinutes, 429);
+  assert.deepEqual(
+    sections.map((s) => s.minutes),
+    [40, 75, 314, 522],
+  );
+  assert.equal(coreLessons[9].id, "subsystem");
+  assert.deepEqual(lessons[0].minutes, [4, 2, 2]);
+  assert.equal(pathFor(lessons[10]), "/learn/electrical/air");
+  assert.equal(pathFor(lessons[28]), "/learn/java/odometry");
+  for (const l of lessons.filter((l) => !l.exercise)) {
+    assert(l.activity && l.activity !== l.annotate);
+  }
+});
+
+test("old saves retain optional work without advancing the bootcamp", () => {
+  const p = empty();
+  p.lessonsCompleted = optionalLessons.map((l) => l.id);
+  p.lastVisited = "/learn/java/fusion";
+  p.steps = { fusion: 3 };
+  assert.deepEqual(readProgress(JSON.stringify(p)), p);
+  assert.equal(percent(p), 0);
+  assert.deepEqual(plan(p), coreLessons);
+  p.lessonsCompleted = coreLessons.map((l) => l.id);
+  assert.equal(percent(p), 100);
+  assert.deepEqual(plan(p), []);
+  p.lessonsCompleted = lessons.map((l) => l.id);
+  assert.equal(percent(readProgress(JSON.stringify(p))), 100);
+  assert.deepEqual(
+    [1, 2, 3, 4].map((n) => bank(("track-" + n) as (typeof tests)[number], "A").map((q) => q.lesson)),
+    [
+      ["inspection", "fasteners", "battery", "workflow", "inspection"],
+      ["wheel-speed", "reduction", "intake", "lift", "wheel-speed"],
+      ["power", "can", "air", "voltage", "can"],
+      ["objects", "requirements", "pid", "tags", "pid"],
+    ],
+  );
 });

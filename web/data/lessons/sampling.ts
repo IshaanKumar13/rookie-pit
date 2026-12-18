@@ -17,7 +17,7 @@ export default {
   answer: 1,
   why: "0111. Counting all positive samples ignores gaps. Reset the running count after a zero.",
   mistake: "Counting all positive samples ignores gaps. Reset the running count after a zero.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "sampling",

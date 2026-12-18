@@ -22,7 +22,7 @@ export default {
   answer: 0,
   why: "Fewer output turns per second. Multiplication predicts more wheel turns than motor turns on a reduction.",
   mistake: "Multiplication predicts more wheel turns than motor turns on a reduction.",
-  minutes: [5, 3, 8, 6, 3],
+  minutes: [3, 2, 5, 4, 2],
   source,
   exercise: exercise(
     "reduction",

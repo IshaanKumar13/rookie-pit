@@ -24,7 +24,7 @@ export default {
   answer: 1,
   why: "end(true). A command ending does not reset a field automatically. Put the stop in its end callback.",
   mistake: "A command ending does not reset a field automatically. Put the stop in its end callback.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "lifecycle",

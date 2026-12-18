@@ -11,6 +11,8 @@ export default {
   annotate:
     "Under mentor supervision, isolate energy and secure the load before inspection. Move a joint by hand only when the team has confirmed this is safe. Compare the installed spacers with the assembly drawing.",
   mistake: "A stronger motor can hide binding and increase current draw.",
+  activity:
+    "A pivot started sticking after a bolt was tightened. Put the checks in order before the team tries the motor again.",
   order: [
     "Isolate power and secure the mechanism",
     "Check the spacer stack against the drawing",
@@ -21,6 +23,6 @@ export default {
   options: ["The bearing and spacer stack", "The motor CAN ID", "The camera exposure"],
   answer: 0,
   why: "The failure followed a change in clamping force. Software settings cannot relieve it.",
-  minutes: [5, 5, 3],
+  minutes: [4, 4, 2],
   source: [safety],
 } satisfies Lesson;

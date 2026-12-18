@@ -17,7 +17,7 @@ export default {
   answer: 0,
   why: "Fixed initial state and time steps. Check both undershoot and overshoot. A one-sided bound accepts large negative errors.",
   mistake: "Check both undershoot and overshoot. A one-sided bound accepts large negative errors.",
-  minutes: [9, 5, 16, 10, 5],
+  minutes: [4, 2, 9, 7, 2],
   source,
   exercise: exercise(
     "simulation",

@@ -18,7 +18,7 @@ export default {
   why: "An instance field. Store the constructor argument in the instance. Subtract the corrected reading from the raw reading.",
   mistake:
     "Store the constructor argument in the instance. Subtract the corrected reading from the raw reading.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [3, 2, 7, 6, 2],
   source,
   exercise: exercise(
     "objects",

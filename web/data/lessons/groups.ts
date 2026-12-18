@@ -21,7 +21,7 @@ export default {
   answer: 1,
   why: "Race. Deadline is neither the minimum nor the maximum in general. Use the named child.",
   mistake: "Deadline is neither the minimum nor the maximum in general. Use the named child.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 9, 6, 2],
   order: [
     "Initialize the first child",
     "Execute until it finishes",

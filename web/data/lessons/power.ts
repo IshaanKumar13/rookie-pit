@@ -17,7 +17,7 @@ export default {
   answer: 1,
   why: "The individual branch and controller. Two controllers on one branch fail this check even at low current.",
   mistake: "Two controllers on one branch fail this check even at low current.",
-  minutes: [5, 3, 8, 6, 3],
+  minutes: [3, 2, 4, 3, 2],
   order: ["Battery", "Main breaker", "PDH", "Motor controller"],
   source,
   exercise: exercise(

@@ -23,7 +23,7 @@ export default {
   answer: 0,
   why: "Cancels the bound command. Use magnitude for the threshold. A negative input is not necessarily small.",
   mistake: "Use magnitude for the threshold. A negative input is not necessarily small.",
-  minutes: [6, 4, 12, 8, 4],
+  minutes: [4, 2, 8, 6, 2],
   source,
   exercise: exercise(
     "bindings",
