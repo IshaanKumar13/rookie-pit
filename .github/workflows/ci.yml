@@ -53,8 +53,9 @@ jobs:
         with:
           name: rookie-pit-ui-reports
           path: |
-            web/test-results/ui-audit/
-            web/.lighthouseci/
+            web/test-results/ui-audit/report.json
+            web/.lighthouseci/*.json
+          include-hidden-files: true
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
