@@ -178,6 +178,13 @@ test("a long Continue label leaves room for the entire search hint", async ({ pa
   }
 });
 
+test("the Run tests button switches colors without a low-contrast fade", async ({ page }) => {
+  await page.goto("lab/drift/");
+  const run = page.getByRole("button", { name: "Run tests" });
+  await expect(run).toBeEnabled();
+  await expect(run).toHaveCSS("transition-duration", "0s");
+});
+
 test.describe("static lab instructions", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   test("instructions and examples are readable before the editor starts", async ({ page }) => {

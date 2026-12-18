@@ -190,6 +190,10 @@ main:focus-visible {
   color: var(--secondary);
   border-color: var(--border);
 }
+/* When text and background swap from dark to light, a fade makes them briefly unreadable. */
+:where(button.primary, .destructive) {
+  transition: none;
+}
 :where(.btn, button):where(.primary) {
   min-height: var(--cta);
 }

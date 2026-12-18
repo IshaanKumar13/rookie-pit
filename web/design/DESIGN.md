@@ -61,7 +61,7 @@ Secondary text has 6.42 to 1 contrast on white and 5.98 to 1 on the band. Primar
 Warning text is 4.67 to 1 on white only. On other surfaces use ink and a warning icon. Strong borders reach 3.22 to 1 on white. Use ink for essential boundaries on nonwhite backgrounds.
 Transparent layers with no visible paint are neutral. Robot colors belong only to the scene and its keyed legend. Render diagnostic plots from system tokens.
 No gradients, glow, glass, backdrop blur, tinted page canvas or decorative tiles. Only dropdowns, dialogs and the sticky lesson footer may use the token shadow.
-Only transition hover and focus colors for 120–160ms ease-out. Respect reduced motion. Keep model interaction and user-driven simulations available.
+Only transition hover and focus colors for 120–160ms ease-out. Skip color transitions on primary buttons and destructive controls because fading between inverted text and background colors briefly loses contrast. Respect reduced motion. Keep model interaction and user-driven simulations available.
 
 ## Components and semantics
 
