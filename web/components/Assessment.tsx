@@ -22,7 +22,12 @@ export function Misses({ test, answers }: { test: Test; answers: Answer[] }) {
     <>
       {bank(test, p.form).map((item, i) =>
         answers[i]?.ok ? null : (
-          <Accordion key={item.id} className={styles.miss} heading={`${i + 1}. ${item.stem}`}>
+          <Accordion
+            key={item.id}
+            data-question={i + 1}
+            className={styles.miss}
+            heading={`${i + 1}. ${item.stem}`}
+          >
             <p>{item.explanation}</p>
             <div className={styles.between}>
               <Link href={pathFor(lessons.find((l) => l.id === item.lesson)!)}>
@@ -141,6 +146,16 @@ function Results({
   const correct = answers.filter((a) => a.ok).length;
   const checkpoint = test.startsWith("track-");
   const pending = drafts.pending(test);
+  const review = useRef<HTMLElement>(null);
+
+  function showQuestion(number: number) {
+    const panel = review.current?.querySelector<HTMLDetailsElement>(`[data-question="${number}"]`);
+    if (!panel) return;
+    panel.open = true;
+    panel.querySelector("summary")?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+  }
+
   return (
     <div className={styles.report}>
       <div className={styles.printDate}>
@@ -172,10 +187,27 @@ function Results({
           </Link>
         )}
       </div>
+      {correct < answers.length && (
+        <nav className={styles.reviewNav} aria-label="Question navigator">
+          <strong>Review missed questions</strong>
+          {answers.map((answer, i) =>
+            answer.ok ? null : (
+              <button
+                key={answer.item}
+                type="button"
+                aria-label={`Review question ${i + 1}`}
+                onClick={() => showQuestion(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ),
+          )}
+        </nav>
+      )}
       <div className={styles.grid}>
         <div>
           {checkpoint ? <Topics items={bank(test, p.form)} answers={answers} /> : <Comparison />}
-          <section className={styles.missed}>
+          <section ref={review} className={styles.missed}>
             <h2>Questions to review</h2>
             {correct === answers.length ? (
               <p>You answered every question correctly.</p>

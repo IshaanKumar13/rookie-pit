@@ -318,6 +318,22 @@
   border-bottom: 1px solid var(--border);
   padding-bottom: 16px;
 }
+.reviewNav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.reviewNav button {
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 740px) {
+  .reviewNav strong {
+    flex-basis: 100%;
+  }
+}
 .missed {
   margin-top: 32px;
 }
@@ -488,6 +504,7 @@
     color: var(--ink);
   }
   .report .score :is(button, a, p),
+  .report .reviewNav,
   .report .follow,
   .report .miss .between,
   .report .topics progress {

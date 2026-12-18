@@ -155,6 +155,7 @@ test("a correct pre-test uses all eight question formats and scores once after r
   await expect(page.getByText("12 of 12 correct")).toBeVisible();
   await page.reload();
   await expect(page.getByText("You answered every question correctly.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Question navigator" })).toHaveCount(0);
   const { history } = await progress(page);
   expect(history).toHaveLength(1);
   expect(history[0].answers.map((a) => a.item)).toEqual(items.map((q) => q.id));

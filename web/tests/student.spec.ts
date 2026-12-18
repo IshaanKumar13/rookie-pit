@@ -42,6 +42,12 @@ for (const width of [1440, 390]) {
         await button("Submit pre-test").click();
         await expect(heading).toHaveText("Pre-test results");
         await expect(page.getByText("0 of 12 correct", { exact: true })).toBeVisible();
+        const questions = main.getByRole("navigation", { name: "Question navigator" });
+        await expect(questions.getByRole("button")).toHaveCount(12);
+        await questions.getByRole("button", { name: "Review question 12" }).press("Enter");
+        const explanation = main.locator('details[data-question="12"]');
+        await expect(explanation.locator("summary")).toBeFocused();
+        await expect(explanation.locator("p")).toBeVisible();
         const recommendation = main
           .locator("aside")
           .getByRole("link", { name: "Frame and bumper inspection" });
