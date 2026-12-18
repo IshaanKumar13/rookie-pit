@@ -1,7 +1,7 @@
 :HL["/rookie-pit/_next/static/media/512f7db3dabc21be.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/rookie-pit/_next/static/css/026d742b21c68e8f.css","style"]
+:HL["/rookie-pit/_next/static/css/3fa990c8389952cb.css","style"]
 :HL["/rookie-pit/_next/static/css/65922a321f79939e.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"challenge","t":"d","k":"auto","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"lab","h":96,"c":"$Q2"}]]
-0:{"b":"H6rYoYOpzOsd8_LhukuCy","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"MplqN5cw8HSd3KYoVu7m5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
