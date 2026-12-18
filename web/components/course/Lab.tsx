@@ -1,7 +1,7 @@
 "use client";
-import { Breadcrumb, Table, TextLink, Skeleton } from "@/components/ui/Primitives";
+import { Breadcrumb, Table, TextLink } from "@/components/ui/Primitives";
 import { useState, useRef, type ReactNode } from "react";
-import dynamic from "next/dynamic";
+import Java from "./Java";
 import { Tabs } from "@/components/ui/Controls";
 import { StatusIcon } from "@/components/ui/Icon";
 import styles from "./Lab.module.css";
@@ -10,10 +10,7 @@ import { labs } from "@/data/exercises";
 import { pathFor } from "@/data/types";
 import { unique } from "@/data/progress";
 import { GlossaryLinks, useCourse } from "../Shell";
-const Java = dynamic(() => import("./Java"), {
-  ssr: false,
-  loading: () => <Skeleton label="Loading editor" />,
-});
+
 function Split({ children }: { children: ReactNode[] }) {
   const [pos, set] = useState(43),
     box = useRef<HTMLDivElement>(null);
@@ -39,9 +36,7 @@ function Split({ children }: { children: ReactNode[] }) {
         onPointerMove={(e) => {
           if (e.currentTarget.hasPointerCapture(e.pointerId)) {
             const rect = box.current!.getBoundingClientRect();
-            move(
-              Math.round(((e.clientX - rect.left - e.currentTarget.offsetWidth / 2) * 100) / rect.width),
-            );
+            move(Math.round(((e.clientX - rect.left - e.currentTarget.offsetWidth / 2) * 100) / rect.width));
           }
         }}
         onKeyDown={(e) => {

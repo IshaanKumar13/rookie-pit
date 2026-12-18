@@ -17,7 +17,7 @@
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   height: calc(var(--header) - 1px);
-  gap: 24px;
+  gap: 16px;
 }
 
 .header a.wordmark {
@@ -77,11 +77,11 @@
 }
 
 .header .cta {
-  max-width: 240px;
+  max-width: 192px;
   height: var(--cta);
   font-size: 14px;
   line-height: 20px;
-  padding: 4px 16px;
+  padding: 4px 12px;
   text-align: center;
   white-space: normal;
 }
@@ -328,10 +328,7 @@
   grid-column: 1 / -1;
 }
 
-@media (max-width: 1119px) {
-  .bar {
-    gap: 16px;
-  }
+@media (max-width: 1199px) {
   .nav,
   .actions,
   .inlineSearch input[role="combobox"],
@@ -344,8 +341,27 @@
     gap: 8px;
   }
   .actions .cta {
-    max-width: 224px;
-    padding-inline: 12px;
+    padding-inline: 8px;
+  }
+}
+/* Keep room for the full search hint when Continue includes a two-line lesson title. */
+@media (min-width: 1024px) and (max-width: 1119px) {
+  .bar {
+    gap: 8px;
+  }
+  .nav > a,
+  .practice > button,
+  .actions > a:not(.cta) {
+    padding-inline: 0;
+  }
+  .header .cta {
+    max-width: 176px;
+  }
+  .inputBox svg {
+    left: 8px;
+  }
+  .inputBox input[role="combobox"] {
+    padding-inline: 32px 8px;
   }
 }
 @media (max-width: 1023px) {

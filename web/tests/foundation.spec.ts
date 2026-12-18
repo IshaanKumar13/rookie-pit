@@ -151,3 +151,39 @@ test("the static site loads local fonts without requesting remote assets", async
   expect(fonts.some((f) => f.startsWith("sourcecodepro"))).toBe(true);
   expect([...external]).toEqual([]);
 });
+
+test("a long Continue label leaves room for the entire search hint", async ({ page }) => {
+  const lesson = lessons.find((item) => item.id === "collections")!;
+  const progress = { ...empty(), steps: { [lesson.id]: 1 }, lastVisited: pathFor(lesson) };
+  await page.addInitScript(
+    ([key, value]) => localStorage.setItem(key, value),
+    [key, JSON.stringify(progress)],
+  );
+  await page.goto("./");
+  const action = page.locator("header [data-course-action]:visible");
+  await expect(action).toHaveText("Continue: " + lesson.title);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1024, 1120, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const search = page.getByRole("combobox", { name: "Search lessons, labs and WPILib terms" });
+    const fits = await search.evaluate((input: HTMLInputElement) => {
+      const style = getComputedStyle(input);
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+      const inner = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return context.measureText(input.placeholder).width <= inner;
+    });
+    expect(fits, "Search hint at " + width).toBe(true);
+    expect(await action.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+  }
+});
+
+test.describe("static lab instructions", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  test("instructions and examples are readable before the editor starts", async ({ page }) => {
+    await page.goto("lab/match/");
+    await expect(page.getByText(labs[0].goal, { exact: true })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Example calls" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Run tests" })).toBeDisabled();
+  });
+});

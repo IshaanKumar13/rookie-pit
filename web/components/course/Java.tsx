@@ -156,6 +156,7 @@ export default function Java({
     worker = useRef<Worker | null>(null);
   const { p, update } = useCourse();
   const [out, show] = useState<Result>(),
+    [mounted, setMounted] = useState(false),
     [busy, run] = useState(false),
     [hint, reveal] = useState(0);
   // The capstone removes the scaffold after students have practiced individual methods.
@@ -188,6 +189,7 @@ export default function Java({
       ],
     });
     editor.current = view;
+    setMounted(true);
     return () => {
       worker.current?.terminate();
       worker.current = null;
@@ -200,7 +202,7 @@ export default function Java({
     v.focus();
   }
   function execute() {
-    if (busy) return;
+    if (!editor.current || busy) return;
     const v = editor.current!,
       code = v.state.doc.toString();
     const w = new Worker(base + "/runner.js", { type: "module" });
@@ -378,14 +380,14 @@ export default function Java({
       <div className={styles.toolbar}>
         <Button
           variant="primary"
-          disabled={busy}
+          disabled={!mounted || busy}
           onClick={execute}
           aria-keyshortcuts="Control+Enter Meta+Enter"
         >
           <Play {...icon} />
           {busy ? "Running…" : "Run tests"}
         </Button>
-        <Button disabled={busy} onClick={() => replace(starter)} title="Restore starter code">
+        <Button disabled={!mounted || busy} onClick={() => replace(starter)} title="Restore starter code">
           <RotateCcw {...icon} />
           Reset
         </Button>
@@ -419,9 +421,7 @@ export default function Java({
             panel: out?.result ? (
               <>
                 <CodeBlock>
-                  {ex.tests
-                    .map((t, i) => `solve(${t.input}) = ${out.result![i] ?? "No output"}`)
-                    .join("\n")}
+                  {ex.tests.map((t, i) => `solve(${t.input}) = ${out.result![i] ?? "No output"}`).join("\n")}
                 </CodeBlock>
                 <Visual ex={ex} result={out.result} />
               </>

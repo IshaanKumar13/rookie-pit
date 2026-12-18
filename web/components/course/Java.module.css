@@ -29,6 +29,8 @@
   font: var(--meta);
 }
 .editor:global(.editor) {
+  /* Reserve CodeMirror’s height in the static page. */
+  min-height: 180px;
   margin: 0;
   border: 1px solid var(--border);
   border-top: 0;
