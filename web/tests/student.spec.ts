@@ -21,7 +21,7 @@ for (const width of [1440, 390]) {
       };
       const expectProgress = async (passed: number) => {
         await expect(heading).toHaveText("My learning");
-        await expect(main.locator('a[href$="/learn/"]')).toHaveText("1 / 23 Core lessons");
+        await expect(main.locator('a[href$="/learn/"]')).toHaveText("1 / 22 Core lessons");
         await expect(main.locator('a[href$="/lab/"]')).toHaveText(passed + " / 12 Labs");
         await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
       };
@@ -106,7 +106,7 @@ for (const width of [1440, 390]) {
         await expectProgress(0);
         await openMenu();
         await header.getByRole("link", { name: "Resume" }).click();
-        await expect(heading).toHaveText("Your first FRC match and pit handoff");
+        await expect(heading).toHaveText("Respond to a damaged battery");
         await page.goBack();
         await expectProgress(0);
         await page.goBack();
@@ -115,7 +115,7 @@ for (const width of [1440, 390]) {
         await page.goForward();
         await expectProgress(0);
         await page.goForward();
-        await expect(heading).toHaveText("Your first FRC match and pit handoff");
+        await expect(heading).toHaveText("Respond to a damaged battery");
         await header.getByRole("link", { name: "Java for FRC" }).click();
         await expect(heading).toHaveText("Java for FRC");
         await expect(main.locator('[data-lesson-id="inspection"] [aria-label="Complete"]')).toBeVisible();
@@ -146,11 +146,11 @@ for (const width of [1440, 390]) {
           await header.getByRole("link", { name: "Rookie Pit" }).click();
           await expect(heading).toHaveText("Continue learning");
           await expect(
-            main.getByText(new RegExp("1 of 23 core complete · " + count + "/12 labs")),
+            main.getByText(new RegExp("1 of 22 core complete · " + count + "/12 labs")),
           ).toBeVisible();
           await expect(
             main.getByRole("heading", {
-              name: passed ? "Your first FRC match and pit handoff" : labs[0].title,
+              name: passed ? "Respond to a damaged battery" : labs[0].title,
               exact: true,
             }),
           ).toBeVisible();

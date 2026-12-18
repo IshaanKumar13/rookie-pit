@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, PanelRightClose, PanelRightOpen, X } from "lucide-react";
-import { coreLessons, optionalLessons } from "@/data/curriculum";
+import { coreLessons, courseLessons, intro, optionalLessons } from "@/data/curriculum";
 import { completedCore } from "@/data/progress";
 import { pathFor, steps, type Lesson } from "@/data/types";
 import { PageFrame, useCourse } from "../Shell";
@@ -52,7 +52,7 @@ export function Player({ lesson, step, go, lockReason, children }: Props) {
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const position = { lesson, step, go };
-  const sequence = coreLessons.includes(lesson) ? coreLessons : optionalLessons;
+  const sequence = courseLessons.includes(lesson) ? courseLessons : optionalLessons;
   const index = sequence.indexOf(lesson);
   const following = sequence[index + 1];
   const previous = sequence[index - 1];
@@ -64,7 +64,16 @@ export function Player({ lesson, step, go, lockReason, children }: Props) {
   const nextName = atEnd ? (following?.title ?? "My learning") : list[step + 1];
 
   function advance(top: boolean) {
-    const label = top || completed ? "Next" : "Mark complete and continue";
+    const label =
+      top || completed
+        ? "Next"
+        : lesson === intro
+          ? step === 0
+            ? "Start questions"
+            : atEnd
+              ? "Continue"
+              : "Next question"
+          : "Mark complete and continue";
     const style = top ? styles.topNext : styles.forward;
     if (atEnd && completed)
       return (

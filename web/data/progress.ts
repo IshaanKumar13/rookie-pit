@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { coreLessons, lessons, originalIds } from "./curriculum";
+import { coreLessons, intro, lessons, originalIds } from "./curriculum";
 import { labs } from "./exercises";
 import { slug } from "./faults";
 import { skills, pathFor, total } from "./types";
@@ -38,6 +38,7 @@ export const schema = z
     form: z.enum(["A", "B"]),
     level: z.enum(["New to coding", "AP CSA", "Built robots before"]).nullable(),
     skipped: z.boolean(),
+    introSkipped: z.boolean().optional(),
     review: z.record(identifier, number),
     assisted: z.array(identifier),
     history: z.array(z.strictObject({ test: z.enum(tests), at: number, answers: z.array(response).max(16) })),
@@ -141,7 +142,9 @@ export function plan(p: Progress) {
   return coreLessons.filter((lesson) => !p.lessonsCompleted.includes(lesson.id));
 }
 export function next(p: Progress) {
-  const l = plan(p)[0];
+  // Offer the introduction once to newcomers. Skipping never awards a checkpoint.
+  const offerIntro = !p.introSkipped && !p.lessonsCompleted.includes(intro.id) && !completedCore(p);
+  const l = offerIntro ? intro : plan(p)[0];
   if (l)
     return {
       title: l.title,

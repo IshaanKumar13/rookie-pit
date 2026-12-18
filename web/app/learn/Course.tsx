@@ -96,7 +96,7 @@ function Summary() {
         <ul>
           <li>
             <LessonTypeIcon type="Reading" />
-            {coreLessons.length} core lessons · {optionalLessons.length} optional
+            {coreLessons.length} core lessons · {optionalLessons.length + 1} optional
           </li>
           <li>
             <TextLink href="/lab">
@@ -181,9 +181,9 @@ export default function Course({ updated }: { updated?: string }) {
             for Java and WebGL 2 for the 3D robot. You can work without a physical robot.
           </p>
           <p>
-            The first three tracks count toward core progress. The {optionalLessons.length} lessons in{" "}
-            <a href="#deeper">Go Deeper</a>, practice labs, pit repairs and assessments are separate from the
-            core time estimate.
+            The FRC introduction is optional. You can skip it and still finish the course. The introduction,
+            the {optionalLessons.length} lessons in <a href="#deeper">Go Deeper</a>, practice labs, pit
+            repairs and assessments are separate from the core time estimate.
           </p>
         </section>
         <section>

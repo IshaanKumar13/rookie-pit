@@ -6,6 +6,7 @@ import { pathFor } from "@/data/types";
 
 // An unfinished step or lab attempt can exist before the first completed activity.
 export const hasActivity = (p: Progress) =>
+  !!p.introSkipped ||
   p.lessonsCompleted.length > 0 ||
   Object.values(p.steps).some(Boolean) ||
   Object.values(p.attempts).some(Boolean);

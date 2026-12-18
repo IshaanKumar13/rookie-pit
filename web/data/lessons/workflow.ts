@@ -1,27 +1,54 @@
 import { type Lesson, safety, manual } from "../types";
+// These two quick checks are separate from the existing safety assessment and its saved answers.
+export const introQuestions = [
+  {
+    question:
+      "The match just started and the drivers haven’t touched the controls. What tells the robot what to do?",
+    options: [
+      "The driver’s joystick",
+      "The routine the team picked before the match",
+      "The other robots on its alliance",
+    ],
+    answer: 1,
+    why: "During autonomous, the robot runs the routine your team chose before the match.",
+  },
+  {
+    question: "You fixed a roller that kept spinning. What should you tell the driver to check?",
+    options: [
+      "The roller stops when you release the button.",
+      "The code has a new version number.",
+      "The team is ready for the next match.",
+    ],
+    answer: 0,
+    why: "The driver needs a specific action and an expected result. Releasing the button should stop the roller.",
+  },
+];
+
 export default {
   id: "workflow",
   title: "Your first FRC match and pit handoff",
   track: 0,
   system: 3,
   skill: "Safety",
-  goal: "Follow a robot from the pit to the field and hand a code change back to the drive team.",
+  goal: "Optional reading and two multiple-choice questions. You can skip this introduction and still finish the course.",
   reading: [
     {
-      heading: "From the pit to the field",
-      text: "In FIRST Robotics Competition (FRC), high school teams build and program robots for a new game each season. At an event, your team works in a space called the pit. The drive team takes the robot to the field, where three teams play together as an alliance against another alliance of three.",
+      heading: "What happens at a competition?",
+      text: "In FIRST Robotics Competition (FRC), students build and program a robot to play a new game each year. At an event, your team has a workspace called the pit. The drive team takes the robot from the pit to the field. Your robot plays alongside two others. Together, the three teams form an alliance and play against another alliance.",
     },
     {
-      heading: "Who controls the robot?",
-      text: "In 2026 REBUILT, the first 20 seconds are autonomous. The robot follows the routine your team selected before the match. After a short scoring delay, drivers have 2 minutes 20 seconds of teleoperated play. Your code still runs. It reads the controls, checks sensors and decides which commands can use each mechanism.",
+      heading: "When does your code run?",
+      text: "Imagine your robot needs to drive forward and pick up a ball. At the start of a match, it follows a routine your team chose ahead of time. This part is called autonomous, or auto. The driver hasn’t touched the controls yet.",
     },
     {
-      heading: "Hand off a change",
-      text: "Suppose a roller kept spinning after the driver released a button. Write down what happened, which code version you tested and what the roller should do now. Ask the driver to repeat the expected result. If a physical repair is needed, pause testing and bring in your mentor.",
+      heading: "What changes when the driver takes over?",
+      text: "During teleoperated play, or teleop, your code reads the driver’s controls. For example, pressing a button might start a roller that pulls in a ball. Your code decides what happens when the driver releases that button, too.",
+    },
+    {
+      heading: "What do you tell the drive team?",
+      text: "Suppose the roller kept spinning after the driver let go. You fix the code and write down which version you tested. Then tell the driver what to check next time. “Hold the button to run the roller. Let go and it should stop.” That short explanation is a handoff.",
     },
   ],
-  activity:
-    "The lift needs a repair before the next match. Put the team’s handoff in order, from calling out the problem to announcing a supervised test.",
   concept:
     "Assign a lead for the handoff. Disable the robot, isolate its power, secure moving parts and address stored energy with a mentor. A raised carriage can fall without an electrical command.",
   annotate:
@@ -41,6 +68,6 @@ export default {
   ],
   answer: 1,
   why: "Gravity can move the carriage while output is disabled. A joystick cannot hold the load safely.",
-  minutes: [6, 4, 2],
+  minutes: [3, 1, 1],
   source: [safety, manual],
 } satisfies Lesson;

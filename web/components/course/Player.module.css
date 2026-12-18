@@ -119,6 +119,30 @@
 .facts strong {
   color: var(--ink);
 }
+.skipIntro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 16px;
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+}
+.reference {
+  margin-top: 24px;
+}
+.reference summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 12px;
+}
+.reference :is(p, ol) {
+  margin-top: 12px;
+}
+.reference ol {
+  padding-left: 24px;
+}
 .activity {
   margin-top: 24px;
 }

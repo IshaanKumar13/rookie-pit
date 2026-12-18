@@ -143,8 +143,11 @@ const bootcamp: Section[] = [
     checks: [3],
   },
 ];
-export const coreLessons: Lesson[] = bootcamp.flatMap((section) => section.items);
-export const optionalLessons = lessons.filter((lesson) => !coreLessons.includes(lesson));
+// The introduction stays first in the player, but never gates core progress or the certificate.
+export const intro = workflow;
+export const courseLessons = bootcamp.flatMap((section) => section.items);
+export const coreLessons = courseLessons.filter((lesson) => lesson !== intro);
+export const optionalLessons = lessons.filter((lesson) => !courseLessons.includes(lesson));
 export const sections = [
   ...bootcamp,
   {
@@ -155,11 +158,15 @@ export const sections = [
     items: optionalLessons,
     checks: [],
   },
-].map(({ items, ...section }, index) => ({
-  ...section,
-  items,
-  label: index === bootcamp.length ? "Optional" : "Track " + (index + 1),
-  minutes: items.reduce((sum, lesson) => sum + total(lesson), 0),
-}));
+].map(({ items, ...section }, index) => {
+  const counted = items.filter((lesson) => lesson !== intro);
+  return {
+    ...section,
+    items,
+    counted,
+    label: index === bootcamp.length ? "Optional" : "Track " + (index + 1),
+    minutes: counted.reduce((sum, lesson) => sum + total(lesson), 0),
+  };
+});
 export const coreMinutes = coreLessons.reduce((sum, lesson) => sum + total(lesson), 0);
 export const sectionFor = (lesson: Lesson) => sections.find((section) => section.items.includes(lesson))!;

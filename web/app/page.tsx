@@ -199,7 +199,7 @@ function TrackList() {
       </div>
       <div className={styles.tracks}>
         {sections.map((track) => {
-          const items = track.items;
+          const items = track.counted;
           const done = items.filter((l) => p.lessonsCompleted.includes(l.id)).length;
           const started = done > 0 || items.some((l) => p.steps[l.id] > 0);
           return (

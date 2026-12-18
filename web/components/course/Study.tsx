@@ -8,9 +8,10 @@ import styles from "./Player.module.css";
 import { Fragment, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 
-import { lessons, sectionFor } from "@/data/curriculum";
+import { intro, lessons, sectionFor } from "@/data/curriculum";
+import { introQuestions } from "@/data/lessons/workflow";
 import { type Lesson, steps, total } from "@/data/types";
-import { latest, score, unique } from "@/data/progress";
+import { latest, next, score, unique } from "@/data/progress";
 import { systems } from "@/data/systems";
 import { GlossaryLinks, useCourse } from "../Shell";
 import Project from "./Project";
@@ -128,16 +129,18 @@ function Predict({ l }: { l: Lesson }) {
     </>
   );
 }
-function Check({ l }: { l: Lesson }) {
+function Check({ l, practice }: { l: Lesson; practice?: (correct: boolean) => void }) {
   const { p, update } = useCourse(),
     [choice, pick] = useState<number>();
   const done = p.lessonsCompleted.includes(l.id);
   function answer(n: number) {
     pick(n);
     const ok = n === l.answer;
+    if (practice) return practice(ok);
     update((p) => ({
       ...p,
       lessonsCompleted: ok ? unique(p.lessonsCompleted, l.id) : p.lessonsCompleted,
+      ...(ok && l.id === intro.id ? { introSkipped: false } : {}),
       attempts: { ...p.attempts, ["check-" + l.id]: (p.attempts["check-" + l.id] || 0) + 1 },
       review: { ...p.review, [l.id]: Date.now() + (ok && !p.assisted.includes(l.id) ? 3 : 1) * 86400000 },
     }));
@@ -153,11 +156,14 @@ function Check({ l }: { l: Lesson }) {
         ))}
       </div>
       <p role="status">
-        {choice !== undefined && (choice === l.answer ? "Lesson complete. " : "Try again. ")}
+        {choice !== undefined &&
+          (choice === l.answer ? (practice ? "Correct. " : "Lesson complete. ") : "Try again. ")}
         {choice !== undefined && l.why}
       </p>
-      {choice !== undefined && choice !== l.answer && <a href={l.source[0]}>Review the concept</a>}
-      {done && (
+      {l.id !== intro.id && choice !== undefined && choice !== l.answer && (
+        <a href={l.source[0]}>Review the concept</a>
+      )}
+      {done && !practice && (
         <p className={styles.passed}>
           <StatusIcon state="Complete" />
           Checkpoint passed
@@ -294,6 +300,39 @@ function Activity({ lesson: l, mode, pass }: { lesson: Lesson; mode: string; pas
       <p>{text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
     </Fragment>
   ));
+  if (l === intro) {
+    if (mode !== "Read") {
+      const first = mode === "Question 1";
+      return <Check l={{ ...l, ...introQuestions[first ? 0 : 1] }} practice={first ? pass : undefined} />;
+    }
+    return (
+      <>
+        {reading}
+        <details className={styles.reference}>
+          <summary>Match timing and pit handoff checklist</summary>
+          <p>
+            In 2026 REBUILT, auto lasts 20 seconds. After a short scoring delay, drivers have 2 minutes and 20
+            seconds of teleop. During both parts, your code checks sensors and decides which commands can use
+            each mechanism.
+          </p>
+          <p>
+            Record what changed and ask the driver to repeat the expected result. If a physical repair is
+            needed, pause testing and bring in a mentor.
+          </p>
+          <p>{l.concept}</p>
+          <ol>
+            {l.order?.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
+          <p>{l.annotate}</p>
+          <p>
+            <a href={l.source[0]}>FIRST safety manual</a> · <a href={l.source[1]}>2026 game manual</a>
+          </p>
+        </details>
+      </>
+    );
+  }
   if (l.id === "inspection")
     return (
       <>
@@ -337,9 +376,13 @@ export function Study({ id }: { id: string }) {
     ? "Loading progress…"
     : programming && !passed
       ? "Pass the Java tests to continue."
-      : mode === "Check" && !p.lessonsCompleted.includes(id)
-        ? "Answer the checkpoint correctly to complete this lesson."
-        : "";
+      : mode === "Question 1" && !passed && !p.lessonsCompleted.includes(id)
+        ? "Choose the correct answer to continue."
+        : mode === "Question 2" && !p.lessonsCompleted.includes(id)
+          ? "Choose the correct answer to finish the introduction."
+          : mode === "Check" && !p.lessonsCompleted.includes(id)
+            ? "Answer the checkpoint correctly to complete this lesson."
+            : "";
 
   // All controls share this gate. Only the existing checkpoint handler awards lesson credit.
   function go(index: number) {
@@ -394,12 +437,33 @@ export function Study({ id }: { id: string }) {
       <h1 tabIndex={-1} ref={heading}>
         {lesson.title}
       </h1>
-      <p className="lead">{lesson.goal}</p>
+      {lesson === intro && ready && !p.lessonsCompleted.includes(id) && (
+        <div className={styles.skipIntro}>
+          <span>Already know the basic FRC rules?</span>
+          <TextLink
+            variant="secondary"
+            href={next({ ...p, introSkipped: true }).href}
+            onClick={() =>
+              update((old) => ({ ...old, introSkipped: true, steps: { ...old.steps, [id]: 0 } }))
+            }
+          >
+            Skip module
+          </TextLink>
+        </div>
+      )}
+      {(lesson !== intro || step === 0) && <p className="lead">{lesson.goal}</p>}
       <div key={mode} className={styles.activity}>
         <Activity lesson={lesson} mode={mode} pass={pass} />
         {id === "pid" && <PID />}
       </div>
-      <LessonTabs lesson={lesson} />
+      {lesson === intro ? (
+        <details className={styles.reference}>
+          <summary>My notes</summary>
+          <LessonNotes id={id} />
+        </details>
+      ) : (
+        <LessonTabs lesson={lesson} />
+      )}
     </Player>
   );
 }

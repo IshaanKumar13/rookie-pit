@@ -11,7 +11,7 @@ import { Accordion, Button, Card, ProgressBar, TextLink as Link } from "@/compon
 import { completedCore, latest, percent, score } from "@/data/progress";
 import { tests } from "@/data/bank";
 import { pathFor } from "@/data/types";
-import { lessons, coreLessons, optionalLessons } from "@/data/curriculum";
+import { lessons, coreLessons, intro, optionalLessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug, trials } from "@/data/faults";
 import styles from "./Progress.module.css";
@@ -104,9 +104,13 @@ function Overview() {
           Pit faults
         </Link>
       </div>
+      <Link href={pathFor(intro)}>
+        FRC introduction ·{" "}
+        {p.lessonsCompleted.includes(intro.id) ? "Complete" : p.introSkipped ? "Skipped" : "Optional"}
+      </Link>
       <Link href="/learn/#deeper">
-        Go Deeper · {p.lessonsCompleted.length - completedCore(p)} of {optionalLessons.length} optional
-        lessons
+        Go Deeper · {optionalLessons.filter((l) => p.lessonsCompleted.includes(l.id)).length} of{" "}
+        {optionalLessons.length} optional lessons
       </Link>
       <Link variant="primary" href={action.href === "/progress" ? "#results" : action.href}>
         {action.label}

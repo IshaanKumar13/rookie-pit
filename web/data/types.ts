@@ -58,7 +58,11 @@ export function total(l: Lesson) {
   return l.minutes.reduce((a, b) => a + b, 0);
 }
 export const steps = (l: Lesson) =>
-  l.exercise ? ["Read", "Predict", "Modify", "Debug", "Check"] : ["Read", "Try", "Check"];
+  l.id === "workflow"
+    ? ["Read", "Question 1", "Question 2"]
+    : l.exercise
+      ? ["Read", "Predict", "Modify", "Debug", "Check"]
+      : ["Read", "Try", "Check"];
 export function sourceFiles(ex: Exercise, code: string) {
   // Use the exact same class and calls in the browser, desktop exercise pack and javac checks.
   const calls = ex.tests.map(

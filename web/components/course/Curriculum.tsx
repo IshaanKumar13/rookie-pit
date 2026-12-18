@@ -4,7 +4,7 @@ import { duration } from "./duration";
 import { Fragment, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 import { bank, type Test } from "@/data/bank";
-import { lessons, sectionFor, sections } from "@/data/curriculum";
+import { intro, lessons, sectionFor, sections } from "@/data/curriculum";
 import { latest } from "@/data/progress";
 import { type Lesson, pathFor, steps, total, tracks } from "@/data/types";
 import { useCourse } from "../Shell";
@@ -80,8 +80,8 @@ export function Curriculum({ player }: { player?: Player }) {
   return (
     <div className={player ? styles.player : styles.course}>
       {sections.map((section) => {
-        const { slug, title, items, minutes, label, checks } = section;
-        const finished = items.filter((l) => p.lessonsCompleted.includes(l.id)).length;
+        const { slug, title, items, counted, minutes, label, checks } = section;
+        const finished = counted.filter((l) => p.lessonsCompleted.includes(l.id)).length;
         return (
           <Accordion
             key={slug}
@@ -95,8 +95,9 @@ export function Curriculum({ player }: { player?: Player }) {
                   {label} · {title}
                 </span>
                 <small>
-                  {finished ? finished + " of " + items.length + " complete" : items.length + " lessons"} ·{" "}
-                  {duration(minutes)}
+                  {finished ? finished + " of " + counted.length + " complete" : counted.length + " lessons"}{" "}
+                  · {duration(minutes)}
+                  {items.includes(intro) && " + optional intro"}
                 </small>
               </>
             }
@@ -104,7 +105,10 @@ export function Curriculum({ player }: { player?: Player }) {
             {items.map((lesson) => {
               const active = player?.id === lesson.id;
               const href = pathFor(lesson);
-              const started = active || p.lastVisited === href || Object.hasOwn(p.steps, lesson.id);
+              const started =
+                active ||
+                (!(lesson === intro && p.introSkipped) &&
+                  (p.lastVisited === href || Object.hasOwn(p.steps, lesson.id)));
               return (
                 <Fragment key={lesson.id}>
                   <TextLink
@@ -118,7 +122,16 @@ export function Curriculum({ player }: { player?: Player }) {
                   >
                     <StatusIcon state={status(p.lessonsCompleted.includes(lesson.id), started)} />
                     {!player && <LessonTypeIcon type={lesson.exercise ? "Code" : "Reading"} />}
-                    <span>{lesson.title}</span>
+                    <span>
+                      {lesson.title}
+                      {lesson === intro && (
+                        <small>
+                          {" "}
+                          ·{" "}
+                          {p.introSkipped && !p.lessonsCompleted.includes(lesson.id) ? "Skipped" : "Optional"}
+                        </small>
+                      )}
+                    </span>
                     <small>{duration(total(lesson))}</small>
                   </TextLink>
                   {active && <LessonSteps lesson={lesson} player={player} />}

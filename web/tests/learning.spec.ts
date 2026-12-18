@@ -50,7 +50,7 @@ for (const width of [1440, 390]) {
     await options.nth(current.answer).click();
     await expect(forward).toHaveText("Next");
     await expect(page.locator("[data-player-bar] a[href$='/progress/']")).toHaveAccessibleName(
-      /1 of 23 core complete/,
+      /1 of 22 core complete/,
     );
     if (width === 390) await menu.click();
     await expect(row.locator('[aria-label="Complete"]')).toBeVisible();

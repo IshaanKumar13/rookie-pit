@@ -5,6 +5,7 @@ import { readBackup, saveNote, readNotes } from "../components/course/notes";
 import {
   lessons,
   coreLessons,
+  intro,
   coreMinutes,
   sections,
   optionalLessons,
@@ -17,6 +18,7 @@ import {
   empty,
   eligible,
   plan,
+  next,
   completedCore,
   schema,
   percent,
@@ -121,8 +123,8 @@ test("migration preserves pilot records and all original mappings", () => {
   assert.deepEqual(p.pitCleared, ["bumpers", "can"]);
   assert.equal(p.hintsUsed.match, 2);
   assert.equal(p.attempts.match, 4);
-  assert.equal(completedCore(p), 11);
-  assert.equal(percent(p), 48);
+  assert.equal(completedCore(p), 10);
+  assert.equal(percent(p), 45);
   assert(!eligible(p));
   p.labsPassed = labs.slice(0, 3).map((e) => e.id);
   assert(eligible(p));
@@ -176,16 +178,16 @@ test("every catalog entry appears once, and only core estimates count", () => {
     [4, 5, 14, 13],
   );
   assert.equal(new Set(sections.flatMap((s) => s.items)).size, lessons.length);
-  assert.equal(coreMinutes, 429);
+  assert.equal(coreMinutes, 417);
   assert.deepEqual(
     sections.map((s) => s.minutes),
-    [40, 75, 314, 522],
+    [28, 75, 314, 522],
   );
-  assert.equal(coreLessons[9].id, "subsystem");
+  assert.equal(coreLessons[8].id, "subsystem");
   assert.deepEqual(lessons[0].minutes, [4, 2, 2]);
   assert.equal(pathFor(lessons[10]), "/learn/electrical/air");
   assert.equal(pathFor(lessons[28]), "/learn/java/odometry");
-  for (const l of lessons.filter((l) => !l.exercise)) {
+  for (const l of lessons.filter((l) => !l.exercise && l !== intro)) {
     assert(l.activity && l.activity !== l.annotate);
   }
 });
@@ -212,4 +214,28 @@ test("old saves retain optional work without advancing the bootcamp", () => {
       ["objects", "requirements", "pid", "tags", "pid"],
     ],
   );
+});
+
+test("the introduction is optional even for old saves and a full core completion", () => {
+  const old = empty();
+  assert.equal(next(old).href, pathFor(intro));
+  for (const step of [0, 1, 2]) {
+    old.steps.workflow = step;
+    assert.deepEqual(readProgress(JSON.stringify(old)), old);
+  }
+  const skip = readBackup(
+    JSON.stringify({ progress: { ...old, introSkipped: true }, notes: { workflow: "Pit" } }),
+  );
+  assert.equal(next(skip.progress).href, pathFor(coreLessons[0]));
+  assert.equal(skip.notes?.workflow, "Pit");
+  assert.equal(skip.progress.lessonsCompleted.length, 0);
+  assert.equal(percent(skip.progress), 0);
+  old.lessonsCompleted = [intro.id];
+  assert.equal(percent(old), 0);
+  assert.equal(next(old).href, pathFor(coreLessons[0]));
+  old.lessonsCompleted = coreLessons.map((l) => l.id);
+  assert(!old.lessonsCompleted.includes(intro.id));
+  assert.equal(percent(old), 100);
+  assert.equal(plan(old).length, 0);
+  assert.equal(next(old).href, "/lab/" + labs[0].id);
 });

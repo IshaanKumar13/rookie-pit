@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { lessons, optionalLessons } from "../data/curriculum";
+import { lessons, optionalLessons, intro } from "../data/curriculum";
+import { introQuestions } from "../data/lessons/workflow";
 import { empty, key } from "../data/progress";
 import { pathFor } from "../data/types";
 
@@ -55,7 +56,7 @@ for (const width of [1440, 390]) {
             await expect(page.locator("h2").filter({ hasText: /^Course content$/ })).toHaveCount(1);
           } else {
             await expect(page.locator("header [aria-current]")).toHaveText("Rookie Pit");
-            await expect(page.locator("main").getByText("7 h 9 min core bootcamp")).toBeVisible();
+            await expect(page.locator("main").getByText("6 h 57 min core bootcamp")).toBeVisible();
             await expect(page.locator("main").getByText("Start learning")).toBeVisible();
           }
           expect(
@@ -101,9 +102,51 @@ for (const width of [1440, 390]) {
       await expect(page.getByText(/R405/)).toHaveCount(0);
       await next.click();
       await page.getByRole("button", { name: "116 lb under R103" }).click();
-      await expect(page.locator("[data-player-bar]")).toContainText("1 of 23 core complete");
+      await expect(page.locator("[data-player-bar]")).toContainText("1 of 22 core complete");
       await page.reload();
       await expect(page.getByText("Checkpoint passed")).toBeVisible();
+    });
+
+    test("skip the introduction, then return and answer both questions", async ({ page }) => {
+      const url = pathFor(intro).slice(1) + "/";
+      const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
+      const forward = page.locator("[data-lesson-footer] .primary");
+      const skip = page.getByRole("link", { name: "Skip module" });
+      await page.goto(url);
+      await expect(skip).toBeInViewport();
+      await expect(page.getByText("Arrange the steps")).toHaveCount(0);
+      if (phone) await skip.tap();
+      else await skip.press("Enter");
+      await expect(page).toHaveURL(/safety\/battery\/$/);
+      await page.reload();
+      await expect.poll(async () => (await saved()).introSkipped).toBe(true);
+      expect((await saved()).lessonsCompleted).toEqual([]);
+      await page.goto("progress/");
+      const introLink = page.getByRole("link", { name: "FRC introduction · Skipped" });
+      await expect(introLink).toBeVisible();
+      await expect(page.locator("main a.primary")).toHaveAttribute("href", /safety\/battery\/$/);
+      await introLink.click();
+      await page.getByText("Match timing and pit handoff checklist").click();
+      await expect(page.getByText("Call out the repair")).toBeVisible();
+      await forward.click();
+      for (const q of introQuestions) {
+        await expect(page.getByRole("heading", { name: q.question })).toBeVisible();
+        await expect(forward).toBeDisabled();
+        const buttons = page.locator(".answers button");
+        await buttons.nth((q.answer + 1) % q.options.length).click();
+        await expect(page.getByText(/Try again\./)).toBeVisible();
+        await expect(forward).toBeDisabled();
+        await buttons.nth(q.answer).click();
+        await expect(forward).toBeEnabled();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await forward.click();
+      }
+      await expect(page).toHaveURL(/safety\/battery\/$/);
+      await expect.poll(async () => (await saved()).lessonsCompleted).toEqual(["workflow"]);
+      await page.goto("progress/");
+      await expect(page.getByText("FRC introduction · Complete")).toBeVisible();
+      await expect(page.getByText("0% core complete", { exact: true })).toBeVisible();
+      await expect(page.getByText(/Go Deeper · 0 of 13/)).toBeVisible();
     });
 
     test("optional URLs and non-coding activities preserve saved progress", async ({ page }) => {
@@ -113,11 +156,16 @@ for (const width of [1440, 390]) {
         steps: { fusion: 3 },
         lastVisited: "/learn/java/fusion",
       };
-      await page.goto("./");
-      await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify(saved)]);
+      // Seed the prior visit before the app reads or writes progress on first load.
+      await page.addInitScript(
+        ([k, v]) => {
+          if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+        },
+        [key, JSON.stringify(saved)],
+      );
       await page.goto("learn/#deeper");
       await expect(page.locator("#deeper[open] [data-lesson-id]")).toHaveCount(13);
-      await expect(page.getByText("0 of 23 core complete")).toBeVisible();
+      await expect(page.getByText("0 of 22 core complete")).toBeVisible();
       await expect(page.locator("#deeper summary")).toContainText("13 of 13 complete");
       for (const l of optionalLessons) {
         const path = pathFor(l);
@@ -132,7 +180,7 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole("tab", { name: "Code", exact: true })).toBeVisible();
         await expect(page.getByText(/^Reference [1-8]$/)).toHaveCount(0);
       }
-      for (const l of lessons.filter((l) => !l.exercise)) {
+      for (const l of lessons.filter((l) => !l.exercise && l !== intro)) {
         await page.goto(pathFor(l).slice(1) + "/");
         await expect(page.getByRole("tab", { name: "Code", exact: true })).toHaveCount(0);
         await page.locator("[data-lesson-footer] .primary").click();
