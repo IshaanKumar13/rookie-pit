@@ -21,7 +21,7 @@ export default function Comparison() {
   const best = [...rows].sort((a, b) => b.delta - a.delta)[0];
   const weak = [...rows].sort((a, b) => (a.post ?? 0) - (b.post ?? 0) || (a.pre ?? 0) - (b.pre ?? 0))[0];
   return (
-    <section>
+    <section className={styles.comparison}>
       <h2>Skill comparison</h2>
       <p>
         Scores come from your first attempt at each test. A dash means the score or gain is unavailable.

@@ -1,5 +1,13 @@
-.dashboard h1 {
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 24px;
+}
+.heading h1 {
+  margin: 0;
 }
 .grid {
   display: grid;
@@ -99,15 +107,82 @@
   }
 }
 @media print {
-  .dashboard :is(button, a):not(.counts a) {
+  .dashboard button,
+  .dashboard[data-certificate] > :not(:global(.certificate)),
+  .dashboard:not([data-certificate]) > :global(.certificate),
+  .dashboard .tools,
+  .dashboard .review,
+  .overview > a,
+  .overview progress,
+  .activity svg,
+  .results details > :not(summary) {
     display: none;
   }
-  .grid {
+  .dashboard :global(.certificate) {
+    break-inside: avoid;
+    margin: 0;
+  }
+  .heading,
+  .grid,
+  .stack {
     display: block;
   }
-  .activity,
-  .stack > section {
+  .heading {
+    margin-bottom: 8px;
+  }
+  .heading h1 {
+    font: var(--h2);
+  }
+  .heading h1::before {
+    content: "Rookie Pit · ";
+  }
+  .grid h2 {
+    font: var(--h3);
+    margin-bottom: 4px;
+    break-after: avoid;
+  }
+  .grid .overview {
+    background: var(--canvas);
+    border-inline: 0;
+    border-radius: 0;
+    padding: 8px 0;
+  }
+  .overview > div:first-child,
+  .counts {
+    margin: 0;
+  }
+  .counts a {
+    min-height: 0;
+    flex-direction: row;
+    align-items: baseline;
+  }
+  .counts strong {
+    font: var(--lead);
+    font-weight: 600;
+  }
+  .activity {
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 4px 16px;
+    border: 0;
+    padding: 12px 0;
+    font: var(--small);
+  }
+  .activity h2 {
+    grid-column: 1/-1;
+  }
+  .activity :is(a, p) {
+    min-height: 0;
+    margin: 0;
+  }
+  .results {
+    margin-top: 16px;
+  }
+  .results summary {
+    display: block;
+    font: var(--small);
+    padding-block: 4px;
+    min-height: 0;
     break-inside: avoid;
-    margin-block: 24px;
   }
 }

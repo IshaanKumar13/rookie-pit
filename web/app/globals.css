@@ -828,7 +828,7 @@ input[type="range"] {
   }
 }
 @media print {
-  body:has(.certificate) :is(header, footer, main > div > :not(.certificate), button) {
-    display: none;
-  }
+  body, main { display: block; }
+  main { padding: 0; }
+  .skip, .breadcrumb, body > header, body > footer { display: none; }
 }

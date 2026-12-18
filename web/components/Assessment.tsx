@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { ClipboardList, Clock, ChevronRight } from "lucide-react";
+import { ClipboardList, Clock, ChevronRight, Printer } from "lucide-react";
 import { bank, type Item, type Test } from "@/data/bank";
 import { latest, score, type Answer, next } from "@/data/progress";
 import { lessons } from "@/data/curriculum";
@@ -125,14 +125,27 @@ function Intro({ test, begin }: { test: Test; begin: () => void }) {
   );
 }
 
-function Results({ test, answers, begin }: { test: Test; answers: Answer[]; begin: () => void }) {
+function Results({
+  test,
+  answers,
+  at,
+  begin,
+}: {
+  test: Test;
+  answers: Answer[];
+  at: number;
+  begin: () => void;
+}) {
   const { p, drafts } = useCourse();
   const suggested = next(p);
   const correct = answers.filter((a) => a.ok).length;
   const checkpoint = test.startsWith("track-");
   const pending = drafts.pending(test);
   return (
-    <>
+    <div className={styles.report}>
+      <div className={styles.printDate}>
+        Rookie Pit · {new Date(at).toLocaleDateString(undefined, { dateStyle: "long" })}
+      </div>
       <h1 tabIndex={-1} id="test-result">
         {title(test)} results
       </h1>
@@ -179,9 +192,13 @@ function Results({ test, answers, begin }: { test: Test; answers: Answer[]; begi
           </Link>
           <Link href="/progress#results">View test history</Link>
           {!pending && <Button onClick={begin}>Retake for practice</Button>}
+          <Button variant="tertiary" onClick={() => window.print()}>
+            <Printer {...icon} />
+            Print results
+          </Button>
         </aside>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -214,7 +231,7 @@ export default function Assessment({ test }: { test: Test }) {
       ) : active ? (
         <Session test={test} name={name} finish={finish} />
       ) : result ? (
-        <Results test={test} answers={result.answers} begin={() => start(true)} />
+        <Results test={test} answers={result.answers} at={result.at} begin={() => start(true)} />
       ) : (
         <Intro test={test} begin={() => start(true)} />
       )}

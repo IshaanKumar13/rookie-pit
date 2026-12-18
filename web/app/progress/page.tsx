@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronRight, Printer } from "lucide-react";
 import { useCourse } from "@/components/Shell";
 import { courseAction } from "@/components/course/action";
 import Comparison from "@/components/assessment/Comparison";
 import { Misses, title } from "@/components/Assessment";
 import { StatusIcon } from "@/components/ui/Icon";
-import { Accordion, Card, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
+import { Accordion, Button, Card, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
 import { latest, percent, score } from "@/data/progress";
 import { tests } from "@/data/bank";
 import { pathFor } from "@/data/types";
@@ -153,7 +153,7 @@ function TargetedReview() {
   const { p, ready } = useCourse();
   const due = Object.entries(p.review).sort((a, b) => a[1] - b[1]);
   return (
-    <section>
+    <section className={styles.review}>
       <h2>Targeted review</h2>
       {ready && <Review />}
       {!due.length && <p>Complete a checkpoint or take an assessment to build your review list.</p>}
@@ -233,9 +233,24 @@ function Assessments() {
 
 export default function Progress() {
   const { p } = useCourse();
+  const dashboard = useRef<HTMLDivElement>(null);
+
+  function printCertificate() {
+    // Ordinary printing includes scores. Only this action isolates the certificate.
+    const page = dashboard.current!;
+    page.dataset.certificate = "";
+    window.addEventListener("afterprint", () => delete page.dataset.certificate, { once: true });
+    window.print();
+  }
   return (
-    <div className={styles.dashboard}>
-      <h1>My learning</h1>
+    <div className={styles.dashboard} ref={dashboard}>
+      <div className={styles.heading}>
+        <h1>My learning</h1>
+        <Button onClick={() => window.print()}>
+          <Printer size={20} strokeWidth={1.5} aria-hidden="true" />
+          Print progress
+        </Button>
+      </div>
       <div className={styles.grid}>
         <Overview />
         <Activity />
@@ -244,7 +259,7 @@ export default function Progress() {
           <Results />
           <TargetedReview />
         </div>
-        <div className={styles.stack}>
+        <div className={styles.stack + " " + styles.tools}>
           <Assessments />
           <section>
             <h2>Settings &amp; data</h2>
@@ -270,7 +285,7 @@ export default function Progress() {
             Completed all {lessons.length} lessons, {labs.length} labs, {slug.length} pit repairs and the
             post-test.
           </p>
-          <button onClick={() => window.print()}>Print certificate</button>
+          <Button onClick={printCertificate}>Print certificate</Button>
         </Card>
       )}
     </div>

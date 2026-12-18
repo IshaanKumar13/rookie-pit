@@ -451,3 +451,70 @@
     gap: 4px;
   }
 }
+
+.printDate {
+  display: none;
+}
+
+@media print {
+  .report {
+    font: var(--small);
+  }
+  .report .grid,
+  .printDate {
+    display: block;
+  }
+  .printDate {
+    margin-bottom: 4px;
+    color: var(--secondary);
+  }
+  .report h1 {
+    font: var(--h2);
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .report h2 {
+    break-after: avoid;
+    margin-block: 0 4px;
+  }
+  .report .score {
+    padding: 8px 0;
+    margin-bottom: 16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .report .score strong {
+    font: var(--h2);
+    color: var(--ink);
+  }
+  .report .score :is(button, a, p),
+  .report .follow,
+  .report .miss .between,
+  .report .topics progress {
+    display: none;
+  }
+  .report .topics dl > div {
+    padding-block: 4px;
+    break-inside: avoid;
+  }
+  .report .missed {
+    margin-top: 16px;
+  }
+  .report .miss {
+    break-inside: avoid;
+    padding-block: 8px;
+  }
+  /* Include every explanation without changing which questions the student opened. */
+  .report .miss::details-content {
+    content-visibility: visible;
+  }
+  .report .miss summary {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    break-after: avoid;
+  }
+  .report .miss p {
+    margin: 4px 0 0;
+  }
+}
