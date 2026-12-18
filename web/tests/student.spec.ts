@@ -7,8 +7,12 @@ for (const width of [1440, 390])
     const click = async (label: string) => page.getByText(label, { exact: true }).first().click();
     page.on("pageerror", (e) => console.log("ERROR", e.message));
     await page.goto("./");
-    await click("AP CSA");
-    await click("Start pre-test");
+    await expect(page.getByRole("radio", { name: "AP CSA" })).toBeChecked();
+    await page.getByRole("radio", { name: "New to coding" }).check();
+    await page.getByRole("link", { name: "Take the 12-question pre-test" }).click();
+    await expect
+      .poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).level, key))
+      .toBe("New to coding");
     await click("Begin");
     for (let i = 0; i < 12; i++) {
       await click("I don’t know");
