@@ -1,12 +1,20 @@
-import { base } from "@/data/versions";
+import { Breadcrumb, TextLink } from "@/components/ui/Primitives";
+import styles from "./Utility.module.css";
+
 export default function Missing() {
   return (
-    <section className="sheet narrow">
+    <>
+      <Breadcrumb items={[{ href: "/", label: "Home" }]} current="404" />
       <h1>Page not found</h1>
-      <p>
-        Check the address. This course lives under <code>{base}/</code>.
-      </p>
-      <a href={base + "/"}>Return home</a>
-    </section>
+      <p className="lead">Check the address or search for the lesson, lab or term you need.</p>
+      <div className={styles.links}>
+        <TextLink variant="primary" href="/learn">
+          Open course
+        </TextLink>
+        <TextLink variant="secondary" href="/">
+          Return home
+        </TextLink>
+      </div>
+    </>
   );
 }

@@ -54,6 +54,10 @@ export function GlossaryLinks({ text }: { text: string }) {
   ) : null;
 }
 
+export function isLessonPath(route: string) {
+  return lessons.some((l) => pathFor(l) === route.replace(/\/$/, ""));
+}
+
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || "/";
   const [p, set] = useState(() => empty()),
@@ -61,7 +65,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     [error, warn] = useState("");
   const drafts = useDrafts(p);
   const route = path.replace(/\/$/, "") || "/";
-  const player = lessons.some((l) => pathFor(l) === route);
+  const player = isLessonPath(route);
   // Leave a damaged save untouched until the student explicitly imports or clears data.
   const writable = useRef(false);
   useEffect(() => {
