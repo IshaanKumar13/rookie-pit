@@ -77,12 +77,12 @@ The search popover groups lessons, labs and terms. Support Up, Down, Enter and E
 
 ## Navigation and activity
 
-Desktop primary destinations are Course, Practice, Robot explorer and Help. Practice contains Coding lab and Pit challenge. My learning is a separate utility destination. The wordmark returns home.
-Home marks the wordmark current. Course owns lessons and all assessments, including the pre-test and post-test, because they are learning tasks. My learning owns progress and settings. Help owns download. A missing route has no active destination.
+The four primary destinations are Core tracks, Lab, Progress and Help. The wordmark returns home. Use the same order on phones.
+Home marks the wordmark current. Core tracks covers all lessons and assessments. Lab covers coding labs, the pit challenge and the robot explorer. Progress includes settings. Help includes the download. A missing route has no active destination.
 Use aria-current on the actual page link and mark ancestor sections as locations. Use a single primary navigation state. On phones display the wordmark, search and menu triggers.
-Use Start course for new learners, Continue with the current lesson when started, and Take post-test when eligible and pending. Use a labeled progress destination after completion.
+Show Start learning at zero core credit, then Resume for unfinished work. Use Take post-test when it is due and View results after completion. Count the three core tracks together and show Go Deeper separately.
 The player replaces the global header with a dark bar. Put the course outline on the right and collapse it for focus. On mobile use a drawer. Keep Previous, Next and a clear unlock reason in the sticky footer.
-Mark completion from the existing checkpoint only. A button must never bypass an assessment. Offer Overview, Code, Resources and local Notes.
+Mark completion from the existing checkpoint only. A button must never bypass an assessment. Offer Overview, Resources and local Notes. Include Code only on lessons with a Java exercise.
 Use the same frame for the course, lab, assessment, result and utility screens. Keep explanatory text in reading columns within that frame.
 
 ## Audit

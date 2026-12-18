@@ -2,6 +2,8 @@
 
 Rookie Pit teaches FRC programming through Java exercises and a procedural competition robot. The source lives in [web](web) and [desktop](desktop). Start with the [audit and delivery notes](docs/audit.md), [assessment design](docs/assessment.md) or [Java runner decision](docs/adr/001-browser-java.md).
 
+The three core tracks contain 23 lessons with an estimated 7 h 9 min of work. The first WPILib exercise starts after an estimated 1 h 55 min. Go Deeper keeps 13 optional lessons at their original URLs. Labs, pit repairs and assessments have separate progress and are outside the core time estimate. See the [bootcamp notes](docs/bootcamp-preflight.md) for how lesson grouping preserves saved progress.
+
 ## Run locally
 
 Use Node 24, pnpm 11.25.0, JDK 25, curl and zip. The release build runs on Linux or macOS. Windows developers can use WSL for the build. Windows and macOS students can run the extracted desktop app with a native JDK.
