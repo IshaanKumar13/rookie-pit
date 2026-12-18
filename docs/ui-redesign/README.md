@@ -8,6 +8,8 @@ The [Phase 2 report](learning/README.md) covers the course, lesson player, local
 
 The [Phase 3 report](practice/README.md) covers the coding labs, assessments, pit challenge and robot explorer, with production test results and paired screenshots.
 
+The [Phase 4 report](polish/README.md) covers Home, the robot renders, Help, Settings, Download, page recovery and printing. It includes the audit and screenshots.
+
 ## Measurements
 
 The [raw audit](before/report.json) covers 67 local application pages, one missing-page response, and three additional states per width. The additional states are a returning dashboard, an active pre-test question and pre-test results. The 213 samples use independent temporary data at each viewport. The test result is an illustrative fixture. It never reaches student storage.

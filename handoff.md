@@ -4,13 +4,13 @@
 
 Use the existing `rookie-pit-audit` checkout on branch `redesign/marketplace-ui`. It contains unpublished work. The GitHub default branch may be older. Check `git status -sb` and `git log -4 --oneline` there before editing. Keep any uncommitted work. Avoid switching branches or resetting the checkout.
 
-## Current status · 2026-12-17
+## Current status · 2026-12-18
 
-[Phase 2](docs/ui-redesign/learning/README.md) finished at `ff5f4b8`. [Phase 3](docs/ui-redesign/practice/README.md) is complete at code revision `8f963d3`. The labs, Java console, assessments, pit challenge and robot explorer are ready for review. Assessment drafts stay in IndexedDB and are excluded from backups. Settings waits for deletion to finish before confirming a clear or restore.
+[Phase 3](docs/ui-redesign/practice/README.md) ended at `20c0916`. [Phase 4](docs/ui-redesign/polish/README.md) is complete at code revision `d135b24`. Home, returning recommendations, robot images, branding, utilities, recovery and printing are in place. Run `node scripts/robot.mjs` from `web/` only to regenerate the checked-in images after model or branding changes.
 
-The static export in `web/out` uses `/rookie-pit/`. TypeScript, lint, 8 unit tests, 27 Playwright tests and 46 Java/WASM checks passed. All 213 audit samples passed with 6,158 controls checked and no serious or critical axe findings. No known blockers. No deployment or push.
+The static export in `web/out` uses `/rookie-pit/`. TypeScript, lint, the production build, 8 unit tests, 30 Playwright tests and 46 Java/WASM checks passed. All 213 samples passed with 6,203 controls measured and no serious or critical axe findings. No push or deployment.
 
-Next, when requested, start Phase 4 with `web/app/page.tsx` and the home components. Follow the plan for returning learners, utility pages, empty and error states, branding, preview image and print styles. Preserve the Phase 3 draft behavior in Settings. Mobile Lighthouse and the final cross-phase checks are in Phase 5.
+Next, when requested, start Phase 5. Check the header at 1024px with a long Continue label and review all six flows at 1440px and 390px. Add mobile Lighthouse CI for Home, a lesson and a lab, wire the final audit into CI, run `node scripts/audit-ui.mjs after` and review all eight screenshot pairs at three widths. See `web/scripts/audit-ui.mjs`, `web/tests/` and `.github/workflows/ci.yml`. Do not change course content to meet a design metric.
 
 ## What to read
 
