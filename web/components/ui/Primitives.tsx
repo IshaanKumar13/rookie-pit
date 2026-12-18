@@ -52,7 +52,7 @@ export function ProgressRing({ completed, total }: { completed: number; total: n
           strokeDasharray={(total ? completed / total : 0) + " 1"}
         />
       </svg>
-      {completed} of {total} complete
+      {completed} of {total} core complete
     </span>
   );
 }

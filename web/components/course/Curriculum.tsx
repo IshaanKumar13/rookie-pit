@@ -3,8 +3,8 @@ import { duration } from "./duration";
 
 import { Fragment, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
-import { bank, tests } from "@/data/bank";
-import { lessons } from "@/data/curriculum";
+import { bank, type Test } from "@/data/bank";
+import { lessons, sectionFor, sections } from "@/data/curriculum";
 import { latest } from "@/data/progress";
 import { type Lesson, pathFor, steps, total, tracks } from "@/data/types";
 import { useCourse } from "../Shell";
@@ -23,18 +23,6 @@ type Player = {
 function status(complete: boolean, started: boolean) {
   return complete ? "Complete" : started ? "In progress" : "Not started";
 }
-
-const sections = tracks.map((track, i) => {
-  const items = lessons.filter((lesson) => lesson.track === i);
-  const checkpoint = tests.find((test) => test === "track-" + (i + 1))!;
-  return {
-    ...track,
-    items,
-    time: duration(items.reduce((sum, lesson) => sum + total(lesson), 0)),
-    checkpoint,
-    questions: bank(checkpoint, "A").length,
-  };
-});
 
 function LessonSteps({ lesson, player }: { lesson: Lesson; player: Player }) {
   return (
@@ -68,15 +56,16 @@ function LessonSteps({ lesson, player }: { lesson: Lesson; player: Player }) {
 export function Curriculum({ player }: { player?: Player }) {
   const { p, ready, drafts } = useCourse();
   const suggested = player ? null : courseAction(p).href;
-  const currentTrack =
-    lessons.find((l) => (player ? l.id === player.id : pathFor(l) === suggested))?.track ?? 0;
+  const currentLesson = lessons.find((l) => (player ? l.id === player.id : pathFor(l) === suggested));
+  const currentTrack = currentLesson ? sectionFor(currentLesson) : sections[0];
 
   useEffect(() => {
     if (player || !ready) return;
     // A direct link can point to a collapsed track below the default section.
     function revealTrack() {
-      const slug = window.location.hash.slice(1);
-      if (!tracks.some((track) => track.slug === slug)) return;
+      const hash = window.location.hash.slice(1);
+      const slug = hash === "electrical" ? "mechanical" : hash;
+      if (!sections.some((track) => track.slug === slug)) return;
       const target = document.getElementById(slug);
       if (target instanceof HTMLDetailsElement) {
         target.open = true;
@@ -90,23 +79,24 @@ export function Curriculum({ player }: { player?: Player }) {
 
   return (
     <div className={player ? styles.player : styles.course}>
-      {sections.map(({ slug, title, items, time, checkpoint, questions }, track) => {
+      {sections.map((section) => {
+        const { slug, title, items, minutes, label, checks } = section;
         const finished = items.filter((l) => p.lessonsCompleted.includes(l.id)).length;
         return (
           <Accordion
             key={slug}
             id={player ? undefined : slug}
             className={styles.section}
-            open={track === currentTrack}
+            open={section === currentTrack}
             heading={
               <>
                 <ChevronDown size={20} strokeWidth={1.5} aria-hidden="true" />
                 <span>
-                  Track {track + 1} · {title}
+                  {label} · {title}
                 </span>
                 <small>
                   {finished ? finished + " of " + items.length + " complete" : items.length + " lessons"} ·{" "}
-                  {time}
+                  {duration(minutes)}
                 </small>
               </>
             }
@@ -135,19 +125,27 @@ export function Curriculum({ player }: { player?: Player }) {
                 </Fragment>
               );
             })}
-            <TextLink
-              className={styles.row}
-              href={"/test/" + checkpoint}
-              prefetch={false}
-              onClick={player?.close}
-            >
-              <StatusIcon
-                state={drafts.pending(checkpoint) ? "In progress" : status(!!latest(p, checkpoint), false)}
-              />
-              {!player && <LessonTypeIcon type="Quiz" />}
-              <span>Track {track + 1} checkpoint</span>
-              <small>{questions} questions</small>
-            </TextLink>
+            {checks.map((index) => {
+              const checkpoint = ("track-" + (index + 1)) as Test;
+              return (
+                <TextLink
+                  key={checkpoint}
+                  className={styles.row}
+                  href={"/test/" + checkpoint}
+                  prefetch={false}
+                  onClick={player?.close}
+                >
+                  <StatusIcon
+                    state={
+                      drafts.pending(checkpoint) ? "In progress" : status(!!latest(p, checkpoint), false)
+                    }
+                  />
+                  {!player && <LessonTypeIcon type="Quiz" />}
+                  <span>{tracks[index].title} checkpoint</span>
+                  <small>{bank(checkpoint, "A").length} questions</small>
+                </TextLink>
+              );
+            })}
           </Accordion>
         );
       })}

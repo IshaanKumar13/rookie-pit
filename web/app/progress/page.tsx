@@ -8,10 +8,10 @@ import Comparison from "@/components/assessment/Comparison";
 import { Misses, title } from "@/components/Assessment";
 import { StatusIcon } from "@/components/ui/Icon";
 import { Accordion, Button, Card, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
-import { latest, percent, score } from "@/data/progress";
+import { completedCore, latest, percent, score } from "@/data/progress";
 import { tests } from "@/data/bank";
 import { pathFor } from "@/data/types";
-import { lessons } from "@/data/curriculum";
+import { lessons, coreLessons, optionalLessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug, trials } from "@/data/faults";
 import styles from "./Progress.module.css";
@@ -81,15 +81,15 @@ function Overview() {
     <Card className={styles.overview}>
       <div className="between">
         <h2>Overview</h2>
-        <strong>{value}% complete</strong>
+        <strong>{value}% core complete</strong>
       </div>
-      <ProgressBar label="Overall progress" value={value} />
+      <ProgressBar label="Core progress" value={value} />
       <div className={styles.counts}>
         <Link href="/learn">
           <strong>
-            {p.lessonsCompleted.length} / {lessons.length}
+            {completedCore(p)} / {coreLessons.length}
           </strong>{" "}
-          Lessons
+          Core lessons
         </Link>
         <Link href="/lab">
           <strong>
@@ -104,6 +104,10 @@ function Overview() {
           Pit faults
         </Link>
       </div>
+      <Link href="/learn/#deeper">
+        Go Deeper · {p.lessonsCompleted.length - completedCore(p)} of {optionalLessons.length} optional
+        lessons
+      </Link>
       <Link variant="primary" href={action.href === "/progress" ? "#results" : action.href}>
         {action.label}
       </Link>
@@ -278,16 +282,19 @@ export default function Progress() {
           </section>
         </div>
       </div>
-      {percent(p) === 100 && p.history.some((h) => h.test === "post") && (
-        <Card className="certificate">
-          <h2>Rookie Pit · Certificate of completion</h2>
-          <p>
-            Completed all {lessons.length} lessons, {labs.length} labs, {slug.length} pit repairs and the
-            post-test.
-          </p>
-          <Button onClick={printCertificate}>Print certificate</Button>
-        </Card>
-      )}
+      {percent(p) === 100 &&
+        p.labsPassed.length === labs.length &&
+        p.pitCleared.length === slug.length &&
+        p.history.some((h) => h.test === "post") && (
+          <Card className="certificate">
+            <h2>Rookie Pit · Certificate of completion</h2>
+            <p>
+              Completed all {coreLessons.length} core lessons, {labs.length} labs, {slug.length} pit repairs
+              and the post-test.
+            </p>
+            <Button onClick={printCertificate}>Print certificate</Button>
+          </Card>
+        )}
     </div>
   );
 }

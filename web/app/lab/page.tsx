@@ -24,9 +24,11 @@ export default function Lab() {
       <div className={styles.heading}>
         <div>
           <h1>Coding lab</h1>
-          <p className="lead">
-            Write Java, run test cases and compare your output with the expected result.
-          </p>
+          <p className="lead">Write Java, run test cases and compare your output with the expected result.</p>
+          <div className="row">
+            <TextLink href="/explorer">Robot explorer</TextLink>
+            <TextLink href="/pit">Pit challenge</TextLink>
+          </div>
         </div>
         <div className={styles.progress}>
           <strong>

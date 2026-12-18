@@ -4,24 +4,10 @@
   align-items: center;
   column-gap: 32px;
   padding-block: 32px;
-  background: var(--band);
-  position: relative;
-  isolation: isolate;
-}
-/* Extend the band to the viewport while keeping the text on the shared page frame. */
-:global(body):has(.welcome) {
-  container-type: inline-size;
+  border-bottom: 1px solid var(--border);
 }
 :global(main):has(> .welcome:first-child) {
   padding-top: 0;
-}
-.welcome::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline: calc(50% - 50cqw);
-  background: var(--band);
 }
 .welcome h1 {
   max-width: 540px;

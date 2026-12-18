@@ -12,7 +12,7 @@ import { unique } from "@/data/progress";
 import { GlossaryLinks, useCourse } from "../Shell";
 
 function Split({ children }: { children: ReactNode[] }) {
-  const [pos, set] = useState(43),
+  const [pos, set] = useState(39),
     box = useRef<HTMLDivElement>(null);
   function move(n: number) {
     set(Math.max(30, Math.min(70, n)));

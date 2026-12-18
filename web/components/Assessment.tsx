@@ -14,7 +14,11 @@ import styles from "./assessment/Assessment.module.css";
 
 const icon = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
 export const title = (test: Test) =>
-  test === "pre" ? "Pre-test" : test === "post" ? "Post-test" : "Track " + test.slice(-1) + " checkpoint";
+  test === "pre"
+    ? "Pre-test"
+    : test === "post"
+      ? "Post-test"
+      : tracks[Number(test.slice(-1)) - 1].title + " checkpoint";
 
 export function Misses({ test, answers }: { test: Test; answers: Answer[] }) {
   const { p } = useCourse();

@@ -4,24 +4,17 @@ import { Box, ChevronRight } from "lucide-react";
 import { useCourse } from "@/components/Shell";
 import { courseAction, hasActivity } from "@/components/course/action";
 import { Card, CourseCard, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
-import { lessons } from "@/data/curriculum";
+import { duration } from "@/components/course/duration";
+import { lessons, coreLessons, coreMinutes, sections, sectionFor } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug } from "@/data/faults";
 import { bank } from "@/data/bank";
-import { latest, percent, plan, score } from "@/data/progress";
+import { completedCore, latest, percent, plan, score } from "@/data/progress";
 import { pathFor, skills, total, tracks } from "@/data/types";
 import { base } from "@/data/versions";
 import styles from "./Home.module.css";
 
-const hours = Math.round(lessons.reduce((sum, lesson) => sum + total(lesson), 0) / 60);
 const levels = ["New to coding", "AP CSA", "Built robots before"] as const;
-const goals = [
-  "Check the robot before a match.",
-  "Calculate speed and gearing.",
-  "Trace power and CAN faults.",
-  "Write and test robot commands.",
-];
-
 function Start() {
   const { p, drafts, update } = useCourse();
   const level = p.level ?? "AP CSA";
@@ -36,14 +29,13 @@ function Start() {
       <div>
         <h1>Learn to program an FRC robot in Java</h1>
         <p className="lead">
-          Write Java commands, test them on a virtual FIRST Robotics Competition robot and diagnose faults in
-          the pit.
+          Know basic Java? Learn how a FIRST Robotics Competition match works, then write WPILib commands and
+          test them on a virtual robot.
         </p>
         <ul className={styles.facts}>
-          <li>{lessons.length} lessons</li>
-          <li>{labs.length} labs</li>
-          <li>{slug.length} pit repairs</li>
-          <li>About {hours} hours of lessons</li>
+          <li>{duration(coreMinutes)} core bootcamp</li>
+          <li>{coreLessons.length} core lessons</li>
+          <li>{labs.length} practice labs</li>
         </ul>
         <fieldset className={styles.levels}>
           <legend>Where are you starting?</legend>
@@ -64,7 +56,7 @@ function Start() {
         </fieldset>
         <div className={styles.buttons}>
           <Link variant="primary" href={courseAction(p).href} prefetch={false} onClick={saveDefault}>
-            Start course
+            Start learning
           </Link>
           <Link variant="secondary" href="/test/pre" prefetch={false} onClick={saveDefault}>
             {drafts.pending("pre")
@@ -95,7 +87,7 @@ function Start() {
 
 function activity(href: string) {
   const lesson = lessons.find((l) => pathFor(l) === href);
-  if (lesson) return { lesson, title: lesson.title, type: tracks[lesson.track].title };
+  if (lesson) return { lesson, title: lesson.title, type: sectionFor(lesson).title };
   const lab = labs.find((l) => "/lab/" + l.id === href);
   if (lab) return { title: lab.title, type: "Coding lab · About 12 min" };
   if (href === "/pit") return { title: "Pit challenge", type: "Practice · About 12 min" };
@@ -126,14 +118,14 @@ function Continue() {
             {lesson && " · About " + remaining + " min left"}
           </small>
           <h2>{title}</h2>
-          <ProgressBar label="Overall course progress" value={value} />
+          <ProgressBar label="Core progress" value={value} />
           <small>
-            {value}% complete · {p.lessonsCompleted.length}/{lessons.length} lessons · {p.labsPassed.length}/
+            {value}% · {completedCore(p)} of {coreLessons.length} core complete · {p.labsPassed.length}/
             {labs.length} labs · {p.pitCleared.length}/{slug.length} pit repairs
           </small>
         </div>
         <Link href={href} variant="primary" prefetch={false}>
-          {finished || href === "/test/post" ? label : "Continue"}
+          {label}
         </Link>
       </Card>
     </>
@@ -161,7 +153,7 @@ function Recommendations() {
     })
     .sort((a, b) => a.result - b.result);
   const suggestions = (
-    bySkill.length ? bySkill : upcoming.map((lesson) => ({ lesson, reason: tracks[lesson.track].title }))
+    bySkill.length ? bySkill : upcoming.map((lesson) => ({ lesson, reason: sectionFor(lesson).title }))
   ).slice(0, 3);
   const resume = drafts.pending("pre");
   return (
@@ -206,8 +198,8 @@ function TrackList() {
         </Link>
       </div>
       <div className={styles.tracks}>
-        {tracks.map((track, i) => {
-          const items = lessons.filter((l) => l.track === i);
+        {sections.map((track) => {
+          const items = track.items;
           const done = items.filter((l) => p.lessonsCompleted.includes(l.id)).length;
           const started = done > 0 || items.some((l) => p.steps[l.id] > 0);
           return (
@@ -215,11 +207,11 @@ function TrackList() {
               key={track.slug}
               href={"/learn/#" + track.slug}
               title={track.title}
-              level={"Track " + (i + 1)}
-              thumbnail={base + "/tracks/" + track.slug + ".webp"}
-              description={goals[i]}
+              level={track.label}
+              thumbnail={base + "/tracks/" + track.image + ".webp"}
+              description={track.goal}
               lessons={items.length}
-              minutes={items.reduce((sum, l) => sum + total(l), 0)}
+              minutes={track.minutes}
               completed={started ? done : undefined}
             />
           );

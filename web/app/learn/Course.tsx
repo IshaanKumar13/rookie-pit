@@ -8,22 +8,22 @@ import { Curriculum } from "@/components/course/Curriculum";
 import { LessonTypeIcon } from "@/components/ui/Icon";
 import { Accordion, Card, Chip, ProgressBar, TextLink } from "@/components/ui/Primitives";
 import { tests } from "@/data/bank";
-import { lessons } from "@/data/curriculum";
+import { coreLessons, coreMinutes, optionalLessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug } from "@/data/faults";
-import { latest, score } from "@/data/progress";
-import { skills, total, tracks } from "@/data/types";
+import { completedCore, latest, score } from "@/data/progress";
+import { skills } from "@/data/types";
 import { versions } from "@/data/versions";
 import styles from "./Course.module.css";
 
-const lessonTime = duration(lessons.reduce((sum, lesson) => sum + total(lesson), 0));
+const lessonTime = duration(coreMinutes);
 const checkpoints = tests.filter((test) => test.startsWith("track-")).length;
 const outcomes = [
   "Check a robot’s starting dimensions and bumper placement.",
   "Calculate wheel speed from motor rotations and gearing.",
   "Use robot logs to tell a CAN fault from a power drop.",
   "Tune a PID controller on a simulated lift.",
-  "Estimate robot position from an AprilTag and a camera offset.",
+  "Estimate travel from wheel encoders and test an autonomous routine.",
   "Write an intake command that stops the roller when interrupted.",
 ];
 const practice = {
@@ -41,7 +41,7 @@ function StudyPlan() {
   return (
     <section>
       <h2>Your study plan</h2>
-      <p>Start with safety. Your pre-test moves the skills that need practice earlier in the course.</p>
+      <p>Start with safety. Use your pre-test results to choose where to spend extra practice time.</p>
       <Accordion
         heading={"Pre-test · " + score(pre.answers) + "% · View skill recommendations"}
         className={styles.plan}
@@ -57,7 +57,7 @@ function StudyPlan() {
                 {skill === "Safety"
                   ? "Complete the safety lessons first."
                   : result >= 80
-                    ? "Start coding lessons at the prediction step. These topics come last."
+                    ? "Coding lessons start at Predict. You can always return to Read."
                     : result < 50
                       ? "Review the worked example, then practice in the lab."
                       : "Follow the full lesson sequence."}
@@ -76,7 +76,7 @@ function StudyPlan() {
 function Summary() {
   const { p, drafts } = useCourse();
   const action = courseAction(p);
-  const completed = p.lessonsCompleted.length;
+  const completed = completedCore(p);
   const pre = latest(p, "pre");
   return (
     <aside className={styles.summary} aria-label="Course details">
@@ -86,19 +86,17 @@ function Summary() {
         </TextLink>
       </div>
       <div className={styles.includes}>
-        {completed > 0 && (
-          <div>
-            <small>
-              {completed} of {lessons.length} lessons complete
-            </small>
-            <ProgressBar label="Lessons completed" value={completed} max={lessons.length} />
-          </div>
-        )}
+        <div>
+          <small>
+            {completed} of {coreLessons.length} core complete
+          </small>
+          <ProgressBar label="Core lessons completed" value={completed} max={coreLessons.length} />
+        </div>
         <h2>This course includes</h2>
         <ul>
           <li>
             <LessonTypeIcon type="Reading" />
-            {lessons.length} lessons with a quiz each
+            {coreLessons.length} core lessons · {optionalLessons.length} optional
           </li>
           <li>
             <TextLink href="/lab">
@@ -109,7 +107,7 @@ function Summary() {
           </li>
           <li>
             <LessonTypeIcon type="Quiz" />
-            {checkpoints} track checkpoints
+            {checkpoints} subject checkpoints
           </li>
           <li>
             <TextLink href="/pit">
@@ -148,13 +146,13 @@ export default function Course({ updated }: { updated?: string }) {
         <div>
           <h1>Java for FRC</h1>
           <p className="lead">
-            Program a FIRST Robotics Competition robot with WPILib. Write Java commands, test them in your
-            browser and diagnose faults on a virtual robot.
+            Start with your first FIRST Robotics Competition match. After safety, drivetrain and wiring
+            basics, you’ll write a WPILib subsystem and test it in your browser.
           </p>
           <div className={styles.meta}>
             <Chip>Introductory robotics</Chip>
-            <span>{lessons.length} lessons</span>
-            <span>{lessonTime} of lesson time</span>
+            <span>{coreLessons.length} core lessons</span>
+            <span>{lessonTime} core bootcamp</span>
             <span>Java {versions.java}</span>
             <span>WPILib {versions.web}</span>
             {updated && <span>Updated {updated}</span>}
@@ -183,16 +181,17 @@ export default function Course({ updated }: { updated?: string }) {
             for Java and WebGL 2 for the 3D robot. You can work without a physical robot.
           </p>
           <p>
-            Each track builds on the previous one. If you’re new to Java, try the first two lessons in{" "}
-            <a href={"#" + tracks[3].slug}>Java &amp; WPILib</a> after safety.
+            The first three tracks count toward core progress. The {optionalLessons.length} lessons in{" "}
+            <a href="#deeper">Go Deeper</a>, practice labs, pit repairs and assessments are separate from the
+            core time estimate.
           </p>
         </section>
         <section>
           <h2>Description</h2>
           <p>
-            Start with a robot inspection, then trace how motors, wiring and sensors work together. Use a
-            teaching subset of WPILib to predict outputs, change code and fix bugs. Finish by building an
-            intake subsystem that handles interruptions.
+            Follow a robot from the pit to the field, then trace how motors, wiring and sensors work together.
+            Use a teaching subset of WPILib to predict outputs, change code and fix bugs. Finish by building
+            an intake subsystem that handles interruptions.
           </p>
         </section>
       </div>

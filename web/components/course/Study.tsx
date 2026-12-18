@@ -8,12 +8,15 @@ import styles from "./Player.module.css";
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 
-import { lessons } from "@/data/curriculum";
-import { type Lesson, steps, tracks, total } from "@/data/types";
+import { lessons, sectionFor } from "@/data/curriculum";
+import { type Lesson, steps, total } from "@/data/types";
 import { latest, score, unique } from "@/data/progress";
 import { systems } from "@/data/systems";
 import { GlossaryLinks, useCourse } from "../Shell";
 import Project from "./Project";
+import InspectionDiagram from "./InspectionDiagram";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import { Fragment } from "react";
 import { versions } from "@/data/versions";
 const Java = dynamic(() => import("./Java"), { ssr: false, loading: () => <p>Loading editor…</p> });
 const PartView = dynamic(() => import("./PartView"), {
@@ -25,14 +28,18 @@ function Arrange({ l }: { l: Lesson }) {
   const [items, set] = useState<string[]>([]),
     list = l.order!;
   const wire = ["power", "can"].includes(l.id);
-  const add = (s: string) => {
-    if (list.includes(s) && !items.includes(s)) set([...items, s]);
-  };
+  // Drag, touch and keyboard actions all update the same sequence.
+  function place(item: string, index: number) {
+    if (!list.includes(item)) return;
+    const sequence = items.filter((value) => value !== item);
+    sequence.splice(index, 0, item);
+    set(sequence);
+  }
   const wrong = items.findIndex((v, i) => v !== list[i]);
   return (
     <>
       <h2>{wire ? "Wire the diagram" : "Arrange the steps"}</h2>
-      <p>Tap or drag each item into the sequence{wire ? " from left to right" : ""}.</p>
+      <p>Tap or drag each item into the sequence. Use the arrows to change the order.</p>
       <div className="row">
         {[...list].reverse().map((t) => (
           <button
@@ -40,27 +47,51 @@ function Arrange({ l }: { l: Lesson }) {
             draggable
             onDragStart={(e) => e.dataTransfer.setData("text/plain", t)}
             disabled={items.includes(t)}
-            onClick={() => add(t)}
+            onClick={() => place(t, items.length)}
           >
             {t}
           </button>
         ))}
       </div>
-      <div
-        className="note"
+      <ol
+        aria-label="Your sequence"
+        className={styles.sequence}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
-          add(e.dataTransfer.getData("text/plain"));
+          const row = (e.target as Element).closest("li");
+          place(e.dataTransfer.getData("text/plain"), row ? Number(row.dataset.position) : items.length);
         }}
       >
-        {items.join(" → ") || "Drop here"}
-      </div>
+        {!items.length && <li>Drop here</li>}
+        {items.map((item, i) => (
+          <li
+            key={item}
+            draggable
+            data-position={i}
+            onDragStart={(event) => event.dataTransfer.setData("text/plain", item)}
+          >
+            <span>
+              {i + 1}. {item}
+            </span>
+            <button aria-label={"Move up: " + item} disabled={i === 0} onClick={() => place(item, i - 1)}>
+              <ChevronUp size={20} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <button
+              aria-label={"Move down: " + item}
+              disabled={i === items.length - 1}
+              onClick={() => place(item, i + 1)}
+            >
+              <ChevronDown size={20} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ol>
       <p role="status">
         {wrong >= 0
-          ? "Check step " + (wrong + 1) + ". Our sequence uses “" + list[wrong] + "” here. " + l.annotate
+          ? "Check step " + (wrong + 1) + ". Try placing “" + list[wrong] + "” here."
           : items.length === list.length
-            ? "Sequence complete. " + l.annotate
+            ? "Sequence complete."
             : ""}
       </p>
       <button onClick={() => set([])}>Try again</button>
@@ -176,25 +207,23 @@ function LessonTabs({ lesson: l }: { lesson: Lesson }) {
               </>
             ),
           },
-          {
-            label: "Code",
-            panel: (
-              <>
-                {ex ? (
-                  <>
-                    <h3>Starter code</h3>
-                    <CodeBlock>{ex.starter}</CodeBlock>
-                  </>
-                ) : (
-                  <p>
-                    This lesson has no Java exercise. You can trace the intake command in the project below.
-                  </p>
-                )}
-                <Project />
-                <TextLink href="/lab">Practice in the coding lab</TextLink>
-              </>
-            ),
-          },
+          ...(ex
+            ? [
+                {
+                  label: "Code",
+                  panel: (
+                    <>
+                      <h3>Starter code</h3>
+                      <CodeBlock>{ex.starter}</CodeBlock>
+                      <Project />
+                      <TextLink className={styles.practiceLink} href="/lab">
+                        Practice in the coding lab
+                      </TextLink>
+                    </>
+                  ),
+                },
+              ]
+            : []),
           {
             label: "Resources",
             panel: (
@@ -206,6 +235,9 @@ function LessonTabs({ lesson: l }: { lesson: Lesson }) {
                 ))}
                 <TextLink href={"/explorer/?part=" + l.system}>
                   Open {systems[l.system].name} in the robot explorer
+                </TextLink>
+                <TextLink className={styles.practiceLink} href="/lab">
+                  Practice in the lab
                 </TextLink>
                 <TextLink href="/help">Help and glossary</TextLink>
                 <GlossaryLinks text={[l.goal, l.concept, l.annotate].join(" ")} />
@@ -219,15 +251,7 @@ function LessonTabs({ lesson: l }: { lesson: Lesson }) {
   );
 }
 
-function Activity({
-  lesson: l,
-  mode,
-  pass,
-}: {
-  lesson: Lesson;
-  mode: string;
-  pass: (ok: boolean) => void;
-}) {
+function Activity({ lesson: l, mode, pass }: { lesson: Lesson; mode: string; pass: (ok: boolean) => void }) {
   const ex = l.exercise;
   if (mode === "Modify" || mode === "Debug")
     return (
@@ -253,20 +277,36 @@ function Activity({
           <summary>Review the concept</summary>
           <p>{l.concept}</p>
         </details>
-        <TextLink href="/lab">Practice in the lab</TextLink>
+        <TextLink className={styles.practiceLink} href="/lab">
+          Practice in the lab
+        </TextLink>
       </>
     );
   if (mode === "Try")
     return (
       <>
-        <p>{l.annotate}</p>
+        <p>{l.activity}</p>
         <Arrange l={l} />
+      </>
+    );
+  const reading = l.reading?.map(({ heading, text }) => (
+    <Fragment key={heading}>
+      {heading && <h2>{heading}</h2>}
+      <p>{text}</p>
+    </Fragment>
+  ));
+  if (l.id === "inspection")
+    return (
+      <>
+        {reading}
+        <InspectionDiagram />
       </>
     );
   return (
     <>
       {mode === "Read" ? (
         <>
+          {reading}
           <p>{l.concept}</p>
           <h2>What to watch for</h2>
           <p>{l.mistake}</p>
@@ -288,6 +328,7 @@ export function Study({ id }: { id: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const lesson = lessons.find((l) => l.id === id)!;
   const list = steps(lesson);
+  const section = sectionFor(lesson);
   const answers = latest(p, "pre")?.answers.filter((a) => a.skill === lesson.skill);
   const short = !!(lesson.exercise && answers && score(answers) >= 80);
   const step = p.steps[id] ?? (short ? 1 : 0);
@@ -344,7 +385,7 @@ export function Study({ id }: { id: string }) {
     <Player lesson={lesson} step={step} go={go} lockReason={lockReason}>
       <div className={styles.step}>
         <span>
-          Track {lesson.track + 1} · {tracks[lesson.track].title}
+          {section.label} · {section.title}
         </span>
         <span>
           Step {step + 1} of {list.length} · <strong>{mode}</strong> · {lesson.minutes[step]} min

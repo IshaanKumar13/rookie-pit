@@ -170,7 +170,8 @@
   border-bottom: 1px solid var(--border);
   background: var(--canvas);
 }
-.heading h2 {
+.heading h2,
+.heading strong {
   font: var(--h3);
   margin: 0;
 }
@@ -354,6 +355,9 @@
     grid-column: 1/-1;
     grid-row: 1;
   }
+  .progress svg {
+    display: none;
+  }
   .progress :global(.lesson-count) {
     gap: 4px;
   }
@@ -385,4 +389,53 @@
     height: auto;
     max-height: 100dvh;
   }
+}
+
+.measurements {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 12px;
+}
+.measurements svg {
+  width: 100%;
+  max-width: 390px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  fill: currentColor;
+  font-size: 15px;
+}
+.practiceLink {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.practiceLink:hover {
+  color: var(--hover);
+  text-decoration-thickness: 2px;
+}
+.sequence {
+  list-style-position: inside;
+  min-height: 56px;
+  padding: 8px;
+  margin: 12px 0;
+  border: 1px dashed var(--strong);
+  border-radius: var(--radius);
+}
+.sequence li {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  align-items: center;
+  cursor: grab;
+}
+.sequence li + li {
+  border-top: 1px solid var(--border);
+}
+.sequence li span {
+  flex: 1;
+}
+.sequence li button {
+  padding-inline: 4px;
 }

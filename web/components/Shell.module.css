@@ -37,9 +37,7 @@
   white-space: nowrap;
 }
 
-.nav > a,
-.practice > button,
-.actions > a:not(.cta) {
+.nav > a {
   position: relative;
   justify-content: center;
   font: inherit;
@@ -51,15 +49,11 @@
   text-decoration: none;
 }
 
-.nav > a[aria-current],
-.practice > button:is([aria-current], [aria-expanded="true"]),
-.actions > a[aria-current] {
+.nav > a[aria-current] {
   font-weight: 600;
 }
 
-.nav > a[aria-current]::after,
-.practice > button:is([aria-current], [aria-expanded="true"])::after,
-.actions > a[aria-current]::after {
+.nav > a[aria-current]::after {
   content: "";
   position: absolute;
   inset: auto 4px 0;
@@ -67,9 +61,7 @@
   background: var(--ink);
 }
 
-.nav > a:not([aria-current]):hover,
-.practice > button:not([aria-current], [aria-expanded="true"]):hover,
-.actions > a:not(.cta, [aria-current]):hover {
+.nav > a:not([aria-current]):hover {
   text-decoration: underline;
   text-underline-offset: 4px;
   color: var(--ink);
@@ -90,12 +82,10 @@
   overflow-wrap: anywhere;
 }
 
-.practice,
 .searchField {
   position: relative;
 }
 
-.practiceLinks,
 .inlineSearch .results {
   position: absolute;
   left: 0;
@@ -107,11 +97,7 @@
   background: var(--canvas);
   box-shadow: var(--shadow);
 }
-.practiceLinks {
-  width: 208px;
-}
 
-.practiceLinks a,
 .drawer nav a,
 .results [role="option"] {
   display: flex;
@@ -128,20 +114,17 @@
   text-decoration: none;
 }
 
-.practiceLinks a:is(:hover, [aria-current]),
 .drawer nav a:is(:hover, [aria-current]),
 .results [role="option"]:is(:hover, [aria-selected="true"]) {
   color: var(--ink);
   background: var(--selected);
 }
 
-.practiceLinks a[aria-current],
 .drawer nav a[aria-current] {
   font-weight: 600;
 }
 .results [role="listbox"]:focus-visible,
-.results [role="option"]:focus-visible,
-.practiceLinks a:focus-visible {
+.results [role="option"]:focus-visible {
   outline-offset: -2px;
 }
 
@@ -344,14 +327,12 @@
     padding-inline: 8px;
   }
 }
-/* Keep room for the full search hint when Continue includes a two-line lesson title. */
+/* Keep the full search hint visible at tablet widths. */
 @media (min-width: 1024px) and (max-width: 1119px) {
   .bar {
     gap: 8px;
   }
-  .nav > a,
-  .practice > button,
-  .actions > a:not(.cta) {
+  .nav > a {
     padding-inline: 0;
   }
   .header .cta {

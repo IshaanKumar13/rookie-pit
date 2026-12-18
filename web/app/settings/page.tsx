@@ -204,16 +204,16 @@ export default function Settings() {
             </p>
             {backup && (
               <Button variant="destructive" disabled={disabled} onClick={() => applyBackup(backup)}>
-                Replace progress {backup.notes ? "and notes " : ""}with backup ({percent(backup.progress)}%)
+                Replace progress {backup.notes ? "and notes " : ""}with backup ({percent(backup.progress)}%
+                core complete)
               </Button>
             )}
           </section>
           <section>
             <h2>Mentor view</h2>
             <p>
-              Select a progress JSON file above and enter a team code to compare completion without
-              restoring the file. The code labels this comparison only. Share progress files without lesson
-              notes.
+              Select a progress JSON file above and enter a team code to compare completion without restoring
+              the file. The code labels this comparison only. Share progress files without lesson notes.
             </p>
             <label className={styles.field}>
               Team code
@@ -221,8 +221,10 @@ export default function Settings() {
             </label>
             {team && (
               <p role="status" className={styles.status}>
-                {team} · This device {percent(p)}% ·{" "}
-                {backup ? "Backup " + percent(backup.progress) + "%" : "Choose a backup to compare."}
+                {team} · This device {percent(p)}% core complete ·{" "}
+                {backup
+                  ? "Backup " + percent(backup.progress) + "% core complete"
+                  : "Choose a backup to compare."}
               </p>
             )}
           </section>

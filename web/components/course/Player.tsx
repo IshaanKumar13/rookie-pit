@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, PanelRightClose, PanelRightOpen, X } from "lucide-react";
-import { lessons } from "@/data/curriculum";
+import { coreLessons, optionalLessons } from "@/data/curriculum";
+import { completedCore } from "@/data/progress";
 import { pathFor, steps, type Lesson } from "@/data/types";
 import { PageFrame, useCourse } from "../Shell";
 import { Dialog } from "../ui/Controls";
@@ -51,17 +52,16 @@ export function Player({ lesson, step, go, lockReason, children }: Props) {
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const position = { lesson, step, go };
-  const index = lessons.indexOf(lesson);
-  const following = lessons[index + 1];
-  const previous = lessons[index - 1];
+  const sequence = coreLessons.includes(lesson) ? coreLessons : optionalLessons;
+  const index = sequence.indexOf(lesson);
+  const following = sequence[index + 1];
+  const previous = sequence[index - 1];
   const list = steps(lesson);
   const atEnd = step === list.length - 1;
   const completed = p.lessonsCompleted.includes(lesson.id);
-  const nextLesson = following?.track === lesson.track ? following : null;
-  const destination = nextLesson ? pathFor(nextLesson) : "/test/track-" + (lesson.track + 1);
-  const nextName = atEnd
-    ? (nextLesson?.title ?? "Track " + (lesson.track + 1) + " checkpoint")
-    : list[step + 1];
+  const count = completedCore(p);
+  const destination = following ? pathFor(following) : "/progress";
+  const nextName = atEnd ? (following?.title ?? "My learning") : list[step + 1];
 
   function advance(top: boolean) {
     const label = top || completed ? "Next" : "Mark complete and continue";
@@ -107,9 +107,9 @@ export function Player({ lesson, step, go, lockReason, children }: Props) {
             className={styles.progress}
             href="/progress"
             title="My learning"
-            aria-label={`My learning, ${p.lessonsCompleted.length} of ${lessons.length} complete`}
+            aria-label={`My learning, ${count} of ${coreLessons.length} core complete`}
           >
-            <ProgressRing completed={p.lessonsCompleted.length} total={lessons.length} />
+            <ProgressRing completed={count} total={coreLessons.length} />
           </TextLink>
           {advance(true)}
           <button
@@ -177,7 +177,7 @@ export function Player({ lesson, step, go, lockReason, children }: Props) {
         onClose={() => showDrawer(false)}
       >
         <div className={styles.heading}>
-          <h2>Course content</h2>
+          <strong>Course content</strong>
           <button type="button" aria-label="Close course content" onClick={() => drawer.current?.close()}>
             <X {...icon} />
           </button>

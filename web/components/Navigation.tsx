@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState } from "react";
 import { Accordion, TextLink as Link } from "./ui/Primitives";
 import { Menu, X } from "lucide-react";
 import { lessons } from "@/data/curriculum";
@@ -24,10 +24,12 @@ const practice = [
 const parents = new Map<string, string>([
   ["/settings", "/progress"],
   ["/download", "/help"],
+  ["/explorer", "/lab"],
+  ["/pit", "/lab"],
   ...lessons.map((l) => [pathFor(l), "/learn"] as const),
   ...tests.map((t) => ["/test/" + t, "/learn"] as const),
   ...labs.map((l) => ["/lab/" + l.id, "/lab"] as const),
-  ...slug.map((id) => ["/pit/" + id, "/pit"] as const),
+  ...slug.map((id) => ["/pit/" + id, "/lab"] as const),
 ]);
 
 function current(path: string, href: string) {
@@ -35,80 +37,11 @@ function current(path: string, href: string) {
   if (parents.get(path) === href) return "location";
 }
 
-function Practice({ path }: { path: string }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const active = practice.some((item) => current(path, item.href));
-
-  useEffect(() => {
-    if (!open) return;
-    function outside(event: PointerEvent) {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
-
-  function keys(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && open) {
-      event.preventDefault();
-      setOpen(false);
-      trigger.current?.focus();
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const jump = event.key === "ArrowDown" ? 1 : -1;
-      setOpen(true);
-      requestAnimationFrame(() => {
-        const links = Array.from(box.current?.querySelectorAll("a") || []);
-        if (!links.length) return;
-        const i = links.findIndex((link) => link === document.activeElement);
-        const start = i < 0 && jump < 0 ? 0 : i;
-        links[(start + jump + links.length) % links.length].focus();
-      });
-    }
-  }
-
-  return (
-    <div
-      ref={box}
-      className={styles.practice}
-      onKeyDown={keys}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-      }}
-    >
-      <button
-        ref={trigger}
-        type="button"
-        aria-expanded={open}
-        aria-controls="practice-links"
-        aria-current={active && !open ? "location" : undefined}
-        onClick={() => setOpen(!open)}
-      >
-        Practice
-      </button>
-      <div id="practice-links" data-dropdown className={styles.practiceLinks} hidden={!open}>
-        {practice.map(({ label, href }) => (
-          <Link
-            key={href}
-            prefetch={false}
-            href={href}
-            aria-current={open ? current(path, href) : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 type HeaderProps = { path: string; progress: Progress };
 
 export function Header({ path, progress }: HeaderProps) {
   const drawer = useRef<HTMLDialogElement>(null);
+  const [menuOpen, showMenu] = useState(false);
   const close = () => drawer.current?.close();
   const action = courseAction(progress);
   const cta = (
@@ -118,17 +51,29 @@ export function Header({ path, progress }: HeaderProps) {
       data-course-action
       variant="primary"
       className={styles.cta}
-      title={action.label}
+      title={action.title ?? action.label}
       onClick={close}
     >
       <span>{action.label}</span>
     </Link>
   );
-  const navLink = (href: string, label: string) => (
-    <Link key={href} href={href} prefetch={false} onClick={close} aria-current={current(path, href)}>
-      {label}
-    </Link>
-  );
+  const links = (mobile: boolean) =>
+    [
+      ["/learn", "Core tracks"],
+      ["/lab", "Lab"],
+      ["/progress", "Progress"],
+      ["/help", "Help"],
+    ].map(([href, label]) => (
+      <Link
+        key={href}
+        href={href}
+        prefetch={false}
+        onClick={close}
+        aria-current={menuOpen === mobile ? current(path, href) : undefined}
+      >
+        {label}
+      </Link>
+    ));
 
   return (
     <header className={styles.header}>
@@ -138,27 +83,24 @@ export function Header({ path, progress }: HeaderProps) {
           Rookie Pit
         </Link>
         <nav className={styles.nav} data-primary-nav aria-label="Main">
-          {navLink("/learn", "Course")}
-          <Practice path={path} />
-          {navLink("/explorer", "Robot explorer")}
-          {navLink("/help", "Help")}
+          {links(false)}
         </nav>
         <Search />
-        <div className={styles.actions}>
-          {navLink("/progress", "My learning")}
-          {cta}
-        </div>
+        <div className={styles.actions}>{cta}</div>
         <button
           className={styles.menuTrigger}
           type="button"
           aria-label="Open menu"
           aria-haspopup="dialog"
-          onClick={() => drawer.current?.showModal()}
+          onClick={() => {
+            showMenu(true);
+            drawer.current?.showModal();
+          }}
         >
           <Menu size={20} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
-      <Dialog ref={drawer} aria-label="Main menu" className={styles.drawer}>
+      <Dialog ref={drawer} onClose={() => showMenu(false)} aria-label="Main menu" className={styles.drawer}>
         <div className={styles.dialogHeading}>
           <h2>Main menu</h2>
           <button type="button" aria-label="Close menu" onClick={close}>
@@ -166,12 +108,14 @@ export function Header({ path, progress }: HeaderProps) {
           </button>
         </div>
         <nav aria-label="Main">
-          {navLink("/learn", "Course")}
-          <h3>Practice</h3>
-          {practice.map((item) => navLink(item.href, item.label))}
-          {navLink("/explorer", "Robot explorer")}
-          {navLink("/help", "Help")}
-          {navLink("/progress", "My learning")}
+          {links(true)}
+          <h3>Robot practice</h3>
+          <Link href="/pit" onClick={close}>
+            Pit challenge
+          </Link>
+          <Link href="/explorer" onClick={close}>
+            Robot explorer
+          </Link>
         </nav>
         {cta}
       </Dialog>

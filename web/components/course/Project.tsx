@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { files, projectSources } from "@/data/project";
+const titles = [
+  "WPILib · Structuring a command-based project",
+  "WPILib · Command scheduler",
+  "WPILib · Unit testing",
+  "WPILib · RobotBase",
+  "WPILib · Subsystem",
+  "WPILib · CommandXboxController",
+  "WPILib · Trigger",
+  "JUnit 5 · Assertions",
+];
 export default function Project() {
   const [file, select] = useState("Robot.java"),
     [held, press] = useState(false),
@@ -50,13 +60,13 @@ export default function Project() {
         ))}
       </div>
       <p>
-        Illustrative trace of the code above. The scheduler cancels the command on release. The cleanup
-        lambda resets the last request.
+        Illustrative trace of the code above. The scheduler cancels the command on release. The cleanup lambda
+        resets the last request.
       </p>
       <div className="row">
         {projectSources.map((url, i) => (
           <a key={url} href={url}>
-            Reference {i + 1}
+            {titles[i]}
           </a>
         ))}
       </div>
