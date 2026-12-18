@@ -6,6 +6,8 @@ The [Phase 1 report](foundation/README.md) compares the updated shell with this 
 
 The [Phase 2 report](learning/README.md) covers the course, lesson player, local notes and My learning. It includes the audit results and paired screenshots.
 
+The [Phase 3 report](practice/README.md) covers the coding labs, assessments, pit challenge and robot explorer, with production test results and paired screenshots.
+
 ## Measurements
 
 The [raw audit](before/report.json) covers 67 local application pages, one missing-page response, and three additional states per width. The additional states are a returning dashboard, an active pre-test question and pre-test results. The 213 samples use independent temporary data at each viewport. The test result is an illustrative fixture. It never reaches student storage.

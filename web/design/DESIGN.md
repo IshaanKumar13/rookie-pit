@@ -92,3 +92,7 @@ Audit visible text, backgrounds, borders, SVG UI paint, gradients, shadows, layo
 Use the outer route frame for the width contract. Narrow reading columns are allowed inside it. Mark the measured frame with data-page-frame if it differs from main.
 The footer reports real versions and available licenses. Describe offline capability only for the downloadable application. Estimate times from recorded data. Flag repeated schedules for review.
 No design token overrides are proposed. Record any implementation exceptions here with a reason before using them.
+
+## Assessment indicators
+
+The question navigator uses 14px check and flag indicators with a 2px stroke so both marks fit alongside a two-digit number. Answer options use a 16px check inside the 20px selection marker to leave room for its border. These indicators sit inside labeled buttons. The full button meets the usual 40px desktop or 44px touch minimum.
