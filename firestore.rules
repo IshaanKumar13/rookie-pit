@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data; }
+    function admin() {
+      return signedIn() && request.auth.token.get("role", "") == "admin" && me().role == "admin";
+    }
+    function supervisor(team) {
+      return signedIn() && request.auth.token.get("role", "") == "supervisor"
+        && request.auth.token.teamId == team && me().role == "supervisor" && me().team_id == team;
+    }
+    function visible(row) {
+      return signedIn() && (admin() || supervisor(row.team_id) || row.user_id == request.auth.uid);
+    }
+    function owns(row) {
+      return signedIn() && row.user_id == request.auth.uid && row.team_id == me().team_id;
+    }
+    function valid(id, key, fields) {
+      let row = request.resource.data;
+      return owns(row) && row[key] is string && row[key].matches("^[a-z0-9-]{1,71}$")
+        && id == request.auth.uid + "_" + row[key]
+        && row.keys().hasOnly(["user_id", "team_id", "updated_at"].concat(fields))
+        && row.updated_at == request.time
+        && (resource == null || owns(resource.data));
+    }
+
+    match /profiles/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || admin() || supervisor(resource.data.team_id));
+      allow list: if visible(resource.data);
+      allow write: if false;
+    }
+    match /team_codes/{teamId} { allow read, write: if false; }
+    match /visits/{visitId} { allow read: if admin(); }
+    match /team_stats/{teamId} { allow get: if admin() || supervisor(teamId); }
+
+    // The versioned restore file is private even when a mentor can see statistics.
+    match /saves/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["snapshot", "updated_at"])
+        && request.resource.data.snapshot is string && request.resource.data.updated_at == request.time;
+    }
+    match /lesson_progress/{id} {
+      allow read: if visible(resource.data);
+      allow delete: if owns(resource.data);
+      allow create, update: if valid(id, "lesson_id", ["lesson_id", "track_id", "is_optional",
+        "status", "time_spent_seconds", "completed_at"])
+        && request.resource.data.track_id in ["track-1", "track-2", "track-3", "optional", "intro"]
+        && request.resource.data.is_optional is bool
+        && request.resource.data.status in ["started", "completed", "skipped"]
+        && request.resource.data.time_spent_seconds is int
+        && request.resource.data.time_spent_seconds >= 0
+        && (request.resource.data.completed_at == null || request.resource.data.completed_at == request.time);
+    }
+    match /lab_progress/{id} {
+      allow read: if visible(resource.data);
+      allow delete: if owns(resource.data);
+      allow create, update: if valid(id, "lab_id", ["lab_id", "passed", "attempts"])
+        && request.resource.data.passed is bool && request.resource.data.attempts is int
+        && request.resource.data.attempts >= 0;
+    }
+    match /pit_faults/{id} {
+      allow read: if visible(resource.data);
+      allow delete: if owns(resource.data);
+      allow create, update: if valid(id, "fault_id", ["fault_id", "resolved"])
+        && request.resource.data.resolved is bool;
+    }
+    function skill(scores, key) {
+      let value = scores.get(key, {"correct": 0, "total": 0});
+      return value is map && value.keys().hasOnly(["correct", "total"])
+        && value.correct is int && value.total is int
+        && value.correct >= 0 && value.correct <= value.total && value.total <= 16;
+    }
+    function exam(id, row) {
+      return owns(row) && id.matches("^" + request.auth.uid + "_(pre|post)_[0-9]+$")
+        && row.keys().hasOnly(["user_id","team_id","exam_type","form_id","score_pct","raw_score",
+          "total_items","avg_confidence","skill_scores","submitted_at"])
+        && row.exam_type in ["pre","post"] && row.form_id in ["A","B"]
+        && row.score_pct is number && row.score_pct >= 0 && row.score_pct <= 100
+        && row.total_items is int && row.total_items > 0 && row.total_items <= 16
+        && row.raw_score is int && row.raw_score >= 0 && row.raw_score <= row.total_items
+        && (row.avg_confidence == null || (row.avg_confidence is number
+          && row.avg_confidence >= 1 && row.avg_confidence <= 4))
+        && row.submitted_at is timestamp && row.skill_scores is map
+        && row.skill_scores.keys().hasOnly(["Java","Safety","Electrical","Commands","Control","Motion"])
+        && skill(row.skill_scores,"Java") && skill(row.skill_scores,"Safety")
+        && skill(row.skill_scores,"Electrical") && skill(row.skill_scores,"Commands")
+        && skill(row.skill_scores,"Control") && skill(row.skill_scores,"Motion");
+    }
+    match /exam_attempts/{id} {
+      allow read: if visible(resource.data);
+      allow create: if exam(id, request.resource.data);
+      allow update: if owns(resource.data) && exam(id, request.resource.data);
+      allow delete: if owns(resource.data);
+    }
+  }
+}

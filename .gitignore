@@ -26,3 +26,7 @@ web/.lighthouseci/
 desktop/Rookie-Pit.zip
 web/public/icon-mark.svg
 web/public/robot-*.webp
+
+.firebase/
+*-debug.log*
+functions/node_modules/
