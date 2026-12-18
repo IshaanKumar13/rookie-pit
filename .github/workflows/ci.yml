@@ -44,6 +44,18 @@ jobs:
       - run: pnpm wasm
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm smoke
+      - name: Audit design and accessibility at three widths
+        run: pnpm audit:ui
+      - name: Check mobile Lighthouse scores
+        run: pnpm audit:mobile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rookie-pit-ui-reports
+          path: |
+            web/test-results/ui-audit/
+            web/.lighthouseci/
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

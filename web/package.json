@@ -11,6 +11,8 @@
     "lint": "eslint app components data scripts tests public/runner.js",
     "test": "node --import tsx --test tests/*.test.ts",
     "smoke": "playwright test",
+    "audit:ui": "node scripts/audit-ui.mjs check",
+    "audit:mobile": "node scripts/lighthouse.mjs",
     "links": "node --import tsx scripts/links.ts",
     "java": "node ../desktop/build.mjs && node --import tsx scripts/check-java.ts && node --import tsx scripts/check-project.ts && node ../desktop/build.mjs",
     "wasm": "node --import tsx scripts/check-wasm.ts"

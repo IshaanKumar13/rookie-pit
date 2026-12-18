@@ -3,9 +3,9 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { require as typed } from "tsx/cjs/api";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { setTimeout as wait } from "node:timers/promises";
+import { preview } from "./serve.mjs";
 
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const load = (name) => typed("../data/" + name + ".ts", import.meta.url);
@@ -332,26 +332,10 @@ function inspect(rules) {
   };
 }
 
-const port = Number(process.env.AUDIT_PORT || 3467);
-const base = "http://127.0.0.1:" + port + "/rookie-pit/";
-const server = spawn(process.execPath, ["scripts/serve.mjs"], {
-  env: { ...process.env, PORT: String(port) },
-  stdio: "inherit",
-});
+const { base, close } = await preview(Number(process.env.AUDIT_PORT || 0));
 const cases = [];
 let browser;
 try {
-  for (let i = 0; i < 100; i++) {
-    if (server.exitCode !== null) throw Error("Preview server failed");
-    if (
-      await fetch(base)
-        .then((r) => r.ok)
-        .catch(() => false)
-    )
-      break;
-    await wait(80);
-  }
-  if (server.exitCode !== null) throw Error("Use an available AUDIT_PORT");
   browser = await chromium.launch({
     channel: process.env.CI ? undefined : "chrome",
     args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
@@ -445,7 +429,7 @@ try {
   await Promise.all([worker(), worker()]);
 } finally {
   await browser?.close();
-  server.kill();
+  close();
 }
 cases.sort((a, b) => b.width - a.width || a.id.localeCompare(b.id));
 function summarize(rows) {
