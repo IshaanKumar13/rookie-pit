@@ -107,6 +107,7 @@ test("lesson tabs load the robot on request and keep notes private across a rest
   expect(copy.progress).not.toHaveProperty("notes");
   await button("Clear all data");
   await button("Confirm clear");
+  await expect(page.getByText("Local progress cleared.", { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), notesKey)).toBeNull();
   await page.locator("input[type=file]").setInputFiles(file);
   await page.getByRole("button", { name: /Replace progress and notes with backup/ }).click();

@@ -61,9 +61,17 @@ export function useDrafts(p: Progress) {
     }
   }, []);
 
-  function clearDrafts() {
+  async function clearDrafts() {
+    // Navigation can abort a pending transaction. Report success only after it commits.
     set({});
-    store("readwrite", (s) => s.clear()).catch(() => warn(true));
+    try {
+      await store("readwrite", (s) => s.clear());
+      warn(false);
+      return true;
+    } catch {
+      warn(true);
+      return false;
+    }
   }
   function get(test: Test) {
     const d = book?.[test];

@@ -50,6 +50,22 @@ for (const width of [1440, 390])
     await page.goto("settings/");
     await press("Clear all data");
     await press("Confirm clear");
+    await expect(page.getByText("Local progress cleared.", { exact: true })).toBeVisible();
+    // Check the stored rows too. A new form assignment can hide a stale draft on the intro screen.
+    const rows = await page.evaluate(async () => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const open = indexedDB.open("rookie-pit-assessments");
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const count = database.transaction("drafts").objectStore("drafts").count();
+      database.close();
+      return new Promise<number>((resolve, reject) => {
+        count.onsuccess = () => resolve(count.result);
+        count.onerror = () => reject(count.error);
+      });
+    });
+    expect(rows).toBe(0);
     await page.goto("test/pre/");
     await expect(button(page, "Begin")).toBeVisible();
   });

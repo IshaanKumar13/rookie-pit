@@ -5,15 +5,43 @@ import { useCourse } from "@/components/Shell";
 import { csv, schema, percent } from "@/data/progress";
 import { notesKey, readNotes, readBackup, type Backup } from "@/components/course/notes";
 export default function Settings() {
-  const { p, clear, replace } = useCourse(),
+  const { p, clear, replace, drafts } = useCourse(),
     [file, set] = useState<"json" | "csv">(),
     [message, say] = useState(""),
     [backup, load] = useState<Backup>(),
     [notes, include] = useState<Backup["notes"]>(),
     [team, code] = useState(""),
+    [busy, wait] = useState(false),
+    [clearMessage, reportClear] = useState(""),
     [clearable, allow] = useState(false);
   const raw =
     file === "json" ? JSON.stringify(notes ? { progress: p, notes } : schema.parse(p), null, 2) : csv(p);
+  async function applyBackup(copy?: Backup) {
+    const report = copy ? say : reportClear;
+    wait(true);
+    say("");
+    reportClear("");
+    try {
+      if (copy) {
+        if (copy.notes) localStorage.setItem(notesKey, JSON.stringify(copy.notes));
+        replace(copy.progress);
+      } else {
+        clear();
+        code("");
+      }
+      include(undefined);
+      set(undefined);
+      load(undefined);
+      const removed = await drafts.clearDrafts();
+      const result = copy ? "Backup restored." : "Local progress cleared.";
+      report(removed ? result : result + " The browser could not confirm deletion of test drafts.");
+      allow(false);
+    } catch {
+      report("Could not finish. Check your browser storage.");
+    } finally {
+      wait(false);
+    }
+  }
   function preview(privateCopy: boolean) {
     try {
       include(privateCopy ? readNotes(localStorage) : undefined);
@@ -63,6 +91,7 @@ export default function Settings() {
             Import a JSON backup{" "}
             <input
               type="file"
+              disabled={busy}
               accept=".json"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
@@ -88,20 +117,7 @@ export default function Settings() {
         </p>
         <p role="status">{message}</p>
         {backup && (
-          <button
-            onClick={() => {
-              try {
-                if (backup.notes) localStorage.setItem(notesKey, JSON.stringify(backup.notes));
-                replace(backup.progress);
-                set(undefined);
-                include(undefined);
-                load(undefined);
-                say("Backup restored.");
-              } catch {
-                say("Could not restore the backup. Check your browser storage.");
-              }
-            }}
-          >
+          <button disabled={busy} onClick={() => applyBackup(backup)}>
             Replace progress {backup.notes ? "and notes " : ""}with backup ({percent(backup.progress)}%)
           </button>
         )}
@@ -123,7 +139,14 @@ export default function Settings() {
         )}
       </section>
       <section className="sheet" id="clear">
-        <Button variant="destructive" onClick={() => allow(true)}>
+        <Button
+          variant="destructive"
+          disabled={busy}
+          onClick={() => {
+            allow(true);
+            reportClear("");
+          }}
+        >
           Clear all data
         </Button>
         {clearable && (
@@ -131,23 +154,15 @@ export default function Settings() {
             <p>
               Erase lesson notes, saved lessons, test drafts, results and legacy progress from this browser?
             </p>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                clear();
-                include(undefined);
-                set(undefined);
-                load(undefined);
-                code("");
-                allow(false);
-                say("Local progress cleared.");
-              }}
-            >
-              Confirm clear
+            <Button variant="destructive" disabled={busy} onClick={() => applyBackup()}>
+              {busy ? "Clearing…" : "Confirm clear"}
             </Button>{" "}
-            <button onClick={() => allow(false)}>Cancel</button>
+            <button disabled={busy} onClick={() => allow(false)}>
+              Cancel
+            </button>
           </>
         )}
+        <p role="status">{clearMessage}</p>
       </section>
     </div>
   );

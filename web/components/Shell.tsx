@@ -92,18 +92,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [path, ready]);
   function replace(value: Progress) {
     const valid = schema.parse(value);
+    localStorage.setItem(key, JSON.stringify(valid));
     writable.current = true;
     warn("");
-    drafts.clearDrafts();
     set(valid);
   }
   function clear() {
-    try {
-      [...legacy, key, "rp-team", notesKey].forEach((k) => localStorage.removeItem(k));
-      replace(empty(fresh()));
-    } catch {
-      warn("Storage is unavailable.");
-    }
+    [...legacy, key, "rp-team", notesKey].forEach((k) => localStorage.removeItem(k));
+    replace(empty(fresh()));
   }
   return (
     <State.Provider value={{ p, drafts, update: set, replace, clear, ready, error }}>

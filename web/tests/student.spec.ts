@@ -65,11 +65,13 @@ for (const width of [1440, 390])
     const path = await (await download).path();
     await click("Clear all data");
     await click("Confirm clear");
+    await expect(page.getByText("Local progress cleared.", { exact: true })).toBeVisible();
     const file = page.locator("input[type=file]");
     await file.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
     await expect(page.getByText(/Invalid backup/)).toBeVisible();
     await file.setInputFiles(path);
     await page.getByText(/Replace progress/).click();
+    await expect(page.getByText("Backup restored.", { exact: true })).toBeVisible();
     await page.reload();
     const data = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
     expect(data.labsPassed).toEqual(["match"]);
