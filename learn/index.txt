@@ -1,34 +1,35 @@
 1:"$Sreact.fragment"
-3:"static/chunks/664-75be7d32dd1eb808.js"
-4:"static/chunks/847-f97091d52b4081f9.js"
-5:"static/chunks/165-864b4b1d6ffac48e.js"
-6:"static/chunks/app/layout-ae78866b7351e542.js"
-7:I[9165,["664","$3","847","$4","165","$5","177","$6"],"default"]
-8:I[1429,[],""]
-9:"static/chunks/app/error-316d1585384f2c3a.js"
-a:I[6220,["664","$3","847","$4","165","$5","39","$9"],"default"]
-b:I[5345,[],""]
-c:"static/chunks/app/not-found-63c3c5633046c6b8.js"
-d:I[8664,["664","$3","345","$c"],""]
-11:"static/chunks/app/learn/page-77ddb97e02178959.js"
-12:I[8502,["664","$3","847","$4","165","$5","459","$11"],"default"]
-13:I[8632,[],"OutletBoundary"]
-14:"$Sreact.suspense"
-16:"ViewportBoundary"
-17:I[8632,[],"$16"]
-19:"MetadataBoundary"
-1a:I[8632,[],"$19"]
-1c:I[4695,[],"default",1]
+3:"static/chunks/8664-4a7e75ac8a5ac0de.js"
+4:"static/chunks/7847-026d66318d717f36.js"
+5:"static/chunks/9165-b4ffc77ed1f39d8d.js"
+6:"static/chunks/app/layout-0bcf1c7a19ad5bb1.js"
+7:I[1980,["8664","$3","7847","$4","9165","$5","7177","$6"],"default"]
+8:I[9165,["8664","$3","7847","$4","9165","$5","7177","$6"],"default"]
+9:I[1429,[],""]
+a:"static/chunks/app/error-5582774db1544275.js"
+b:I[6220,["8664","$3","7847","$4","9165","$5","8039","$a"],"default"]
+c:I[5345,[],""]
+d:"static/chunks/app/not-found-3287e383e8c491a2.js"
+e:I[8664,["8664","$3","4345","$d"],""]
+12:"static/chunks/app/learn/page-c64be6d34574cd00.js"
+13:I[4724,["8664","$3","7847","$4","9165","$5","459","$12"],"default"]
+14:I[8632,[],"OutletBoundary"]
+15:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[8632,[],"$17"]
+1a:"MetadataBoundary"
+1b:I[8632,[],"$1a"]
+1d:I[4695,[],"default",1]
 :HL["/rookie-pit/_next/static/media/512f7db3dabc21be.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/rookie-pit/_next/static/css/3fa990c8389952cb.css","style"]
+:HL["/rookie-pit/_next/static/css/8beef9c7ea2f7cb8.css","style"]
 :HL["/rookie-pit/_next/static/css/65922a321f79939e.css","style"]
 2:"Enable JavaScript to run lessons, save progress and explore the robot."
-f:X
-10:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L12",null,{"updated":"Dec 18, 2026"}],null,["$","$L13",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@15"}]}]]}],"p":false,"v":null}}]]
-e:[["children",{"s":"learn","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lb",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$f"},"c":"$Q10"}]]
-0:{"P":null,"c":["","learn",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/3fa990c8389952cb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/65922a321f79939e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"__variable_50d749 __variable_57c472","children":["$","body",null,{"children":[["$","noscript",null,{"children":"Enable JavaScript to run lessons, save progress and explore the robot."}],["$","$L7",null,{"children":["$","$L8",null,{"parallelRouterKey":"children","error":"$a","errorStyles":[],"errorScripts":null,"template":["$","$Lb",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","nav",null,{"aria-label":"Breadcrumb","className":"breadcrumb","children":[[["$","$1","/",{"children":[["$","$Ld",null,{"className":"","href":"/","children":"Home"}],["$","span",null,{"aria-hidden":"true","children":"/"}]]}]],["$","span",null,{"aria-current":"page","children":"404"}]]}],["$","h1",null,{"children":"Page not found"}],["$","p",null,{"className":"lead","children":"Check the address or search for the lesson, lab or term you need."}],["$","div",null,{"className":"Utility_links__LounR","children":[["$","$Ld",null,{"className":"btn primary","href":"/learn","children":"Open course"}],["$","$Ld",null,{"className":"btn secondary","href":"/","children":"Return home"}]]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]}]]}],"p":false,"v":null},"c":"$Qe"},"h":{"r":["$","$1","h",{"children":[null,["$","$L17",null,{"children":"$L18"}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":"$L1b"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1c",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"MplqN5cw8HSd3KYoVu7m5"}
-f:C
-18:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-1d:I[3633,[],"IconMark"]
-15:null
-1b:[["$","title","0",{"children":"Java for FRC · Rookie Pit"}],["$","meta","1",{"name":"description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","link","2",{"rel":"manifest","href":"/rookie-pit/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"property":"og:title","content":"Rookie Pit · Java for FRC"}],["$","meta","4",{"property":"og:description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","meta","5",{"property":"og:image","content":"https://ishaankumar13.github.io/rookie-pit/preview.png"}],["$","meta","6",{"property":"og:image:width","content":"1200"}],["$","meta","7",{"property":"og:image:height","content":"630"}],["$","meta","8",{"property":"og:image:alt","content":"Rookie Pit. Learn to program an FRC robot in Java with the 6324 practice robot."}],["$","meta","9",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","10",{"name":"twitter:title","content":"Rookie Pit · Java for FRC"}],["$","meta","11",{"name":"twitter:description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","meta","12",{"name":"twitter:image","content":"https://ishaankumar13.github.io/rookie-pit/preview.png"}],["$","meta","13",{"name":"twitter:image:alt","content":"Rookie Pit. Learn to program an FRC robot in Java with the 6324 practice robot."}],["$","meta","14",{"name":"twitter:image:width","content":"1200"}],["$","meta","15",{"name":"twitter:image:height","content":"630"}],["$","link","16",{"rel":"icon","href":"/rookie-pit/icon-16.png","sizes":"16x16","type":"image/png"}],["$","link","17",{"rel":"icon","href":"/rookie-pit/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","18",{"rel":"apple-touch-icon","href":"/rookie-pit/icon-180.png"}],["$","$L1d","19",{}]]
+10:X
+11:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L13",null,{"updated":"Dec 18, 2026"}],null,["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":false,"v":null}}]]
+f:[["children",{"s":"learn","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q11"}]]
+0:{"P":null,"c":["","learn",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/8beef9c7ea2f7cb8.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/65922a321f79939e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"__variable_50d749 __variable_57c472","children":["$","body",null,{"children":[["$","noscript",null,{"children":"Enable JavaScript to run lessons, save progress and explore the robot."}],["$","$L7",null,{"children":["$","$L8",null,{"children":["$","$L9",null,{"parallelRouterKey":"children","error":"$b","errorStyles":[],"errorScripts":null,"template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","nav",null,{"aria-label":"Breadcrumb","className":"breadcrumb","children":[[["$","$1","/",{"children":[["$","$Le",null,{"className":"","href":"/","children":"Home"}],["$","span",null,{"aria-hidden":"true","children":"/"}]]}]],["$","span",null,{"aria-current":"page","children":"404"}]]}],["$","h1",null,{"children":"Page not found"}],["$","p",null,{"className":"lead","children":"Check the address or search for the lesson, lab or term you need."}],["$","div",null,{"className":"Utility_links__LounR","children":[["$","$Le",null,{"className":"btn primary","href":"/learn","children":"Open course"}],["$","$Le",null,{"className":"btn secondary","href":"/","children":"Return home"}]]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"FUpTI9Q5OvMz_vCRVgAIx"}
+10:C
+19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1e:I[3633,[],"IconMark"]
+16:null
+1c:[["$","title","0",{"children":"Java for FRC · Rookie Pit"}],["$","meta","1",{"name":"description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","link","2",{"rel":"manifest","href":"/rookie-pit/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"property":"og:title","content":"Rookie Pit · Java for FRC"}],["$","meta","4",{"property":"og:description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","meta","5",{"property":"og:image","content":"https://ishaankumar13.github.io/rookie-pit/preview.png"}],["$","meta","6",{"property":"og:image:width","content":"1200"}],["$","meta","7",{"property":"og:image:height","content":"630"}],["$","meta","8",{"property":"og:image:alt","content":"Rookie Pit. Learn to program an FRC robot in Java with the 6324 practice robot."}],["$","meta","9",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","10",{"name":"twitter:title","content":"Rookie Pit · Java for FRC"}],["$","meta","11",{"name":"twitter:description","content":"Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab."}],["$","meta","12",{"name":"twitter:image","content":"https://ishaankumar13.github.io/rookie-pit/preview.png"}],["$","meta","13",{"name":"twitter:image:alt","content":"Rookie Pit. Learn to program an FRC robot in Java with the 6324 practice robot."}],["$","meta","14",{"name":"twitter:image:width","content":"1200"}],["$","meta","15",{"name":"twitter:image:height","content":"630"}],["$","link","16",{"rel":"icon","href":"/rookie-pit/icon-16.png","sizes":"16x16","type":"image/png"}],["$","link","17",{"rel":"icon","href":"/rookie-pit/icon-32.png","sizes":"32x32","type":"image/png"}],["$","link","18",{"rel":"apple-touch-icon","href":"/rookie-pit/icon-180.png"}],["$","$L1e","19",{}]]
