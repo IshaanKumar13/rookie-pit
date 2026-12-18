@@ -2,7 +2,7 @@
 
 Rookie Pit teaches FRC programming through Java exercises and a procedural competition robot. The source lives in [web](web) and [desktop](desktop). Start with the [audit and delivery notes](docs/audit.md), [assessment design](docs/assessment.md) or [Java runner decision](docs/adr/001-browser-java.md).
 
-New to FRC? Start with the optional five-minute introduction and two multiple-choice questions. Skip module takes you to the next core lesson without awarding quiz credit. The three tracks contain 22 core lessons with an estimated 6 h 57 min of work. The first WPILib lesson starts after about 1 h 43 min of core work. Go Deeper keeps 13 optional lessons at their original URLs. Labs, pit repairs and assessments have separate progress and are outside the core time estimate. See the [bootcamp notes](docs/bootcamp-preflight.md) for how lesson grouping preserves saved progress.
+Start learning opens Frame and bumper inspection. New to FRC? Use the optional five-minute introduction on Home for a short reading and two multiple-choice questions. Skip module takes you to the next core lesson without awarding quiz credit. The three tracks contain 22 core lessons with an estimated 6 h 57 min of work. The first WPILib lesson starts after about 1 h 43 min of core work. Go Deeper keeps 13 optional lessons at their original URLs. Labs, pit faults and assessments have separate progress and are outside the core time estimate. See the [bootcamp notes](docs/bootcamp-preflight.md) for how lesson grouping preserves saved progress.
 
 ## Run locally
 
