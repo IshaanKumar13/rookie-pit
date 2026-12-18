@@ -134,6 +134,7 @@ export function Header({ path, progress }: HeaderProps) {
     <header className={styles.header}>
       <div className={styles.bar}>
         <Link className={styles.wordmark} href="/" aria-current={current(path, "/")}>
+          <img src={base + "/icon-mark.svg"} width="28" height="28" alt="" />
           Rookie Pit
         </Link>
         <nav className={styles.nav} data-primary-nav aria-label="Main">

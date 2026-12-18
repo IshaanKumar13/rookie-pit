@@ -72,6 +72,9 @@ importers:
       chrome-launcher:
         specifier: ^1.2.3
         version: 1.2.3
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)

@@ -25,14 +25,28 @@ const sourceCodePro = localFont({
 const title = "Rookie Pit · Java for FRC";
 const description =
   "Build Java skills for FIRST Robotics Competition with a virtual robot, hands-on lessons and a browser coding lab.";
-const images = [base + "/preview.png"];
+const images = [
+  {
+    url: base + "/preview.png",
+    width: 1200,
+    height: 630,
+    alt: "Rookie Pit. Learn to program an FRC robot in Java with the 6324 practice robot.",
+  },
+];
 export const metadata = {
   title,
   description,
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ishaankumar13.github.io"),
   openGraph: { title, description, images },
   twitter: { card: "summary_large_image", title, description, images },
-  icons: { icon: base + "/icon-32.png", apple: base + "/icon-180.png" },
+  icons: {
+    icon: [16, 32].map((size) => ({
+      url: base + "/icon-" + size + ".png",
+      sizes: size + "x" + size,
+      type: "image/png",
+    })),
+    apple: base + "/icon-180.png",
+  },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
