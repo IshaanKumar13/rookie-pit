@@ -3,7 +3,8 @@
 import { Check, ChevronRight, ClipboardList, Download } from "lucide-react";
 import { useCourse } from "@/components/Shell";
 import { courseAction } from "@/components/course/action";
-import { Curriculum, duration } from "@/components/course/Curriculum";
+import { duration } from "@/components/course/duration";
+import { Curriculum } from "@/components/course/Curriculum";
 import { LessonTypeIcon } from "@/components/ui/Icon";
 import { Accordion, Card, Chip, ProgressBar, TextLink } from "@/components/ui/Primitives";
 import { tests } from "@/data/bank";

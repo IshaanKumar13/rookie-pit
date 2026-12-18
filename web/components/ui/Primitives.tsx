@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { duration } from "../course/duration";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
 
 type Content = { children: ReactNode };
@@ -83,7 +84,8 @@ export function CourseCard({
       <h3>{title}</h3>
       <span>{description}</span>
       <small>
-        {lessons} lessons · {minutes} min
+        {completed !== undefined ? completed + " of " : ""}
+        {lessons} lessons · {duration(minutes)}
       </small>
       {completed !== undefined && <ProgressBar label={title} value={completed} max={lessons} />}
     </TextLink>

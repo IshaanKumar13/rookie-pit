@@ -4,9 +4,13 @@ import { slug } from "@/data/faults";
 import { latest, next, percent, type Progress } from "@/data/progress";
 import { pathFor } from "@/data/types";
 
+// An unfinished step or lab attempt can exist before the first completed activity.
+export const hasActivity = (p: Progress) =>
+  percent(p) > 0 || Object.values(p.steps).some(Boolean) || Object.values(p.attempts).some(Boolean);
+
 export function courseAction(p: Progress) {
   const suggested = next(p);
-  if (!percent(p)) return { label: "Start course", href: suggested.href };
+  if (!hasActivity(p)) return { label: "Start course", href: suggested.href };
   if (p.pitCleared.length === slug.length && !latest(p, "post"))
     return { label: "Take post-test", href: "/test/post" };
   if (suggested.href === "/progress") return { label: "View results", href: suggested.href };

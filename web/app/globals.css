@@ -62,7 +62,7 @@ main {
 :where(b, strong, legend, th) {
   font-weight: 600;
 }
-:where(.lead, .hero p) {
+.lead {
   font: var(--lead);
 }
 :where(img, svg, canvas) {
@@ -389,56 +389,12 @@ progress::-moz-progress-bar {
   margin-block: 16px;
   border-radius: var(--radius);
 }
-/* Existing screens share the same grid until each learning flow gets its own layout. */
-.hero,
-.grid4,
-.pair,
 .skill,
 .split,
 .workspace,
 .answers {
   display: grid;
   gap: 24px;
-}
-.hero {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: center;
-  margin-block: 8px 48px;
-}
-.hero h1 {
-  margin-block: 8px 16px;
-}
-.hero fieldset {
-  margin-block: 16px 24px;
-}
-.hero .btn {
-  min-height: var(--cta);
-}
-.hero .btn + small {
-  font: var(--small);
-}
-.heroArt {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-.heroArt img {
-  width: 100%;
-  height: clamp(240px, 28vw, 356px);
-  object-fit: contain;
-}
-.heroArt span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-.grid4,
-.skill {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .sheet,
 .split,
@@ -453,16 +409,14 @@ progress::-moz-progress-bar {
   margin-block: 16px;
   padding: 24px;
 }
-.grid4 .sheet,
-.pair .sheet {
-  margin: 0;
-}
-.track {
+.sheet.track {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
-  padding: 16px;
+  overflow: hidden;
+  padding: 0 16px 16px;
+  margin: 0;
 }
 .track:hover {
   border-color: var(--strong);
@@ -472,17 +426,23 @@ progress::-moz-progress-bar {
   text-decoration: underline;
 }
 .track img {
-  width: 100%;
+  width: calc(100% + 32px);
+  max-width: none;
   aspect-ratio: 16/9;
-  object-fit: contain;
+  margin: 0 -16px 8px;
+  border-bottom: 1px solid var(--border);
 }
 .track h3 {
   margin: 0;
 }
-.track small:last-of-type {
+.track small {
   margin-top: auto;
 }
+.track progress {
+  margin: 0;
+}
 .skill {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   gap: 12px;
   padding-block: 12px;
@@ -742,9 +702,6 @@ input[type="range"] {
     position: relative;
     top: auto;
   }
-  .grid4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .split article,
   .work {
     padding: 16px;
@@ -753,22 +710,6 @@ input[type="range"] {
 @media (max-width: 740px) {
   main {
     padding-block: 24px 32px;
-  }
-  .hero,
-  .pair,
-  .grid4 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .hero {
-    margin-block: 0 32px;
-  }
-  .heroArt img {
-    height: 204px;
-  }
-  .hero :is(button, .btn) {
-    font-size: 14px;
-    padding-inline: 12px;
   }
   .sheet {
     padding: 16px;
@@ -801,14 +742,6 @@ input[type="range"] {
   .line small {
     max-width: 44%;
   }
-  .hero .btn {
-    font: var(--body);
-    font-weight: 600;
-    padding-inline: 16px;
-  }
-  .hero .btn + small {
-    width: 100%;
-  }
 }
 @media (pointer: coarse) {
   .mouse {
@@ -828,7 +761,15 @@ input[type="range"] {
   }
 }
 @media print {
-  body, main { display: block; }
-  main { padding: 0; }
-  .skip, .breadcrumb, body > header, body > footer { display: none; }
+  body,
+  main {
+    display: block;
+  }
+  main {
+    padding: 0;
+  }
+  .skip,
+  .breadcrumb {
+    display: none;
+  }
 }

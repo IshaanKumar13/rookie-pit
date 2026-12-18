@@ -1,4 +1,5 @@
 "use client";
+import { duration } from "./duration";
 
 import { Fragment, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
@@ -18,12 +19,6 @@ type Player = {
   go: (step: number) => void;
   close?: () => void;
 };
-
-export function duration(minutes: number) {
-  if (minutes < 60) return minutes + " min";
-  const remainder = minutes % 60;
-  return Math.floor(minutes / 60) + " h" + (remainder ? " " + remainder + " min" : "");
-}
 
 function status(complete: boolean, started: boolean) {
   return complete ? "Complete" : started ? "In progress" : "Not started";
