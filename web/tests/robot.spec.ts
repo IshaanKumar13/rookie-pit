@@ -65,12 +65,12 @@ test("edit a Java lesson, fix its bug, then complete the checkpoint", async ({ p
     const editor = page.locator(".cm-content");
     if (mode === "modify") {
       await editor.fill("public class Solution { int x = ; }");
-      await page.getByText("Run", { exact: true }).click();
+      await page.getByText("Run tests", { exact: true }).click();
       await expect(page.locator(".error").first()).toBeVisible({ timeout: 35000 });
       await expect(page.locator(".cm-lintRange-error").first()).toBeAttached();
     }
     await editor.fill(l.exercise!.solution);
-    await page.getByText("Run", { exact: true }).click();
+    await page.getByText("Run tests", { exact: true }).click();
     await expect(page.getByText("All cases passed.")).toBeVisible({ timeout: 35000 });
     await go();
   }

@@ -17,8 +17,8 @@ const { tests, bank } = load("bank"),
   { empty, key, schema } = load("progress");
 const rules = JSON.parse(readFileSync("design/DESIGN.md", "utf8").split("```json")[1].split("```")[0]);
 const phase = process.argv[2] || "after";
-if (!/^(before|foundation|learning|after|check)$/.test(phase))
-  throw Error("Expected before, foundation, learning, after or check");
+if (!/^(before|foundation|learning|practice|after|check)$/.test(phase))
+  throw Error("Expected before, foundation, learning, practice, after or check");
 const saveShots = ["before", "after"].includes(phase);
 const destination = phase === "check" ? "test-results/ui-audit" : "../docs/ui-redesign/" + phase;
 if (
@@ -65,6 +65,14 @@ const screenshots = new Map([
   ["/test/pre#question", "pre-test"],
   ["/test/pre#results", "results"],
   ["/explorer", "explorer"],
+]);
+const practiceShots = new Map([
+  ["/test/pre", "intro"],
+  ["/pit", "pit"],
+  ["/pit/bumpers", "inspection"],
+  ...[...screenshots].filter(([, name]) =>
+    ["lab-index", "lab-challenge", "pre-test", "results", "explorer"].includes(name),
+  ),
 ]);
 function fixture({ path, state }) {
   const p = empty("A");
@@ -357,8 +365,14 @@ try {
     for (const entry of states) {
       const { path, state } = entry;
       const id = "/" + path + (state === "entry" ? "" : "#" + state);
-      const shot = phase === "learning" && path === "progress" ? "progress" : screenshots.get(id);
-      const learningShot = phase === "learning" && ["track", "lesson", "progress"].includes(shot);
+      const shot =
+        phase === "practice"
+          ? practiceShots.get(id)
+          : phase === "learning" && path === "progress"
+            ? "progress"
+            : screenshots.get(id);
+      const phaseShot =
+        phase === "practice" || (phase === "learning" && ["track", "lesson", "progress"].includes(shot));
       errorLog.length = 0;
       await page.evaluate(
         ([k, data]) => {
@@ -380,11 +394,15 @@ try {
       if (path === "learn/java/pid")
         await page.getByRole("img", { name: /simulated lift height/i }).waitFor();
       if (path.startsWith("lab/")) await page.locator(".cm-content,.monaco-editor").first().waitFor();
+      if (path.startsWith("test/") && state === "entry")
+        await page.getByRole("button", { name: "Begin", exact: true }).waitFor();
       if (state === "question")
         await page
           .getByRole("button", { name: /^Begin\b/i })
           .first()
           .click();
+      if (state === "question")
+        await page.getByRole("navigation", { name: "Question navigator" }).waitFor();
       if (state === "results") await page.locator("main").getByText(/%/).first().waitFor();
       if (state === "returning")
         await page
@@ -395,7 +413,7 @@ try {
         await document.fonts.ready;
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       });
-      if (shot === "explorer") await page.waitForTimeout(750);
+      if (shot === "explorer" || shot === "inspection") await page.waitForTimeout(750);
       const result = await page.evaluate(inspect, rules);
       const findings = axe
         ? (await new AxeBuilder({ page }).analyze()).violations
@@ -404,7 +422,7 @@ try {
         : [];
       if (findings.length) result.violations.push("axe");
       if (errorLog.length) result.violations.push("runtime");
-      if ((saveShots || learningShot) && shot)
+      if ((saveShots || phaseShot) && shot)
         await page.screenshot({
           path: destination + "/" + shot + "-" + width + ".png",
           animations: "disabled",

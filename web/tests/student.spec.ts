@@ -13,8 +13,9 @@ for (const width of [1440, 390])
     for (let i = 0; i < 12; i++) {
       await click("I don’t know");
       await page.locator("fieldset button").first().click();
-      await click("Submit answer");
+      await click(i === 11 ? "Review answers" : "Next question");
     }
+    await click("Submit pre-test");
     await click("View study plan");
     await page.locator('main [data-lesson-id="inspection"]').click();
     await click("Mark complete and continue");
@@ -51,11 +52,11 @@ for (const width of [1440, 390])
     await openMenu();
     if (width === 1440) await header.getByRole("button", { name: "Practice" }).click();
     await header.getByRole("link", { name: "Coding lab" }).click();
-    await click("1. Match wheel power");
-    await click("Run");
+    await page.locator('main a[href$="/lab/match/"]').click();
+    await click("Run tests");
     await expect(page.getByText(/Check the failing rows/)).toBeVisible({ timeout: 35000 });
     await page.locator(".cm-content").fill(labs[0].solution);
-    await click("Run");
+    await click("Run tests");
     await expect(page.getByText("All cases passed.")).toBeVisible({ timeout: 35000 });
     await page.locator("footer").getByRole("link", { name: "Settings & data" }).click();
     await click("Preview JSON");
