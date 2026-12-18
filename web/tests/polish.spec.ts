@@ -64,7 +64,7 @@ test("site assets, recovery and the desktop checksum work under the Pages prefix
   const response = await page.goto("missing-page/");
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Return home" }).click();
-  await expect(page.locator("h1")).toHaveText("Learn to program an FRC robot in Java");
+  await expect(page.locator("h1")).toHaveText("Start learning");
   const preview = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect(new URL(preview!).pathname).toBe("/rookie-pit/preview.png");
   const icons = await page

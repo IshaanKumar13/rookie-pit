@@ -19,6 +19,7 @@ import {
   eligible,
   plan,
   next,
+  lessonPosition,
   completedCore,
   schema,
   percent,
@@ -218,7 +219,7 @@ test("old saves retain optional work without advancing the bootcamp", () => {
 
 test("the introduction is optional even for old saves and a full core completion", () => {
   const old = empty();
-  assert.equal(next(old).href, pathFor(intro));
+  assert.equal(next(old).href, pathFor(coreLessons[0]));
   for (const step of [0, 1, 2]) {
     old.steps.workflow = step;
     assert.deepEqual(readProgress(JSON.stringify(old)), old);
@@ -238,4 +239,21 @@ test("the introduction is optional even for old saves and a full core completion
   assert.equal(percent(old), 100);
   assert.equal(plan(old).length, 0);
   assert.equal(next(old).href, "/lab/" + labs[0].id);
+});
+
+test("an unverified inspection bookmark does not skip the reading or erase earned steps", () => {
+  const p = empty();
+  const [inspection] = coreLessons;
+  assert.equal(inspection.id, "inspection");
+  p.steps.inspection = 2;
+  assert.deepEqual(lessonPosition(p, inspection), { step: 0, unlocked: 0, left: 8 });
+  p.unlocked = { inspection: 2 };
+  p.steps.inspection = 0;
+  const saved = readBackup(JSON.stringify(p)).progress;
+  assert.deepEqual(lessonPosition(saved, inspection), { step: 0, unlocked: 2, left: 2 });
+  assert.equal(next(saved).left, 2);
+  assert.throws(() => readBackup(JSON.stringify({ ...p, unlocked: { inspection: 3 } })));
+  delete p.unlocked;
+  p.lessonsCompleted = ["inspection"];
+  assert.deepEqual(lessonPosition(p, inspection), { step: 0, unlocked: 2, left: 0 });
 });

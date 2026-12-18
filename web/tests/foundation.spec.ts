@@ -70,7 +70,7 @@ test("the course action follows existing progress and the post-test unlock", asy
   await loadHome(page);
   const action = page.locator("header [data-course-action]:visible");
   await expect(action).toHaveText("Start learning");
-  await expect(action).toHaveAttribute("href", "/rookie-pit" + pathFor(lessons[3]) + "/");
+  await expect(action).toHaveAttribute("href", "/rookie-pit" + pathFor(lessons[0]) + "/");
   const save = {
     ...empty(),
     lessonsCompleted: lessons.slice(0, 12).map((l) => l.id),

@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator("#java [data-lesson-id]")).toHaveCount(14);
     await expect(page.locator("[data-lesson-id]")).toHaveCount(lessons.length);
     await page.locator('[data-lesson-id="inspection"]').click();
-    const [current, next] = lessons;
+    const [current, , next] = lessons;
     await expect(page.locator("h1")).toHaveText(current.title);
     const menu = page.getByRole("button", { name: "Open course content" });
     const row = page.locator("[data-current-lesson]:visible");

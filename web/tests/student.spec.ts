@@ -50,8 +50,8 @@ for (const width of [1440, 390]) {
         await expect(explanation.locator("p")).toBeVisible();
         const recommendation = main
           .locator("aside")
-          .getByRole("link", { name: "Your first FRC match and pit handoff" });
-        await expect(recommendation).toHaveAttribute("href", /\/learn\/safety\/workflow\/$/);
+          .getByRole("link", { name: "Frame and bumper inspection" });
+        await expect(recommendation).toHaveAttribute("href", /\/learn\/safety\/inspection\/$/);
         const destination = await recommendation.getAttribute("href");
         await main.getByRole("link", { name: "View study plan" }).click();
         await expect(page.getByRole("heading", { name: "Your study plan" })).toBeVisible();
@@ -63,9 +63,6 @@ for (const width of [1440, 390]) {
         });
         await expect(start).toHaveAttribute("href", destination!);
         await start.click();
-        await expect(heading).toHaveText("Your first FRC match and pit handoff");
-        if (phone) await button("Open course content").tap();
-        await page.locator('[data-lesson-id="inspection"]:visible').click();
         await expect(heading).toHaveText("Frame and bumper inspection");
       });
 
@@ -85,11 +82,11 @@ for (const width of [1440, 390]) {
         await expect(page.getByText(/Lesson complete/)).toBeVisible();
         await expect(next).toHaveText("Next");
         await next.click();
-        await expect(heading).toHaveText("Secure a moving joint");
+        await expect(heading).toHaveText("Respond to a damaged battery");
         if (phone) await button("Open course content").tap();
         await expect(page.locator("[data-current-lesson]:visible")).toHaveAttribute(
           "data-lesson-id",
-          "fasteners",
+          "battery",
         );
         await expect(
           page.locator('[data-lesson-id="inspection"]:visible [aria-label="Complete"]'),
@@ -213,6 +210,16 @@ test("keyboard only lesson and skip warning", async ({ page }) => {
   await expect(page.locator("[data-lesson-footer] .primary")).toBeEnabled();
   await page.keyboard.press("Alt+ArrowRight");
   await expect(page.getByText("Arrange the steps")).toBeVisible();
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect(page.getByText("Arrange the steps")).toBeVisible();
+  for (const step of [
+    "Form the starting configuration",
+    "Measure the fixed perimeter",
+    "Check the height against R104",
+    "Verify both weight configurations",
+  ]) {
+    await page.getByRole("button", { name: step }).press("Enter");
+  }
   await page.keyboard.press("Alt+ArrowRight");
   const target = page.getByRole("button", { name: "116 lb under R103" });
   for (let n = 0; n < 45 && !(await target.evaluate((e) => document.activeElement === e)); n++)

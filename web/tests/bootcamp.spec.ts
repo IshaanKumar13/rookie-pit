@@ -57,7 +57,10 @@ for (const width of [1440, 390]) {
           } else {
             await expect(page.locator("header [aria-current]")).toHaveText("Rookie Pit");
             await expect(page.locator("main").getByText("6 h 57 min core bootcamp")).toBeVisible();
-            await expect(page.locator("main").getByText("Start learning")).toBeVisible();
+            await expect(page.locator("h1")).toHaveText("Start learning");
+            await expect(
+              page.locator("main").getByRole("link", { name: "Start learning", exact: true }),
+            ).toBeVisible();
           }
           expect(
             await page.evaluate(
@@ -117,14 +120,14 @@ for (const width of [1440, 390]) {
       await expect(page.getByText("Arrange the steps")).toHaveCount(0);
       if (phone) await skip.tap();
       else await skip.press("Enter");
-      await expect(page).toHaveURL(/safety\/battery\/$/);
+      await expect(page).toHaveURL(/safety\/inspection\/$/);
       await page.reload();
       await expect.poll(async () => (await saved()).introSkipped).toBe(true);
       expect((await saved()).lessonsCompleted).toEqual([]);
       await page.goto("progress/");
       const introLink = page.getByRole("link", { name: "FRC introduction · Skipped" });
       await expect(introLink).toBeVisible();
-      await expect(page.locator("main a.primary")).toHaveAttribute("href", /safety\/battery\/$/);
+      await expect(page.locator("main a.primary")).toHaveAttribute("href", /safety\/inspection\/$/);
       await introLink.click();
       await page.getByText("Match timing and pit handoff checklist").click();
       await expect(page.getByText("Call out the repair")).toBeVisible();
@@ -141,7 +144,7 @@ for (const width of [1440, 390]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await forward.click();
       }
-      await expect(page).toHaveURL(/safety\/battery\/$/);
+      await expect(page).toHaveURL(/safety\/inspection\/$/);
       await expect.poll(async () => (await saved()).lessonsCompleted).toEqual(["workflow"]);
       await page.goto("progress/");
       await expect(page.getByText("FRC introduction · Complete")).toBeVisible();
