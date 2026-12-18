@@ -4,17 +4,21 @@ import { latest, type Progress } from "@/data/progress";
 import { savedDraft, type Draft } from "./attempt";
 
 type Book = Partial<Record<Test, Draft>>;
-let db: Promise<IDBDatabase> | undefined;
+const databases = new Map<string, Promise<IDBDatabase>>();
 
 // A draft may contain flags, gaps and Java source. Keep it out of scored backups and the mentor CSV.
-async function store(mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRequest) {
-  db ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open("rookie-pit-assessments", 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("drafts", { keyPath: "test" });
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
-  const database = await db;
+async function store(name: string, mode: IDBTransactionMode, action: (s: IDBObjectStore) => IDBRequest) {
+  if (!databases.has(name))
+    databases.set(
+      name,
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const open = indexedDB.open(name, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("drafts", { keyPath: "test" });
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      }),
+    );
+  const database = await databases.get(name)!;
   return new Promise<unknown>((resolve, reject) => {
     const tx = database.transaction("drafts", mode);
     const request = action(tx.objectStore("drafts"));
@@ -23,12 +27,12 @@ async function store(mode: IDBTransactionMode, action: (s: IDBObjectStore) => ID
   });
 }
 
-export function useDrafts(p: Progress) {
+export function useDrafts(p: Progress, name: string) {
   const [book, set] = useState<Book | null>(null);
   const [failed, warn] = useState(false);
   useEffect(() => {
     let current = true;
-    store("readonly", (s) => s.getAll())
+    store(name, "readonly", (s) => s.getAll())
       .then((values) => {
         const records: Book = {};
         if (Array.isArray(values))
@@ -47,25 +51,28 @@ export function useDrafts(p: Progress) {
     return () => {
       current = false;
     };
-  }, []);
+  }, [name]);
 
-  const save = useCallback(async (test: Test, draft?: Draft) => {
-    set((old) => ({ ...old, [test]: draft }));
-    try {
-      await store("readwrite", (s) => (draft ? s.put(draft) : s.delete(test)));
-      warn(false);
-      return true;
-    } catch {
-      warn(true);
-      return false;
-    }
-  }, []);
+  const save = useCallback(
+    async (test: Test, draft?: Draft) => {
+      set((old) => ({ ...old, [test]: draft }));
+      try {
+        await store(name, "readwrite", (s) => (draft ? s.put(draft) : s.delete(test)));
+        warn(false);
+        return true;
+      } catch {
+        warn(true);
+        return false;
+      }
+    },
+    [name],
+  );
 
   async function clearDrafts() {
     // Navigation can abort a pending transaction. Report success only after it commits.
     set({});
     try {
-      await store("readwrite", (s) => s.clear());
+      await store(name, "readwrite", (s) => s.clear());
       warn(false);
       return true;
     } catch {

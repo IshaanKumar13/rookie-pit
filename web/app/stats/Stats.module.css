@@ -1,0 +1,122 @@
+.dashboard h2 {
+  margin-top: 32px;
+}
+.toolbar,
+.tracks > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.toolbar {
+  margin: 24px 0 12px;
+}
+.toolbar :is(h1, h2) {
+  margin: 0 auto 0 0;
+}
+.toolbar select {
+  margin-left: 6px;
+}
+.metrics,
+.tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.metrics > div {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+}
+.metrics dt {
+  font: var(--small);
+  color: var(--secondary);
+}
+.metrics dd {
+  margin: 6px 0 0;
+  font: var(--h2);
+  font-variant-numeric: tabular-nums;
+}
+.tracks {
+  gap: 24px;
+}
+.tracks progress {
+  width: 100%;
+}
+.dashboard summary {
+  color: var(--primary);
+  font-weight: 600;
+}
+.scroll {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+}
+.scroll table {
+  border-spacing: 0;
+  border-collapse: separate;
+  white-space: nowrap;
+  min-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.scroll th,
+.scroll td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  background: var(--canvas);
+}
+.scroll th {
+  padding-block: 4px;
+  background: var(--band);
+}
+.scroll button {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.scroll [aria-sort]:not([aria-sort="none"]) {
+  color: var(--primary);
+}
+.scroll :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--border);
+}
+.scroll td:first-child {
+  font: var(--code);
+}
+@media (max-width: 740px) {
+  .metrics,
+  .tracks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metrics > div {
+    padding: 12px;
+  }
+  .metrics dd {
+    font: var(--h3);
+  }
+  .toolbar h1,
+  .toolbar h2,
+  .toolbar input {
+    width: 100%;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+}
+
+@media (min-width: 741px) {
+  .toolbar input {
+    width: 255px;
+  }
+}
+@media (max-width: 740px) {
+  .metrics > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+}

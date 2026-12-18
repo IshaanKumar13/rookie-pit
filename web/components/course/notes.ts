@@ -9,16 +9,21 @@ const notebook = z.partialRecord(lessonIds, z.string());
 const privateBackup = z.strictObject({ progress: schema, notes: notebook });
 export type Backup = { progress: Progress; notes?: z.infer<typeof notebook> };
 
-export function readNotes(store: Pick<Storage, "getItem">) {
-  return notebook.parse(JSON.parse(store.getItem(notesKey) ?? "{}"));
+export function readNotes(store: Pick<Storage, "getItem">, key = notesKey) {
+  return notebook.parse(JSON.parse(store.getItem(key) ?? "{}"));
 }
 
-export function saveNote(store: Pick<Storage, "getItem" | "setItem">, id: string, text: string) {
+export function saveNote(
+  store: Pick<Storage, "getItem" | "setItem">,
+  id: string,
+  text: string,
+  key = notesKey,
+) {
   // Read the latest copy so writing here preserves lessons edited in other tabs.
-  const notes = readNotes(store);
+  const notes = readNotes(store, key);
   if (text) notes[id] = text;
   else delete notes[id];
-  store.setItem(notesKey, JSON.stringify(notes));
+  store.setItem(key, JSON.stringify(notes));
 }
 
 export function readBackup(raw: string): Backup {

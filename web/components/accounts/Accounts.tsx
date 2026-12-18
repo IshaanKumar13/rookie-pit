@@ -1,0 +1,344 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+import type { User } from "firebase/auth";
+import { Button, TextLink } from "../ui/Primitives";
+import type { Session } from "./firebase";
+import { configured } from "./config";
+import styles from "./Accounts.module.css";
+
+const SessionData = createContext<Session | null>(null);
+export const useSession = () => useContext(SessionData);
+export function useStorageKey(key: string) {
+  const session = useSession();
+  return session ? key + ":" + session.profile.user_id : key;
+}
+
+export default function Accounts({ children }: { children: ReactNode }) {
+  return configured ? <Gate>{children}</Gate> : children;
+}
+
+type Mode = "loading" | "login" | "create" | "team" | "verify" | "failed";
+type Cloud = typeof import("./firebase");
+function Gate({ children }: { children: ReactNode }) {
+  const help = usePathname()?.replace(/\/$/, "") === "/help";
+  const [cloud, connect] = useState<Cloud>();
+  const [session, setSession] = useState<Session | null>(null);
+  const [mode, show] = useState<Mode>("loading");
+  const [supervisor, choose] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [unsynced, allowExit] = useState(false);
+  const [message, say] = useState("");
+  const current = useRef<User | null>(null);
+  const registration = useRef<{ team: string; code: string } | null>(null);
+  const [visitError, visitFailed] = useState(false);
+  const creating = mode === "create",
+    verifying = mode === "verify";
+  const withEmail = creating || mode === "login";
+  const needsCode = verifying || (creating && supervisor);
+
+  useEffect(() => {
+    let live = true,
+      stop: (() => void) | undefined;
+    const fail = () => {
+      if (live) show("failed");
+    };
+    import("./firebase")
+      .then((api) => {
+        if (!live) return;
+        connect(api);
+        stop = api.listen(async (user) => {
+          current.current = user;
+          setSession(null);
+          allowExit(false);
+          setBusy(false);
+          say("");
+          choose(false);
+          if (!user) {
+            show("login");
+            api.visit().catch(() => visitFailed(true));
+            return;
+          }
+          show("loading");
+          const signup = registration.current;
+          registration.current = null;
+          try {
+            if (signup) await api.enroll(signup.team);
+            const profile = await api.account(user);
+            if (!live || current.current !== user) return;
+            if (!profile) {
+              show("team");
+              return;
+            }
+            if (signup?.code) {
+              try {
+                await api.promote(profile.team_id, signup.code);
+                const promoted = await api.account(user);
+                if (promoted) profile.role = promoted.role;
+              } catch (error) {
+                if (live && current.current === user) {
+                  say(codeError(error));
+                  show("verify");
+                }
+                return;
+              }
+            }
+            const active = await api.openSession(profile);
+            if (!live || current.current !== user) return;
+            setSession(active);
+            api
+              .visit()
+              .then(() => visitFailed(false))
+              .catch(() => visitFailed(true));
+          } catch {
+            if (current.current === user) fail();
+          }
+        }, fail);
+      })
+      .catch(fail);
+    return () => {
+      live = false;
+      stop?.();
+    };
+  }, []);
+
+  function codeError(error: unknown) {
+    const code = (error as { code?: string })?.code;
+    if (code === "functions/resource-exhausted") return "Too many attempts. Try again in 15 minutes.";
+    if (code === "functions/permission-denied")
+      return "Invalid or inactive code. Your account still has student access.";
+    return "Could not confirm supervisor access. Check your connection and try again.";
+  }
+  async function signOut() {
+    setBusy(true);
+    try {
+      window.dispatchEvent(new Event("rookie-signout"));
+      if (session && !unsynced) {
+        await Promise.race([session.flush(), new Promise((_, reject) => setTimeout(reject, 6000))]);
+      }
+      await cloud?.signOut();
+    } catch {
+      allowExit(true);
+      say("Could not finish saving. Export a backup in Settings or sign out without syncing.");
+      setBusy(false);
+    }
+  }
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!cloud || busy) return;
+    say("");
+    const data = new FormData(e.currentTarget);
+    const value = (name: string) => String(data.get(name) ?? "");
+    const password = value("password"),
+      code = value("code").trim(),
+      team = value("team");
+    if (creating && password !== value("confirmation")) {
+      say("Passwords don’t match.");
+      return;
+    }
+    if (needsCode && !/^[a-z0-9]{6,8}$/i.test(code.replaceAll("-", ""))) {
+      say("Use a 6 to 8 character team code.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (withEmail) {
+        registration.current = creating ? { team, code } : null;
+        await cloud.login(value("email").trim(), password, creating);
+      } else if (current.current) {
+        if (verifying) {
+          const profile = await cloud.account(current.current);
+          if (profile) await cloud.promote(profile.team_id, code);
+        } else await cloud.enroll(team);
+        location.reload();
+      }
+    } catch (error) {
+      registration.current = null;
+      say(
+        verifying
+          ? codeError(error)
+          : creating
+            ? "Could not create the account. Check the email and password or try signing in."
+            : mode === "team"
+              ? "Could not save the team. Try again."
+              : "Sign-in failed. Check your email and password.",
+      );
+      setBusy(false);
+    }
+  }
+  async function reset(email: string) {
+    if (!cloud || !email) {
+      say("Enter your email first.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await cloud.reset(email);
+      say("If the account exists, check your email for a reset link.");
+    } catch {
+      say("Could not request a reset. Check the email and try again.");
+    }
+    setBusy(false);
+  }
+  if (session) {
+    const { profile } = session;
+    return (
+      <SessionData.Provider value={session} key={profile.user_id}>
+        <div className={styles.strip}>
+          <div>
+            <span>
+              Team {profile.team_id} · {profile.role}
+              <span className={styles.id}> · {profile.user_id.slice(0, 8)}</span>
+            </span>
+            {profile.role !== "student" && <TextLink href="/stats">Statistics</TextLink>}
+            <Button variant="tertiary" disabled={busy} onClick={signOut}>
+              {unsynced ? "Sign out without syncing" : "Sign out"}
+            </Button>
+            {visitError && <small role="status">Visit could not be recorded.</small>}
+            {message && <span role="alert">{message}</span>}
+          </div>
+        </div>
+        {children}
+      </SessionData.Provider>
+    );
+  }
+  if (help) return children;
+  const title = {
+    loading: "Opening Rookie Pit…",
+    login: "Sign in",
+    create: "Create account",
+    team: "Enter your team number",
+    verify: "Verify supervisor access",
+    failed: "Account unavailable",
+  }[mode];
+  return (
+    <main className={styles.main}>
+      <div className={styles.brand}>
+        <strong>Rookie Pit</strong>
+        <TextLink href="/help">Help and glossary</TextLink>
+      </div>
+      <h1>{title}</h1>
+      {mode === "failed" ? (
+        <>
+          <p>We couldn’t load your account. Check your connection and try again.</p>
+          <Button onClick={() => location.reload()}>Retry</Button>
+        </>
+      ) : (
+        mode !== "loading" && (
+          <form onSubmit={submit} key={mode}>
+            {withEmail && (
+              <label>
+                Email
+                <input name="email" autoComplete="email" type="email" required />
+              </label>
+            )}
+            {(creating || mode === "team") && (
+              <label>
+                FRC team number
+                <input name="team" required inputMode="numeric" pattern="[1-9][0-9]{0,5}" maxLength={6} />
+              </label>
+            )}
+            {creating && (
+              <fieldset>
+                <legend>Role</legend>
+                <div className={styles.roles}>
+                  {["Student", "Supervisor"].map((role, i) => (
+                    <label key={role}>
+                      <input
+                        type="radio"
+                        name="role"
+                        checked={supervisor === !!i}
+                        onChange={() => choose(!!i)}
+                      />
+                      {role}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {needsCode && (
+              <label>
+                Supervisor code
+                <input name="code" type="password" autoComplete="off" required maxLength={9} minLength={6} />
+              </label>
+            )}
+            {withEmail && (
+              <label>
+                Password
+                <input
+                  type="password"
+                  name="password"
+                  required
+                  minLength={creating ? 8 : 1}
+                  autoComplete={creating ? "new-password" : "current-password"}
+                />
+                {creating && <small>Use at least 8 characters.</small>}
+              </label>
+            )}
+            {creating && (
+              <label>
+                Confirm password
+                <input
+                  name="confirmation"
+                  type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                />
+              </label>
+            )}
+            {message && <p role="status">{message}</p>}
+            <Button type="submit" disabled={busy} variant="primary">
+              {busy ? "Please wait…" : mode === "team" ? "Save team" : title}
+            </Button>
+            {verifying && (
+              <Button disabled={busy} onClick={() => location.reload()}>
+                Continue as student
+              </Button>
+            )}
+            {withEmail && (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  show(creating ? "login" : "create");
+                  say("");
+                  choose(false);
+                }}
+              >
+                {creating ? "Sign in instead" : "Create account"}
+              </Button>
+            )}
+            {mode === "login" && (
+              <Button
+                disabled={busy}
+                variant="tertiary"
+                onClick={(e) => reset(String(new FormData(e.currentTarget.form!).get("email") ?? ""))}
+              >
+                Reset password
+              </Button>
+            )}
+            {creating && (
+              <small>
+                Your email is used for sign-in and password resets. Reports use your internal ID and team
+                number.
+              </small>
+            )}
+          </form>
+        )
+      )}
+      {current.current && mode !== "loading" && (
+        <Button variant="tertiary" onClick={signOut}>
+          Sign out
+        </Button>
+      )}
+    </main>
+  );
+}

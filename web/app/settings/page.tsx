@@ -1,4 +1,6 @@
 "use client";
+import { useStorageKey } from "@/components/accounts/Accounts";
+import { configured } from "@/components/accounts/config";
 import { useRef, useState } from "react";
 import { Breadcrumb, Button, CodeBlock } from "@/components/ui/Primitives";
 import { useCourse } from "@/components/Shell";
@@ -30,6 +32,7 @@ const formats = [
 type Format = (typeof formats)[number];
 
 export default function Settings() {
+  const notebook = useStorageKey(notesKey);
   const { p, clear, replace, drafts, ready } = useCourse();
   const [preview, setPreview] = useState<{ format: Format; raw: string }>();
   const [previewError, setPreviewError] = useState("");
@@ -53,7 +56,9 @@ export default function Settings() {
         format.name === "CSV"
           ? csv(p)
           : JSON.stringify(
-              format.name === "JSON" ? schema.parse(p) : { progress: p, notes: readNotes(localStorage) },
+              format.name === "JSON"
+                ? schema.parse(p)
+                : { progress: p, notes: readNotes(localStorage, notebook) },
               null,
               2,
             );
@@ -112,7 +117,7 @@ export default function Settings() {
     reportClear("");
     try {
       if (copy) {
-        if (copy.notes) localStorage.setItem(notesKey, JSON.stringify(copy.notes));
+        if (copy.notes) localStorage.setItem(notebook, JSON.stringify(copy.notes));
         replace(copy.progress);
       } else {
         clear();
@@ -123,7 +128,11 @@ export default function Settings() {
       setBackup(undefined);
       if (picker.current) picker.current.value = "";
       const removed = await drafts.clearDrafts();
-      const result = copy ? "Backup restored." : "Local progress cleared.";
+      const result = copy
+        ? "Backup restored."
+        : configured
+          ? "Course reset requested."
+          : "Local progress cleared.";
       report(removed ? result : result + " The browser could not confirm deletion of test drafts.");
       setClearable(false);
     } catch {
@@ -144,43 +153,47 @@ export default function Settings() {
       />
       <h1>Settings &amp; data</h1>
       <p className="lead">
-        Your work stays in this browser. Save a JSON backup before you switch devices or clear your data.
+        {configured
+          ? "Progress syncs to your account. Notes and unfinished tests stay in this browser."
+          : "Your work stays in this browser. Save a JSON backup before you switch devices or clear your data."}
       </p>
       <div className={styles.columns}>
         <section id="backups">
           <h2>Backups</h2>
           <p>Preview the file before saving it. All downloads exclude unfinished test drafts.</p>
-          {formats.map((format) => (
-            <div key={format.name} className={styles.format}>
-              <h3>{format.title}</h3>
-              <p>{format.detail}</p>
-              <Button
-                disabled={disabled}
-                aria-expanded={preview?.format.name === format.name}
-                onClick={() => showPreview(format)}
-              >
-                Preview {format.name}
-              </Button>
-              {preview?.format.name === format.name && (
-                <>
-                  {format.name === "CSV" && !p.history.length && (
-                    <p className={styles.status}>
-                      No submitted tests yet. This file contains only column headings.
-                    </p>
-                  )}
-                  <CodeBlock>{preview.raw}</CodeBlock>
-                  <div className="row">
-                    <Button variant="primary" onClick={download}>
-                      Download {format.name}
-                    </Button>
-                    <Button variant="tertiary" onClick={() => setPreview(undefined)}>
-                      Close preview
-                    </Button>
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
+          {formats
+            .filter((f) => !configured || f.name !== "progress and notes")
+            .map((format) => (
+              <div key={format.name} className={styles.format}>
+                <h3>{format.title}</h3>
+                <p>{format.detail}</p>
+                <Button
+                  disabled={disabled}
+                  aria-expanded={preview?.format.name === format.name}
+                  onClick={() => showPreview(format)}
+                >
+                  Preview {format.name}
+                </Button>
+                {preview?.format.name === format.name && (
+                  <>
+                    {format.name === "CSV" && !p.history.length && (
+                      <p className={styles.status}>
+                        No submitted tests yet. This file contains only column headings.
+                      </p>
+                    )}
+                    <CodeBlock>{preview.raw}</CodeBlock>
+                    <div className="row">
+                      <Button variant="primary" onClick={download}>
+                        Download {format.name}
+                      </Button>
+                      <Button variant="tertiary" onClick={() => setPreview(undefined)}>
+                        Close preview
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
           {previewError && <p role="alert">{previewError}</p>}
         </section>
         <div className={styles.stack}>
@@ -209,31 +222,41 @@ export default function Settings() {
               </Button>
             )}
           </section>
-          <section>
-            <h2>Mentor view</h2>
-            <p>
-              Select a progress JSON file above and enter a team code to compare completion without restoring
-              the file. The code labels this comparison only. Share progress files without lesson notes.
-            </p>
-            <label className={styles.field}>
-              Team code
-              <input maxLength={12} value={team} onChange={(e) => setTeam(e.target.value)} />
-            </label>
-            {team && (
-              <p role="status" className={styles.status}>
-                {team} · This device {percent(p)}% core complete ·{" "}
-                {backup
-                  ? "Backup " + percent(backup.progress) + "% core complete"
-                  : "Choose a backup to compare."}
+          {!configured && (
+            <section>
+              <h2>Mentor view</h2>
+              <p>
+                Select a progress JSON file above and enter a team code to compare completion without
+                restoring the file. The code labels this comparison only. Share progress files without lesson
+                notes.
               </p>
-            )}
-          </section>
+              <label className={styles.field}>
+                Team code
+                <input maxLength={12} value={team} onChange={(e) => setTeam(e.target.value)} />
+              </label>
+              {team && (
+                <p role="status" className={styles.status}>
+                  {team} · This device {percent(p)}% core complete ·{" "}
+                  {backup
+                    ? "Backup " + percent(backup.progress) + "% core complete"
+                    : "Choose a backup to compare."}
+                </p>
+              )}
+            </section>
+          )}
           <section id="clear">
-            <h2>Clear this browser</h2>
-            <p>Remove saved lessons, notes, test drafts, results and earlier progress from this browser.</p>
+            <h2>{configured ? "Reset course progress" : "Clear this browser"}</h2>
+            <p>
+              {configured
+                ? "Remove course results from your account and notes and drafts on this device. Your account, visits and total activity remain."
+                : "Remove saved lessons, notes, test drafts, results and earlier progress from this browser."}
+            </p>
             {clearable ? (
               <>
-                <p>This cannot be undone. Clear all local data?</p>
+                <p>
+                  This cannot be undone.{" "}
+                  {configured ? "Reset your account’s progress?" : "Clear all local data?"}
+                </p>
                 <div className="row">
                   <Button variant="destructive" disabled={disabled} onClick={() => applyBackup()}>
                     {busy ? "Clearing…" : "Confirm clear"}
@@ -252,7 +275,7 @@ export default function Settings() {
                   reportClear("");
                 }}
               >
-                Clear all data
+                {configured ? "Reset progress" : "Clear all data"}
               </Button>
             )}
             <p role="status" className={styles.status}>

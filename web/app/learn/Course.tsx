@@ -1,5 +1,6 @@
 "use client";
 
+import { configured } from "@/components/accounts/config";
 import { Check, ChevronRight, ClipboardList, Download } from "lucide-react";
 import { useCourse } from "@/components/Shell";
 import { courseAction } from "@/components/course/action";
@@ -129,7 +130,11 @@ function Summary() {
               : "Take the optional pre-test"}
         </TextLink>
         {!pre && <small>20–25 min · Get a study plan</small>}
-        <p>Your progress stays in this browser. No account required.</p>
+        <p>
+          {configured
+            ? "Your progress syncs to your Rookie Pit account."
+            : "Your progress stays in this browser. No account required."}
+        </p>
         <TextLink href="/download">
           <Download aria-hidden="true" size={20} strokeWidth={1.5} />
           Download the desktop app

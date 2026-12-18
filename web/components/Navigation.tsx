@@ -1,5 +1,6 @@
 "use client";
 
+import { configured } from "./accounts/config";
 import { useRef, useState } from "react";
 import { Accordion, TextLink as Link } from "./ui/Primitives";
 import { Menu, X } from "lucide-react";
@@ -22,6 +23,7 @@ const practice = [
 
 // Only known routes have an active parent. A missing lesson should not highlight Course.
 const parents = new Map<string, string>([
+  ["/stats", "/progress"],
   ["/settings", "/progress"],
   ["/download", "/help"],
   ["/explorer", "/lab"],
@@ -172,6 +174,11 @@ export function Footer() {
           <Link href="/settings" prefetch={false}>
             Settings &amp; data
           </Link>
+          {!configured && (
+            <Link href="/stats" prefetch={false}>
+              Statistics
+            </Link>
+          )}
           <Accordion heading="Dependency licenses">
             {licenses.map(([label, file]) => (
               <a href={base + "/licenses/" + file} key={file}>
@@ -181,7 +188,7 @@ export function Footer() {
           </Accordion>
         </section>
         <div className={styles.versions}>
-          Rookie Pit · Java {versions.java} · WPILib {versions.web}
+          Rookie Pit · {!configured && "Local preview mode · "}Java {versions.java} · WPILib {versions.web}
         </div>
       </div>
     </footer>

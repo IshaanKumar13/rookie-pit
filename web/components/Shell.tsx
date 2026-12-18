@@ -1,5 +1,8 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
+import { useSession, useStorageKey } from "./accounts/Accounts";
+import { configured } from "./accounts/config";
+import { useActivity, clearLocalActivity } from "./accounts/activity";
 import { usePathname } from "next/navigation";
 import { Banner, TextLink as Link } from "./ui/Primitives";
 import { StatusIcon } from "./ui/Icon";
@@ -63,30 +66,44 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [p, set] = useState(() => empty()),
     [ready, start] = useState(false),
     [error, warn] = useState("");
-  const drafts = useDrafts(p);
+  const session = useSession();
+  const storageKey = useStorageKey(key),
+    notebook = useStorageKey(notesKey);
+  const drafts = useDrafts(p, useStorageKey("rookie-pit-assessments"));
+  const resetting = useRef(false);
+  const [syncError, syncFailed] = useState(false);
   const route = path.replace(/\/$/, "") || "/";
+  const timingError = useActivity(route, ready);
   const player = isLessonPath(route);
   // Leave a damaged save untouched until the student explicitly imports or clears data.
   const writable = useRef(false);
   useEffect(() => {
     try {
-      set(migrate(localStorage, fresh()));
-      writable.current = true;
+      if (session) set(session.initial ?? empty(fresh()));
+      else if (!configured) set(migrate(localStorage, fresh()));
+      writable.current = !!session || !configured;
     } catch {
       warn(
         "Could not load saved data. Changes stay in this tab until you import a valid backup or clear data in Settings.",
       );
     }
     start(true);
-  }, []);
+  }, [session]);
   useEffect(() => {
-    if (ready && writable.current)
-      try {
-        localStorage.setItem(key, JSON.stringify(schema.parse(p)));
-      } catch {
-        warn("Progress could not be saved. Export a backup before leaving.");
-      }
-  }, [ready, p]);
+    if (!ready || !writable.current) return;
+    if (session) {
+      session
+        .save(p, resetting.current)
+        .then(() => syncFailed(false))
+        .catch(() => syncFailed(true));
+      resetting.current = false;
+    }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(schema.parse(p)));
+    } catch {
+      warn("Progress could not be saved. Export a backup before leaving.");
+    }
+  }, [ready, p, storageKey, session]);
   useEffect(() => {
     const url = path.replace(/\/$/, "");
     if (ready && /^\/(learn|lab|pit|test)\//.test(url))
@@ -96,13 +113,18 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [path, ready]);
   function replace(value: Progress) {
     const valid = schema.parse(value);
-    localStorage.setItem(key, JSON.stringify(valid));
+    localStorage.setItem(storageKey, JSON.stringify(valid));
+    resetting.current = true;
     writable.current = true;
     warn("");
     set(valid);
   }
   function clear() {
-    [...legacy, key, "rp-team", notesKey].forEach((k) => localStorage.removeItem(k));
+    if (!session) {
+      [...legacy, "rp-team"].forEach((k) => localStorage.removeItem(k));
+      clearLocalActivity();
+    }
+    localStorage.removeItem(notebook);
     replace(empty(fresh()));
   }
   return (
@@ -110,6 +132,10 @@ export default function Shell({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      {syncError && (
+        <Banner tone="error">Changes haven’t synced. Export a backup in Settings before leaving.</Banner>
+      )}
+      {timingError && <Banner tone="error">Could not record active time.</Banner>}
       {player ? (
         children
       ) : (

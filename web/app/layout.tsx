@@ -1,5 +1,6 @@
 import localFont from "next/font/local";
 import { base } from "@/data/versions";
+import Accounts from "@/components/accounts/Accounts";
 import Shell from "@/components/Shell";
 import "../design/tokens.css";
 import "./globals.css";
@@ -53,7 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={sourceSans3.variable + " " + sourceCodePro.variable}>
       <body>
         <noscript>Enable JavaScript to run lessons, save progress and explore the robot.</noscript>
-        <Shell>{children}</Shell>
+        <Accounts>
+          <Shell>{children}</Shell>
+        </Accounts>
       </body>
     </html>
   );
