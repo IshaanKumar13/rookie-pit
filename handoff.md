@@ -6,15 +6,13 @@ Use the existing `rookie-pit-audit` checkout on branch `redesign/marketplace-ui`
 
 ## Current status · 2026-12-18
 
-Home starts new students on Frame and bumper inspection (8 min). The FRC introduction at `/learn/safety/workflow/` remains an optional five-minute reading with two questions and Skip module. The first track now runs from the introduction to inspection, battery and fasteners. Keep the separate catalog order intact for saved IDs and assessment keys. The core still contains 22 lessons (28 + 75 + 314 minutes, 6 h 57 min) and Go Deeper still contains 13.
+Firebase accounts and the role-scoped statistics page are implemented locally in `f5de275` and `1ef0fbd`. Read [the Firebase setup](README.md#firebase-accounts-and-statistics) first. The backend lives in `functions/`, `firestore.rules` and `firebase.json`. The client lives in `web/components/accounts/`, `web/app/stats/` and `web/data/stats.ts`. The Pages workflow tests the local preview and rebuilds on main when all four public Firebase variables are present.
 
-The v3 schema accepts an optional `unlocked` map of the furthest earned step per lesson. Use `lessonPosition` in `web/data/progress.ts` for access, current step and remaining time. An old inspection page number alone at zero core credit cannot unlock Check. Finishing the sequence saves access even before Next. New lessons start on Read. The pre-test still generates recommendations and uses the same scoring.
+Local preview mode keeps the existing browser saves. Configured builds require sign-in except for Help. Every new profile starts as a student. The callable verifies a random, hashed team code. Both the profile and the refreshed claim are required for privileged access. The optional introduction stays outside the 22 core and 13 optional lessons. Use the latest pre-test and post-test per user for statistics. Course snapshots are owner-only. Notes and drafts stay on the device.
 
-Use `web/data/exercises.ts` for lab difficulty and estimated minutes. The Java editor keeps its keyboard commands and uses SVG fold markers in `web/components/course/editorSetup.ts`. Install from the updated lockfile on a fresh checkout. The runner is unchanged.
+Node 22 Firebase emulator tests and Chrome sign-in, team isolation, admin filtering, timing, reset and CSV checks passed using only `demo-rookie-pit`. Both static builds passed. TypeScript, lint, 16 unit checks, 46 Java/WASM cases and all 49 local browser tests passed. Axe found no issues on local Statistics at 390 and 1280 pixels.
 
-The production build, TypeScript, lint, 12 unit tests and 46 Java/WASM cases passed. On the final export 46 of 47 Chrome checks passed together. The explorer timed out switching to the third pit fault while the layout audit was running. The unchanged test passed on its own in 20.1 seconds. All 213 layout checks passed at 1440, 1024 and 390 pixels. The browser route tests ran axe separately. The changes are in `d8adf54` and `06d7039`. The new checks in `web/tests/step-state.spec.ts` cover Home, saved inspection positions, ordering, resource links, progress layout, lab metadata and folding. The export has 70 HTML files and 117 distinct internal destinations, all present.
-
-The uncompressed upload directory is `output/Rookie-Pit-DEPLOY-Bootcamp` alongside the checkout. Its 352 files match `web/out` by SHA-256. No push or deployment was made. If publishing is requested, follow the Pages steps in README.md.
+The last build is local preview mode. The unzipped `output/Rookie-Pit-DEPLOY-Bootcamp` folder matches all 362 files in `web/out` by SHA-256. The previous release is under `output/Previous builds/`. The emulators are stopped. Nothing has been pushed or deployed. No live project is configured. To enable accounts in production, use an explicitly selected Firebase project and follow the backend deployment, GitHub variables and admin provisioning steps in README.md. The static folder alone runs local mode.
 
 ## What to read
 
@@ -24,7 +22,7 @@ The uncompressed upload directory is `output/Rookie-Pit-DEPLOY-Bootcamp` alongsi
 
 ## Boundaries
 
-- Keep the existing URLs, progress v3, scoring, teaching order, test questions, Java worker and robot scene. No remote runtime services. Build a static Next.js export under `/rookie-pit/`.
+- Keep the existing URLs, progress v3, scoring, teaching order, test questions, Java worker and robot scene. Keep Firebase optional and local previews independent of remote services. Build a static Next.js export under `/rookie-pit/`.
 - Keep the web Java 17 and WPILib 2026.2.2 teaching subset distinct from the JDK 25 desktop pack. Preserve all 36 lessons, 12 labs, four pit faults and six assessments.
 - Phase 0 established the plan and baseline. [Phase 1](docs/ui-redesign/foundation/README.md) shipped the local design system and global shell in `da3bfcc`. Its audit passed 213 samples.
 - Phase 2 covers the course, player, notes and My learning. Phase 3 covers labs, quizzes, pit and explorer. Phase 4 covers Home, utility pages, branding and print. Phase 5 covers the final audit, mobile Lighthouse, CI, learner flows and paired captures.
