@@ -1,0 +1,116 @@
+{
+  "revision": "4560d2ebd41f808370602137505386cf3a4d73fa",
+  "minimum": {
+    "performance": 90,
+    "accessibility": 100,
+    "best-practices": 95
+  },
+  "pages": {
+    "home": {
+      "path": "/rookie-pit/",
+      "median": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "runs": [
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1880,
+          "blockingMs": 18,
+          "layoutShift": 0
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1880,
+          "blockingMs": 7,
+          "layoutShift": 0
+        },
+        {
+          "performance": 99,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1880,
+          "blockingMs": 7,
+          "layoutShift": 0
+        }
+      ]
+    },
+    "lesson": {
+      "path": "/rookie-pit/learn/java/requirements/",
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1503,
+          "blockingMs": 53,
+          "layoutShift": 0
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1504,
+          "blockingMs": 10,
+          "layoutShift": 0
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1502,
+          "blockingMs": 30,
+          "layoutShift": 0
+        }
+      ]
+    },
+    "lab": {
+      "path": "/rookie-pit/lab/match/",
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1355,
+          "blockingMs": 21,
+          "layoutShift": 0
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1354,
+          "blockingMs": 29,
+          "layoutShift": 0
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "best-practices": 100,
+          "lcpMs": 1355,
+          "blockingMs": 39,
+          "layoutShift": 0
+        }
+      ]
+    }
+  },
+  "lighthouse": "13.8.0",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "formFactor": "mobile",
+  "throttling": "simulate"
+}

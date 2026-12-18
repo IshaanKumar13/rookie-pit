@@ -23,10 +23,14 @@ pnpm java
 NEXT_PUBLIC_BASE_PATH=/rookie-pit pnpm build
 pnpm wasm
 pnpm smoke
+pnpm audit:ui
+pnpm audit:mobile
 node scripts/serve.mjs
 ```
 
 Open [the local Pages preview](http://127.0.0.1:3462/rookie-pit/). The preview helper serves the files in out/ and returns the custom 404. There is no production application server. Smoke tests use installed Google Chrome locally. For bundled Chromium run `pnpm exec playwright install chromium` and `CI=1 pnpm smoke`.
+
+The [interface audit](docs/ui-redesign/after/README.md) runs on the local export at 1440, 1024 and 390px. It writes the design and axe results to `web/test-results/ui-audit/`. The mobile check uses Chrome and saves three Lighthouse runs per page in `web/.lighthouseci/`. Run it separately from other browser tests to limit CPU contention. CI checks the median for Home, a lesson and a lab against minimum scores of 90 for performance, 100 for accessibility and 95 for best practices.
 
 ## Publish
 

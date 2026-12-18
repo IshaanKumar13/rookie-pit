@@ -6,11 +6,11 @@ Use the existing `rookie-pit-audit` checkout on branch `redesign/marketplace-ui`
 
 ## Current status · 2026-12-18
 
-[Phase 3](docs/ui-redesign/practice/README.md) ended at `20c0916`. [Phase 4](docs/ui-redesign/polish/README.md) is complete at code revision `d135b24`. Home, returning recommendations, robot images, branding, utilities, recovery and printing are in place. Run `node scripts/robot.mjs` from `web/` only to regenerate the checked-in images after model or branding changes.
+[Phase 5](docs/ui-redesign/after/README.md) is complete. The tested build is at `4560d2e`. It fixes tablet search, renders the lab instructions before the Java editor, keeps the Run tests button legible and adds numbered shortcuts to missed questions. The workflow now checks UI and mobile scores. Compare the 24 screenshot pairs in the report.
 
-The static export in `web/out` uses `/rookie-pit/`. TypeScript, lint, the production build, 8 unit tests, 30 Playwright tests and 46 Java/WASM checks passed. All 213 samples passed with 6,203 controls measured and no serious or critical axe findings. No push or deployment.
+The corrected export passed the production build, TypeScript, lint, 8 unit tests, 35 browser tests and 46 Java/WASM checks. All 213 samples passed, including 6,215 control measurements and zero serious or critical axe issues. Mobile Lighthouse performance medians were 99 for Home, 100 for the lesson and 100 for the lab. Accessibility and best practices scored 100 on all three. The final lab runs recorded zero layout shift.
 
-Next, when requested, start Phase 5. Check the header at 1024px with a long Continue label and review all six flows at 1440px and 390px. Add mobile Lighthouse CI for Home, a lesson and a lab, wire the final audit into CI, run `node scripts/audit-ui.mjs after` and review all eight screenshot pairs at three widths. See `web/scripts/audit-ui.mjs`, `web/tests/` and `.github/workflows/ci.yml`. Do not change course content to meet a design metric.
+No Phase 5 tasks remain. No push or deployment was made. If publishing is requested, start with the release checks in [README](README.md) and verify the hosted workflow. The repeated estimates in [DURATIONS.md](docs/ui-redesign/DURATIONS.md) were left unchanged.
 
 ## What to read
 
@@ -28,7 +28,7 @@ Next, when requested, start Phase 5. Check the header at 1024px with a long Cont
 
 ## Local checks
 
-Use the [setup instructions](README.md) with Node 24, pnpm 11.25 and JDK 25. From `web/`, run `pnpm install --frozen-lockfile` on a fresh checkout, then `pnpm typecheck`, `pnpm lint`, `pnpm test`. Build with `NEXT_PUBLIC_BASE_PATH=/rookie-pit pnpm build`. Run `pnpm smoke`, `pnpm wasm` and `node scripts/audit-ui.mjs check`. Preview via `PORT=3465 node scripts/serve.mjs` at `http://127.0.0.1:3465/rookie-pit/`.
+Use the [setup instructions](README.md) with Node 24, pnpm 11.25 and JDK 25. From `web/`, run `pnpm install --frozen-lockfile` on a fresh checkout, then `pnpm typecheck`, `pnpm lint`, `pnpm test`. Build with `NEXT_PUBLIC_BASE_PATH=/rookie-pit pnpm build`. Run `pnpm wasm`, `pnpm smoke`, `pnpm audit:ui` and then `pnpm audit:mobile` in sequence. Preview via `PORT=3465 node scripts/serve.mjs` at `http://127.0.0.1:3465/rookie-pit/`.
 
 ## Update this file
 
