@@ -36,4 +36,4 @@ To create a release, dispatch **Publish desktop ZIP** for the reviewed revision 
 
 ## Student data
 
-Progress and assessment history stay in localStorage on the current origin. Settings previews and downloads backups. Use JSON to restore progress on another device. The CSV contains test responses for optional mentor analysis. Treat both files as private student records. No personal details are requested.
+Progress and assessment history stay in localStorage on the current origin. Unsubmitted tests, flags and code drafts stay in this browser in IndexedDB. Select Save and exit to resume from My learning. Settings previews and downloads backups of progress and, optionally, notes. Drafts are excluded. Restoring a backup clears drafts. Use JSON to restore progress on another device. The CSV contains test responses for optional mentor analysis. Treat both files as private student records. No personal details are requested.

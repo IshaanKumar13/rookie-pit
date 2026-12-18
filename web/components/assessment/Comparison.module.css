@@ -1,0 +1,54 @@
+.scores {
+  font: var(--body);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.scores th,
+.scores td {
+  padding: 8px 12px;
+}
+.scores tr > :first-child {
+  width: 28%;
+  padding-left: 0;
+}
+.scores tr > :last-child {
+  width: 16%;
+  padding-right: 0;
+  text-align: right;
+}
+.emptyBar {
+  display: block;
+  height: var(--progress);
+  background: var(--border);
+}
+.scores progress,
+.emptyBar {
+  margin: 4px 0;
+}
+.note {
+  color: var(--secondary);
+  font: var(--small);
+}
+.explanation summary {
+  font: var(--small);
+  font-weight: 600;
+  padding-block: 12px;
+}
+.explanation p {
+  font: var(--small);
+}
+@media (max-width: 640px) {
+  .scores {
+    font: var(--small);
+  }
+  .scores th,
+  .scores td {
+    padding: 8px 4px;
+  }
+  .scores tr > :first-child {
+    width: 30%;
+  }
+  .scores tr > :last-child {
+    width: 16%;
+  }
+}

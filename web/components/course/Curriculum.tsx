@@ -71,7 +71,7 @@ function LessonSteps({ lesson, player }: { lesson: Lesson; player: Player }) {
 }
 
 export function Curriculum({ player }: { player?: Player }) {
-  const { p, ready } = useCourse();
+  const { p, ready, drafts } = useCourse();
   const suggested = player ? null : courseAction(p).href;
   const currentTrack =
     lessons.find((l) => (player ? l.id === player.id : pathFor(l) === suggested))?.track ?? 0;
@@ -146,7 +146,9 @@ export function Curriculum({ player }: { player?: Player }) {
               prefetch={false}
               onClick={player?.close}
             >
-              <StatusIcon state={status(!!latest(p, checkpoint), !!p.pending[checkpoint]?.length)} />
+              <StatusIcon
+                state={drafts.pending(checkpoint) ? "In progress" : status(!!latest(p, checkpoint), false)}
+              />
               {!player && <LessonTypeIcon type="Quiz" />}
               <span>Track {track + 1} checkpoint</span>
               <small>{questions} questions</small>

@@ -42,7 +42,8 @@ export default function Settings() {
         <p>
           Saved only in this browser. JSON includes your activity, test records and local course settings.
           CSV contains completed assessment responses. Choose the private backup to include lesson notes.
-          Keep that file to yourself.
+          Keep that file to yourself. Unsubmitted test drafts stay in this browser and are cleared when you
+          restore a backup.
         </p>
         <div className="row">
           <button onClick={() => preview(false)}>Preview JSON</button>
@@ -127,7 +128,9 @@ export default function Settings() {
         </Button>
         {clearable && (
           <>
-            <p>Erase lesson notes, saved lessons, tests and legacy progress from this browser?</p>
+            <p>
+              Erase lesson notes, saved lessons, test drafts, results and legacy progress from this browser?
+            </p>
             <Button
               variant="destructive"
               onClick={() => {

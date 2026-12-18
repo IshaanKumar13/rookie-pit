@@ -73,7 +73,7 @@ function StudyPlan() {
 }
 
 function Summary() {
-  const { p } = useCourse();
+  const { p, drafts } = useCourse();
   const action = courseAction(p);
   const completed = p.lessonsCompleted.length;
   const pre = latest(p, "pre");
@@ -123,10 +123,10 @@ function Summary() {
           </li>
         </ul>
         <TextLink variant="secondary" href="/test/pre">
-          {pre
-            ? "View pre-test results"
-            : p.pending.pre?.length
-              ? "Resume pre-test"
+          {drafts.pending("pre")
+            ? "Resume pre-test"
+            : pre
+              ? "View pre-test results"
               : "Take the optional pre-test"}
         </TextLink>
         {!pre && <small>20–25 min · Get a study plan</small>}

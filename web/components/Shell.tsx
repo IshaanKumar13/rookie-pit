@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, useRef, type ReactNode 
 import { usePathname } from "next/navigation";
 import { Banner, TextLink as Link } from "./ui/Primitives";
 import { StatusIcon } from "./ui/Icon";
+import { useDrafts } from "./assessment/useDrafts";
 import { notesKey } from "./course/notes";
 import { Header, Footer } from "./Navigation";
 import { lessons } from "@/data/curriculum";
@@ -11,6 +12,7 @@ import { base } from "@/data/versions";
 import { pathFor, total } from "@/data/types";
 import { empty, key, migrate, legacy, schema, type Progress } from "@/data/progress";
 type Context = {
+  drafts: ReturnType<typeof useDrafts>;
   p: Progress;
   update: (f: (old: Progress) => Progress) => void;
   replace: (p: Progress) => void;
@@ -57,6 +59,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [p, set] = useState(() => empty()),
     [ready, start] = useState(false),
     [error, warn] = useState("");
+  const drafts = useDrafts(p);
   const route = path.replace(/\/$/, "") || "/";
   const player = lessons.some((l) => pathFor(l) === route);
   // Leave a damaged save untouched until the student explicitly imports or clears data.
@@ -91,6 +94,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     const valid = schema.parse(value);
     writable.current = true;
     warn("");
+    drafts.clearDrafts();
     set(valid);
   }
   function clear() {
@@ -102,7 +106,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <State.Provider value={{ p, update: set, replace, clear, ready, error }}>
+    <State.Provider value={{ p, drafts, update: set, replace, clear, ready, error }}>
       <a className="skip" href="#main">
         Skip to content
       </a>
