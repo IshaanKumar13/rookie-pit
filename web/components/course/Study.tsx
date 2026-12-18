@@ -5,7 +5,7 @@ import { LessonTypeIcon, StatusIcon } from "../ui/Icon";
 import { Player } from "./Player";
 import LessonNotes from "./LessonNotes";
 import styles from "./Player.module.css";
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 
 import { lessons, sectionFor } from "@/data/curriculum";
@@ -16,7 +16,6 @@ import { GlossaryLinks, useCourse } from "../Shell";
 import Project from "./Project";
 import InspectionDiagram from "./InspectionDiagram";
 import { ChevronUp, ChevronDown } from "lucide-react";
-import { Fragment } from "react";
 import { versions } from "@/data/versions";
 const Java = dynamic(() => import("./Java"), { ssr: false, loading: () => <p>Loading editor…</p> });
 const PartView = dynamic(() => import("./PartView"), {
@@ -292,7 +291,7 @@ function Activity({ lesson: l, mode, pass }: { lesson: Lesson; mode: string; pas
   const reading = l.reading?.map(({ heading, text }) => (
     <Fragment key={heading}>
       {heading && <h2>{heading}</h2>}
-      <p>{text}</p>
+      <p>{text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</p>
     </Fragment>
   ));
   if (l.id === "inspection")

@@ -146,8 +146,8 @@ export default function Course({ updated }: { updated?: string }) {
         <div>
           <h1>Java for FRC</h1>
           <p className="lead">
-            Start with your first FIRST Robotics Competition match. After safety, drivetrain and wiring
-            basics, you’ll write a WPILib subsystem and test it in your browser.
+            Learn how a FIRST Robotics Competition match works. After safety, drivetrain and wiring basics,
+            you’ll write a WPILib subsystem and test it in your browser.
           </p>
           <div className={styles.meta}>
             <Chip>Introductory robotics</Chip>

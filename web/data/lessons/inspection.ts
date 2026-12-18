@@ -15,15 +15,15 @@ export default {
     },
     {
       heading: "Start with the frame perimeter (R101 & R104)",
-      text: "With bumpers removed and the robot in its starting configuration, wrap a piece of string tightly around the outermost rigid frame parts at bumper height. The string pulls straight across open gaps, like the front of a U-shaped intake cutout. A standard 27 × 27 in drivetrain measures 108 in around. Under R104, your perimeter must stay at or below 110 in, and your starting height can't exceed 30 in. Minor protrusions like bolt heads or rivets sticking out up to 0.25 in don't count toward the perimeter.",
+      text: "With bumpers removed and the robot in its starting configuration, wrap a piece of string tightly around the outermost rigid frame parts at bumper height. The string pulls straight across open gaps, like the front of a U-shaped intake cutout. A standard 27 × 27 in drivetrain measures 108 in around. Under R104, your perimeter must stay at or below **110 in**, and your starting height can't exceed **30 in**. Minor protrusions like bolt heads or rivets sticking out up to **0.25 in** don't count toward the perimeter.",
     },
     {
       heading: "Check both weight limits (R103 & R408)",
-      text: "Check your robot twice, once without bumpers (max 115 lb) and once with bumpers attached (max 135 lb). In both checks, leave off the battery and its connector half, plus any event location tags. If the bare robot weighs 115 lb, that leaves 20 lb for bumpers. A lighter robot has more room. Heavy wood or extra brackets can push you over R408 even if the bare robot passes R103.",
+      text: "Check your robot twice, once without bumpers (max **115 lb**) and once with bumpers attached (max **135 lb**). In both checks, leave off the battery and its connector half, plus any event location tags. If the bare robot weighs **115 lb**, that leaves 20 lb for bumpers. A lighter robot has more room. Heavy wood or extra brackets can push you over R408 even if the bare robot passes R103.",
     },
     {
       heading: "Watch out for the bumper zone (R405)",
-      text: "When the robot sits flat on the carpet in normal driving position, backed bumper padding must cover the entire band from 2.5 in to 5.75 in above the floor. Measure both the bottom and the top edges. It's easy to assume a tall bumper passes automatically, only to fail because it sits slightly too high and leaves a gap near 2.5 in.",
+      text: "When the robot sits flat on the carpet in normal driving position, backed bumper padding must cover the entire band from **2.5 in to 5.75 in** above the floor. Measure both the bottom and the top edges. It's easy to assume a tall bumper passes automatically, only to fail because it sits slightly too high and leaves a gap near 2.5 in.",
     },
   ],
   activity:

@@ -79,7 +79,7 @@ export function CourseCard({
 }: Course) {
   return (
     <TextLink href={href} prefetch={false} className="sheet track">
-      <img src={thumbnail} alt="" loading="lazy" />
+      <img src={thumbnail} alt="" fetchPriority="low" />
       {level && <Chip>{level}</Chip>}
       <h3>{title}</h3>
       <span>{description}</span>

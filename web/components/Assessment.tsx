@@ -246,7 +246,12 @@ export default function Assessment({ test }: { test: Test }) {
   function finish() {
     start(false);
     window.scrollTo(0, 0);
-    requestAnimationFrame(() => document.getElementById("test-result")?.focus({ preventScroll: true }));
+    // A quick keyboard user may already have opened a missed question.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) {
+        document.getElementById("test-result")?.focus({ preventScroll: true });
+      }
+    });
   }
   return (
     <div className={styles.assessment}>
