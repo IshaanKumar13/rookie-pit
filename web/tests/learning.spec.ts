@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { lessons } from "../data/curriculum";
 import { key } from "../data/progress";
@@ -37,9 +37,12 @@ for (const width of [1440, 390]) {
     }
 
     const forward = page.locator("[data-lesson-footer] .primary");
-    await forward.click();
-    await forward.click();
     const top = page.locator("[data-player-bar]").getByRole("button", { name: "Next" });
+    await top.click();
+    await expect(page.getByRole("heading", { name: "Arrange the steps" })).toBeVisible();
+    for (const item of current.order!) await page.getByRole("button", { name: item, exact: true }).click();
+    await expect(page.getByText(/Sequence complete/)).toBeVisible();
+    await forward.click();
     await expect(top).toBeDisabled();
     await expect(forward).toBeDisabled();
     const options = page.locator(".answers button");
@@ -54,12 +57,65 @@ for (const width of [1440, 390]) {
     if (width === 390) await menu.click();
     await expect(row.locator('[aria-label="Complete"]')).toBeVisible();
     if (width === 390) await page.keyboard.press("Escape");
-    await forward.click();
+    await page.locator("[data-lesson-footer]").getByRole("link", { name: "Next", exact: true }).click();
     await expect(page.locator("h1")).toHaveText(next.title);
     if (width === 390) await menu.click();
     await expect(row).toHaveAttribute("data-lesson-id", next.id);
     await expect(row).toBeInViewport();
+    await expect(row.getByRole("img", { name: "In progress" })).toBeVisible();
+    const outline = page.getByRole("navigation", { name: "Lessons and steps" });
+    await expect(outline.locator('[data-lesson-id="inspection"] [aria-label="Complete"]')).toBeVisible();
+    await expect(outline.locator('[aria-current="step"]')).toContainText("Read");
   });
+
+  test(
+    "keyboard only from the main menu through the outline and a quiz question " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("./");
+      await page.waitForFunction((k) => localStorage.getItem(k), key);
+
+      // Tab through the actual document order so a skipped or unreachable control fails the test.
+      async function activate(target: Locator) {
+        await expect(target).toBeVisible();
+        for (let i = 0; i < 32; i++) {
+          if (await target.evaluate((el) => el === document.activeElement)) break;
+          await page.keyboard.press("Tab");
+        }
+        await expect(target).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
+      const button = (name: string) => page.getByRole("button", { name, exact: true });
+      if (width === 390) await activate(button("Open menu"));
+      await activate(
+        page
+          .getByRole("navigation", { name: "Main", exact: true })
+          .getByRole("link", { name: "Course", exact: true }),
+      );
+      await activate(page.locator('[data-lesson-id="inspection"]'));
+      await expect(page.locator("h1")).toHaveText(lessons[0].title);
+      if (width === 390) {
+        await activate(button("Open course content"));
+        await expect(page.getByRole("dialog", { name: "Course content" })).toBeVisible();
+      }
+      const outline = page.getByRole("navigation", { name: "Lessons and steps" });
+      await activate(outline.getByRole("link", { name: /Track 1 checkpoint/ }));
+      await activate(button("Begin"));
+      const prompt = page.locator("#prompt");
+      await expect(prompt).toBeFocused();
+      await expect(prompt).toHaveText(lessons[0].question);
+      const answer = button(lessons[0].options[lessons[0].answer]);
+      await activate(answer);
+      await expect(answer).toHaveAttribute("aria-pressed", "true");
+      await activate(
+        page.getByRole("group", { name: "Confidence" }).getByRole("button", { name: "4", exact: true }),
+      );
+      await activate(button("Next question"));
+      await expect(prompt).toHaveText(lessons[1].question);
+      await expect(prompt).toBeFocused();
+      await expect(button("Question 1, answered")).toBeVisible();
+    },
+  );
 }
 
 test("lesson tabs load the robot on request and keep notes private across a restore", async ({ page }) => {
