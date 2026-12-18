@@ -1,6 +1,10 @@
 "use client";
-import { Table } from "@/components/ui/Primitives";
-import { useState, useEffect, useRef } from "react";
+import { Button, CodeBlock, Table } from "@/components/ui/Primitives";
+import { Tabs } from "@/components/ui/Controls";
+import { StatusIcon } from "@/components/ui/Icon";
+import { CircleX, FileCode2, Play, RotateCcw } from "lucide-react";
+import styles from "./Java.module.css";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import DrivePlot from "./DrivePlot";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
@@ -129,11 +133,22 @@ export default function Java({
   ex,
   debug = false,
   assessment = false,
+  initialCode,
+  onCodeChange,
+  renderLab,
   onResult,
 }: {
   ex: Exercise;
   debug?: boolean;
   assessment?: boolean;
+  initialCode?: string;
+  onCodeChange?: (code: string) => void;
+  renderLab?: (panes: {
+    method: ReactNode;
+    hints: ReactNode;
+    solution: ReactNode;
+    editor: ReactNode;
+  }) => ReactNode;
   onResult: (pass: boolean, finished?: boolean) => void;
 }) {
   const host = useRef<HTMLDivElement>(null),
@@ -145,11 +160,13 @@ export default function Java({
     [hint, reveal] = useState(0);
   // The capstone removes the scaffold after students have practiced individual methods.
   const starter = debug ? ex.broken : ex.id === "capstone" ? "" : ex.starter;
-  const live = useRef(onResult);
-  live.current = onResult;
+  // Restore a draft once. A parent saving each edit must not remount CodeMirror.
+  const draft = useRef(initialCode);
+  const live = useRef({ onResult, onCodeChange });
+  live.current = { onResult, onCodeChange };
   useEffect(() => {
     const view = new EditorView({
-      doc: starter,
+      doc: draft.current ?? starter,
       parent: host.current!,
       extensions: [
         basicSetup,
@@ -164,7 +181,8 @@ export default function Java({
         EditorView.updateListener.of((v) => {
           if (v.docChanged) {
             show(undefined);
-            live.current(false);
+            live.current.onResult(false);
+            live.current.onCodeChange?.(v.state.doc.toString());
           }
         }),
       ],
@@ -238,39 +256,83 @@ export default function Java({
     w.postMessage({ ...stubs(code), ...sourceFiles(ex, code) });
   }
   const pass = ex.tests.every((t, i) => passes(out?.result?.[i], t.expected));
+  const attempts = p.attempts[ex.id] ?? 0;
+  const hintCount = renderLab
+    ? Math.min(p.hintsUsed[ex.id] ?? 0, ex.hints.length)
+    : Math.min(hint, ex.hints.length);
+  const ready = hintCount === ex.hints.length && (!renderLab || attempts >= 2);
+  const shown = hint > ex.hints.length;
+
   function help() {
-    reveal(hint + 1);
-    if (hint === 2) replace(ex.solution);
+    const solution = hintCount === ex.hints.length;
+    reveal(hintCount + 1);
+    if (solution) replace(ex.solution);
     update((p) => ({
       ...p,
       hintsUsed: { ...p.hintsUsed, [ex.id]: (p.hintsUsed[ex.id] || 0) + 1 },
-      ...(hint === 2
+      ...(solution
         ? { assisted: unique(p.assisted, ex.id), review: { ...p.review, [ex.id]: Date.now() + 86400000 } }
         : {}),
     }));
   }
-  return (
-    <div
-      className="java"
-      onKeyDown={(e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          e.preventDefault();
-          execute();
-        }
-      }}
-    >
-      <small>
-        Java {versions.java} · WPILib {versions.web} teaching subset · Local WebAssembly
-      </small>
+
+  const hints = (
+    <>
       <p>
-        <code>{ex.signature}</code>
+        <strong>
+          {hintCount} of {ex.hints.length} hints revealed
+        </strong>
       </p>
+      {ex.hints.slice(0, hintCount).map((h, i) => (
+        <p key={i}>
+          <strong>Hint {i + 1}</strong>
+          <br />
+          {h}
+        </p>
+      ))}
+      {hintCount < ex.hints.length && (
+        <Button disabled={busy} onClick={help}>
+          Show hint {hintCount + 1}
+        </Button>
+      )}
+    </>
+  );
+  const solution = shown ? (
+    <>
+      <p role="status">Assisted · Practice again tomorrow.</p>
+      {renderLab && <CodeBlock>{ex.solution}</CodeBlock>}
+    </>
+  ) : (
+    <>
+      {!ready && (
+        <>
+          <p className={styles.lock}>
+            <StatusIcon state="Locked" />
+            Run the tests twice and reveal both hints to unlock the solution.
+          </p>
+          <p>
+            {Math.min(attempts, 2)} of 2 runs · {hintCount} of 2 hints
+          </p>
+        </>
+      )}
+      <p>
+        Showing the solution replaces your code, marks this exercise as assisted and adds it to tomorrow’s
+        review.
+      </p>
+      <Button disabled={busy || !ready} onClick={help}>
+        Show solution
+      </Button>
+    </>
+  );
+  const method = (
+    <>
+      <CodeBlock>{ex.signature}</CodeBlock>
       {ex.params.length > 0 && (
-        <Table>
+        <Table aria-label="Method parameters">
           <thead>
             <tr>
-              <th>Parameter</th>
-              <th>Meaning / units</th>
+              <th scope="col">Parameter</th>
+              <th scope="col">Meaning / units</th>
             </tr>
           </thead>
           <tbody>
@@ -278,7 +340,9 @@ export default function Java({
               const [k, val] = s.split(" · ");
               return (
                 <tr key={s}>
-                  <td>{k}</td>
+                  <th scope="row">
+                    <code>{k}</code>
+                  </th>
                   <td>{val}</td>
                 </tr>
               );
@@ -286,20 +350,51 @@ export default function Java({
           </tbody>
         </Table>
       )}
+    </>
+  );
+
+  const editorPane = (
+    <div
+      className={styles.workspace}
+      onKeyDownCapture={(e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          execute();
+        }
+      }}
+    >
       <small className="phone">A desktop keyboard is recommended for editing Java.</small>
-      <div className="between">
-        <b>Solution.java</b>
-        <button disabled={busy} onClick={() => replace(starter)}>
-          Restore starter
-        </button>
+      <div className={styles.file}>
+        <strong>
+          <FileCode2 {...icon} />
+          Solution.java
+        </strong>
+        <small>
+          Java {versions.java} · WPILib {versions.web} teaching subset
+        </small>
       </div>
-      <div className="editor" ref={host} />
-      <div className="row">
-        <button className="primary" disabled={busy} onClick={execute}>
-          {busy ? "Running…" : "Run"}
-        </button>
+      <div className={"editor " + styles.editor} ref={host} />
+      <div className={styles.toolbar}>
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={execute}
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+        >
+          <Play {...icon} />
+          {busy ? "Running…" : "Run tests"}
+        </Button>
+        <Button disabled={busy} onClick={() => replace(starter)} title="Restore starter code">
+          <RotateCcw {...icon} />
+          Reset
+        </Button>
         <small>Ctrl / ⌘ + Enter</small>
-        {!assessment && <small>{p.attempts[ex.id] || 0} attempts</small>}
+        {!assessment && (
+          <small>
+            {attempts} {attempts === 1 ? "attempt" : "attempts"}
+          </small>
+        )}
       </div>
       <div role="status">
         {busy && "Compiling in this browser…"}
@@ -315,46 +410,109 @@ export default function Java({
           </p>
         )}
       </div>
-      <Table>
-        <thead>
-          <tr>
-            <th>Inputs</th>
-            <th>Expected</th>
-            <th>Actual</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ex.tests.map((t, i) =>
-            t.hidden && !out?.result ? (
-              <tr key={i}>
-                <td colSpan={4}>One more case revealed on run</td>
-              </tr>
+      <Tabs
+        label="Console"
+        tabs={[
+          { label: "Test results", panel: <Cases ex={ex} result={out?.result} /> },
+          {
+            label: "Output",
+            panel: out?.result ? (
+              <>
+                <CodeBlock>
+                  {ex.tests
+                    .map((t, i) => `solve(${t.input}) = ${out.result![i] ?? "No output"}`)
+                    .join("\n")}
+                </CodeBlock>
+                <Visual ex={ex} result={out.result} />
+              </>
             ) : (
-              <tr key={i}>
-                <td>{t.input || "()"}</td>
-                <td>{t.expected}</td>
-                <td>{out?.result?.[i] ?? "—"}</td>
-                <td>{!out?.result ? "—" : passes(out.result[i], t.expected) ? "Pass" : "Fail"}</td>
-              </tr>
+              <p>
+                {out?.errors.length
+                  ? "Resolve the error above and run the tests again."
+                  : "Run the tests to see the returned values and simulation."}
+              </p>
             ),
-          )}
-        </tbody>
-      </Table>
-      {out?.result && <Visual ex={ex} result={out.result} />}
+          },
+        ]}
+      />
+    </div>
+  );
+
+  if (renderLab) return renderLab({ method, hints, solution, editor: editorPane });
+  return (
+    <>
+      {method}
+      {editorPane}
       {!assessment && (
-        <div>
-          {hint < 3 && (
-            <button disabled={busy} onClick={help}>
-              {["Hint 1", "Hint 2", "Show solution · add to review"][hint]}
-            </button>
-          )}
-          {ex.hints.slice(0, hint).map((h) => (
-            <p key={h}>{h}</p>
-          ))}
-          {hint === 3 && <p>Assisted · Practice again tomorrow.</p>}
+        <div className={styles.help}>
+          {hints}
+          {ready && solution}
         </div>
       )}
-    </div>
+    </>
+  );
+}
+
+const icon = { size: 20, strokeWidth: 1.5, "aria-hidden": true } as const;
+
+function mismatch(actual: string | undefined, expected: number) {
+  if (actual === undefined) return "The method returned no value.";
+  if (actual === "error") return "The method threw an exception.";
+  const value = Number(actual);
+  if (!Number.isFinite(value)) return "The result must be a finite number.";
+  if (value * expected < 0) return "The result has the opposite sign.";
+  if (value === 0) return "This input needs a nonzero result.";
+  return value > expected ? "The result is above the target." : "The result is below the target.";
+}
+
+function Cases({ ex, result }: { ex: Exercise; result?: string[] }) {
+  return (
+    <Table className={styles.results} aria-label="Test cases">
+      <thead>
+        <tr>
+          <th scope="col">Inputs</th>
+          <th scope="col">Expected</th>
+          <th scope="col">Actual</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ex.tests.map((t, i) => {
+          if (t.hidden && !result)
+            return (
+              <tr key={i}>
+                <td colSpan={4}>Run the tests to reveal this case.</td>
+              </tr>
+            );
+          const actual = result?.[i];
+          const ok = passes(actual, t.expected);
+          return (
+            <tr key={i}>
+              <td>
+                <code>{t.input || "()"}</code>
+              </td>
+              <td>
+                <code>{t.expected}</code>
+              </td>
+              <td>
+                <code>{actual ?? "—"}</code>
+              </td>
+              <td>
+                {!result ? (
+                  <StatusIcon state="Not started" />
+                ) : ok ? (
+                  <StatusIcon state="Complete" />
+                ) : (
+                  <span className={"error " + styles.failure}>
+                    <CircleX {...icon} />
+                    {mismatch(actual, t.expected)}
+                  </span>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </Table>
   );
 }

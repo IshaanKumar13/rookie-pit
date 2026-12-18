@@ -1,30 +1,100 @@
 "use client";
-import Link from "next/link";
+
+import { useState } from "react";
 import { useCourse } from "@/components/Shell";
+import { Banner, Breadcrumb, Button, Chip, ProgressBar, Table, TextLink } from "@/components/ui/Primitives";
+import { StatusIcon } from "@/components/ui/Icon";
 import { labs } from "@/data/exercises";
+import styles from "./Index.module.css";
+
+const filters = ["All", ...new Set(labs.map((lab) => lab.skill))];
+
 export default function Lab() {
   const { p } = useCourse();
+  const [skill, filter] = useState("All");
+  const completed = labs.filter((lab) => p.labsPassed.includes(lab.id)).length;
+  // Keep the original lab numbers when a skill filter narrows the list.
+  const rows = labs
+    .map((lab, index) => ({ lab, number: index + 1 }))
+    .filter(({ lab }) => skill === "All" || lab.skill === skill);
+
   return (
-    <div className="medium">
-      <Link href="/learn">Course</Link>
-      <h1>Coding lab</h1>
-      <p>Write Java, run test cases and compare the output. Allow about 12 minutes per challenge.</p>
-      {labs.every((e) => p.labsPassed.includes(e.id)) && (
-        <div className="note">
-          All 12 passed. You practiced controlling motion, reading sensors and stopping safely.{" "}
-          <Link href="/pit">Try the pit challenge</Link>
+    <>
+      <Breadcrumb items={[{ label: "Course", href: "/learn" }]} current="Coding lab" />
+      <div className={styles.heading}>
+        <div>
+          <h1>Coding lab</h1>
+          <p className="lead">
+            Write Java, run test cases and compare your output with the expected result.
+          </p>
         </div>
+        <div className={styles.progress}>
+          <strong>
+            {completed} of {labs.length} passed
+          </strong>
+          <ProgressBar label="Labs passed" value={completed} max={labs.length} />
+        </div>
+      </div>
+      {completed === labs.length && (
+        <Banner tone="success">
+          All {labs.length} labs passed. <TextLink href="/pit">Try the pit challenge</TextLink>
+        </Banner>
       )}
-      <section className="sheet">
-        {labs.map((l, i) => (
-          <Link key={l.id} className="line" href={"/lab/" + l.id}>
-            <span>
-              {i + 1}. {l.title}
-            </span>
-            <small>{p.labsPassed.includes(l.id) ? "✓ Passed" : l.skill}</small>
-          </Link>
-        ))}
-      </section>
-    </div>
+      <div className={styles.filters}>
+        <div className="row" role="group" aria-label="Filter by skill">
+          {filters.map((label) => (
+            <Button key={label} aria-pressed={skill === label} onClick={() => filter(label)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+        <small role="status">
+          {rows.length} {rows.length === 1 ? "lab" : "labs"}
+        </small>
+      </div>
+      <Table className={styles.index} aria-label="Java labs">
+        <thead>
+          <tr>
+            <th scope="col" aria-label="Number">
+              #
+            </th>
+            <th scope="col">Challenge</th>
+            <th scope="col">Skill</th>
+            <th scope="col">Difficulty</th>
+            <th scope="col">Est. time</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ lab, number }) => {
+            const { id } = lab;
+            const state = p.labsPassed.includes(id)
+              ? "Complete"
+              : p.attempts[id] || p.hintsUsed[id]
+                ? "In progress"
+                : "Not started";
+            return (
+              <tr key={id}>
+                <td className={styles.number}>{number}</td>
+                <th scope="row">
+                  <TextLink href={"/lab/" + id} prefetch={false}>
+                    {lab.title}
+                  </TextLink>
+                </th>
+                <td>{lab.skill}</td>
+                <td>
+                  <Chip>Unassigned</Chip>
+                </td>
+                <td>12 min</td>
+                <td>
+                  <StatusIcon state={state} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </Table>
+      <small>Allow about 12 minutes per lab. Difficulty ratings have yet to be assigned.</small>
+    </>
   );
 }

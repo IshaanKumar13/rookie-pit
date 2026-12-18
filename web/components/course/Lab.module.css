@@ -1,0 +1,113 @@
+.heading,
+.passed,
+.passed strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.heading {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.heading h1 {
+  margin: 0;
+}
+.passed {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  gap: 16px;
+}
+.passed strong {
+  color: var(--success);
+}
+.passed a {
+  margin-left: auto;
+}
+.split > article,
+.split > section {
+  container-type: inline-size;
+  padding: 16px;
+  max-width: none;
+}
+.split > article {
+  padding-right: 0;
+}
+.split > section {
+  padding-left: 0;
+}
+.split > article [role="tablist"] {
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+.split > article [role="tab"] {
+  font-size: 14px;
+  padding-inline: 8px;
+}
+.split h2 {
+  font: var(--h3);
+  margin: 24px 0 8px;
+}
+.split [role="tabpanel"] > h2:first-child {
+  margin-top: 0;
+}
+.split table,
+.split pre {
+  margin-top: 8px;
+}
+.split th {
+  color: var(--secondary);
+}
+.split th[scope="row"] {
+  color: var(--ink);
+}
+.split th:nth-child(2):last-child {
+  width: 52%;
+}
+.split table[aria-label="Example calls"] th:last-child {
+  width: 30%;
+}
+.split article > [role="tabpanel"] > pre {
+  padding: 12px;
+}
+.split [role="separator"]::before {
+  border-inline: 0;
+  background: var(--border);
+}
+.resources {
+  display: grid;
+  justify-items: start;
+}
+@container (max-width: 350px) {
+  .split > article [role="tab"] {
+    padding-inline: 4px;
+  }
+}
+@container (max-width: 300px) {
+  .split > article [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .split:global(.split) {
+    display: block;
+  }
+  .split [role="separator"] {
+    display: none;
+  }
+  .split > article,
+  .split > section {
+    padding: 16px;
+  }
+  .split > article {
+    border-bottom: 1px solid var(--border);
+  }
+  .heading {
+    margin-bottom: 16px;
+  }
+  .passed a {
+    margin-left: 0;
+  }
+}
