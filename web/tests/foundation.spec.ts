@@ -51,21 +51,17 @@ test("search reaches a lesson, lab and glossary entry by keyboard", async ({ pag
   await expect(page.locator("#roboRIO")).toBeInViewport();
 });
 
-test("Practice opens by keyboard and assessments belong to Course", async ({ page }) => {
+test("Lab opens by keyboard and assessments belong to Core tracks", async ({ page }) => {
   await loadHome(page);
   const nav = page.locator("[data-primary-nav]");
-  const practice = nav.getByRole("button", { name: "Practice" });
-  await practice.focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(nav.getByRole("link", { name: "Coding lab" })).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await expect(nav.getByRole("link", { name: "Pit challenge" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(practice).toBeFocused();
+  await nav.getByRole("link", { name: "Lab" }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Coding lab" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Pit challenge" }).press("Enter");
+  await expect(nav.locator("[aria-current=location]")).toHaveText("Lab");
   await page.goto("test/pre/");
-  await expect(nav.locator("[aria-current=location]")).toHaveText("Course");
+  await expect(nav.locator("[aria-current=location]")).toHaveText("Core tracks");
   await page.goto("settings/");
-  await expect(page.locator("header a[aria-current=location]:visible")).toHaveText("My learning");
+  await expect(page.locator("header a[aria-current=location]:visible")).toHaveText("Progress");
   await page.goto("download/");
   await expect(nav.locator("[aria-current=location]")).toHaveText("Help");
 });
@@ -73,8 +69,8 @@ test("Practice opens by keyboard and assessments belong to Course", async ({ pag
 test("the course action follows existing progress and the post-test unlock", async ({ page }) => {
   await loadHome(page);
   const action = page.locator("header [data-course-action]:visible");
-  await expect(action).toHaveText("Start course");
-  await expect(action).toHaveAttribute("href", "/rookie-pit" + pathFor(lessons[0]) + "/");
+  await expect(action).toHaveText("Start learning");
+  await expect(action).toHaveAttribute("href", "/rookie-pit" + pathFor(lessons[3]) + "/");
   const save = {
     ...empty(),
     lessonsCompleted: lessons.slice(0, 12).map((l) => l.id),
@@ -88,7 +84,7 @@ test("the course action follows existing progress and the post-test unlock", asy
     );
     await page.reload();
     const ready = cleared.length === slug.length;
-    await expect(action).toHaveText(ready ? "Take post-test" : "Continue: " + lessons[15].title);
+    await expect(action).toHaveText(ready ? "Take post-test" : "Resume");
     await expect(action).toHaveAttribute(
       "href",
       "/rookie-pit" + (ready ? "/test/post" : pathFor(lessons[15])) + "/",
@@ -152,8 +148,8 @@ test("the static site loads local fonts without requesting remote assets", async
   expect([...external]).toEqual([]);
 });
 
-test("a long Continue label leaves room for the entire search hint", async ({ page }) => {
-  const lesson = lessons.find((item) => item.id === "collections")!;
+test("a saved lesson leaves room for the entire search hint", async ({ page }) => {
+  const lesson = lessons.find((item) => item.id === "requirements")!;
   const progress = { ...empty(), steps: { [lesson.id]: 1 }, lastVisited: pathFor(lesson) };
   await page.addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
@@ -161,7 +157,8 @@ test("a long Continue label leaves room for the entire search hint", async ({ pa
   );
   await page.goto("./");
   const action = page.locator("header [data-course-action]:visible");
-  await expect(action).toHaveText("Continue: " + lesson.title);
+  await expect(action).toHaveText("Start learning");
+  await expect(action).toHaveAttribute("title", lesson.title);
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1024, 1120, 1200, 1440]) {
     await page.setViewportSize({ width, height: 800 });

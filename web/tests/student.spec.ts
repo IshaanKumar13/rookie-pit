@@ -21,7 +21,7 @@ for (const width of [1440, 390]) {
       };
       const expectProgress = async (passed: number) => {
         await expect(heading).toHaveText("My learning");
-        await expect(main.locator('a[href$="/learn/"]')).toHaveText("1 / 36 Lessons");
+        await expect(main.locator('a[href$="/learn/"]')).toHaveText("1 / 23 Core lessons");
         await expect(main.locator('a[href$="/lab/"]')).toHaveText(passed + " / 12 Labs");
         await expect(page.getByText(/Pre-test · 0%/)).toBeVisible();
       };
@@ -50,19 +50,22 @@ for (const width of [1440, 390]) {
         await expect(explanation.locator("p")).toBeVisible();
         const recommendation = main
           .locator("aside")
-          .getByRole("link", { name: "Frame and bumper inspection" });
-        await expect(recommendation).toHaveAttribute("href", /\/learn\/safety\/inspection\/$/);
+          .getByRole("link", { name: "Your first FRC match and pit handoff" });
+        await expect(recommendation).toHaveAttribute("href", /\/learn\/safety\/workflow\/$/);
         const destination = await recommendation.getAttribute("href");
         await main.getByRole("link", { name: "View study plan" }).click();
         await expect(page.getByRole("heading", { name: "Your study plan" })).toBeVisible();
         await page.getByText(/Pre-test · 0% · View skill recommendations/).click();
         await expect(page.getByText("Java · 0%", { exact: true })).toBeVisible();
         const start = main.getByRole("link", {
-          name: "Continue: Frame and bumper inspection",
+          name: "Start learning",
           exact: true,
         });
         await expect(start).toHaveAttribute("href", destination!);
         await start.click();
+        await expect(heading).toHaveText("Your first FRC match and pit handoff");
+        if (phone) await button("Open course content").tap();
+        await page.locator('[data-lesson-id="inspection"]:visible').click();
         await expect(heading).toHaveText("Frame and bumper inspection");
       });
 
@@ -102,8 +105,8 @@ for (const width of [1440, 390]) {
         await page.reload();
         await expectProgress(0);
         await openMenu();
-        await header.getByRole("link", { name: "Continue: Secure a moving joint" }).click();
-        await expect(heading).toHaveText("Secure a moving joint");
+        await header.getByRole("link", { name: "Resume" }).click();
+        await expect(heading).toHaveText("Your first FRC match and pit handoff");
         await page.goBack();
         await expectProgress(0);
         await page.goBack();
@@ -112,7 +115,7 @@ for (const width of [1440, 390]) {
         await page.goForward();
         await expectProgress(0);
         await page.goForward();
-        await expect(heading).toHaveText("Secure a moving joint");
+        await expect(heading).toHaveText("Your first FRC match and pit handoff");
         await header.getByRole("link", { name: "Java for FRC" }).click();
         await expect(heading).toHaveText("Java for FRC");
         await expect(main.locator('[data-lesson-id="inspection"] [aria-label="Complete"]')).toBeVisible();
@@ -120,8 +123,7 @@ for (const width of [1440, 390]) {
 
       await test.step("Track failed and passing runs in the lab, dashboard and My learning", async () => {
         await openMenu();
-        if (!phone) await header.getByRole("button", { name: "Practice" }).click();
-        await header.getByRole("link", { name: "Coding lab" }).click();
+        await header.getByRole("link", { name: "Lab" }).click();
         const match = main.getByRole("link", { name: labs[0].title, exact: true });
         const row = main.locator("tbody tr").filter({ has: page.getByRole("link", { name: labs[0].title }) });
         await expect(row.locator('[aria-label="Not started"]')).toBeVisible();
@@ -143,10 +145,12 @@ for (const width of [1440, 390]) {
           await expect(main.getByText(count + " of 12 passed", { exact: true })).toBeVisible();
           await header.getByRole("link", { name: "Rookie Pit" }).click();
           await expect(heading).toHaveText("Continue learning");
-          await expect(main.getByText(new RegExp("1/36 lessons · " + count + "/12 labs"))).toBeVisible();
+          await expect(
+            main.getByText(new RegExp("1 of 23 core complete · " + count + "/12 labs")),
+          ).toBeVisible();
           await expect(
             main.getByRole("heading", {
-              name: passed ? "Secure a moving joint" : labs[0].title,
+              name: passed ? "Your first FRC match and pit handoff" : labs[0].title,
               exact: true,
             }),
           ).toBeVisible();

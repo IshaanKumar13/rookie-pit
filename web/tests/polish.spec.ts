@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { bank } from "../data/bank";
-import { lessons } from "../data/curriculum";
+import { lessons, sections } from "../data/curriculum";
 import { empty, key } from "../data/progress";
-import { pathFor, tracks } from "../data/types";
+import { pathFor } from "../data/types";
 
 for (const width of [1440, 390]) {
   test.describe("Home at " + width, () => {
@@ -14,7 +14,7 @@ for (const width of [1440, 390]) {
       await page.waitForFunction((k) => localStorage.getItem(k), key);
       await expect(page.getByRole("radio", { name: "AP CSA" })).toBeChecked();
       await expect(main.locator("canvas")).toHaveCount(0);
-      for (const track of tracks) {
+      for (const track of sections) {
         const image = main.locator('a[href$="/learn/#' + track.slug + '"] img');
         await image.scrollIntoViewIfNeeded();
         await expect(image).toHaveJSProperty("naturalWidth", 640);
@@ -46,9 +46,12 @@ for (const width of [1440, 390]) {
       await expect(main.getByText(/Recommended from your pre-test/)).toBeVisible();
       await expect(main.getByText(/0 of 2 correct/)).toHaveCount(3);
       const href = "/rookie-pit" + pathFor(lesson) + "/";
-      await expect(main.getByRole("link", { name: "Continue", exact: true })).toHaveAttribute("href", href);
+      await expect(main.getByRole("link", { name: "Start learning", exact: true })).toHaveAttribute(
+        "href",
+        href,
+      );
       await expect(page.locator("header [data-course-action]").first()).toHaveAttribute("href", href);
-      await main.getByRole("link", { name: "Continue", exact: true }).click();
+      await main.getByRole("link", { name: "Start learning", exact: true }).click();
       await expect(page.locator("h1")).toHaveText(lesson.title);
     });
   });

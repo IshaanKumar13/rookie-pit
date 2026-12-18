@@ -89,7 +89,7 @@ test("keyboard lab filters, solution gate, console results and assistance", asyn
   await expect(show).toBeDisabled();
   const divider = page.getByRole("separator", { name: "Resize panes" });
   await divider.press("ArrowRight");
-  await expect(divider).toHaveAttribute("aria-valuenow", "48");
+  await expect(divider).toHaveAttribute("aria-valuenow", "44");
   const editor = page.locator(".cm-content");
   await editor.press("Control+Enter");
   await expect(page.getByText(/Check the failing rows/)).toBeVisible({ timeout: 35000 });
@@ -128,9 +128,7 @@ test("explorer keyboard mode changes preserve the canvas and subsystem links", a
   expect(await original!.evaluate((node) => node.isConnected)).toBeTruthy();
 });
 
-test("a correct pre-test uses all eight question formats and scores once after review", async ({
-  page,
-}) => {
+test("a correct pre-test uses all eight question formats and scores once after review", async ({ page }) => {
   await page.goto("test/pre/");
   await button(page, "Begin").click();
   const items = bank("pre", (await progress(page)).form);

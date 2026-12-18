@@ -10,9 +10,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("learn/#java");
     await expect(page.locator("#java[open] summary")).toBeInViewport();
-    await expect(page.locator("#java [data-lesson-id]")).toHaveCount(
-      lessons.filter((l) => l.track === 3).length,
-    );
+    await expect(page.locator("#java [data-lesson-id]")).toHaveCount(14);
     await expect(page.locator("[data-lesson-id]")).toHaveCount(lessons.length);
     await page.locator('[data-lesson-id="inspection"]').click();
     const [current, next] = lessons;
@@ -52,7 +50,7 @@ for (const width of [1440, 390]) {
     await options.nth(current.answer).click();
     await expect(forward).toHaveText("Next");
     await expect(page.locator("[data-player-bar] a[href$='/progress/']")).toHaveAccessibleName(
-      /1 of 36 complete/,
+      /1 of 23 core complete/,
     );
     if (width === 390) await menu.click();
     await expect(row.locator('[aria-label="Complete"]')).toBeVisible();
@@ -90,7 +88,7 @@ for (const width of [1440, 390]) {
       await activate(
         page
           .getByRole("navigation", { name: "Main", exact: true })
-          .getByRole("link", { name: "Course", exact: true }),
+          .getByRole("link", { name: "Core tracks", exact: true }),
       );
       await activate(page.locator('[data-lesson-id="inspection"]'));
       await expect(page.locator("h1")).toHaveText(lessons[0].title);
@@ -99,7 +97,7 @@ for (const width of [1440, 390]) {
         await expect(page.getByRole("dialog", { name: "Course content" })).toBeVisible();
       }
       const outline = page.getByRole("navigation", { name: "Lessons and steps" });
-      await activate(outline.getByRole("link", { name: /Track 1 checkpoint/ }));
+      await activate(outline.getByRole("link", { name: /Foundations & safety checkpoint/ }));
       await activate(button("Begin"));
       const prompt = page.locator("#prompt");
       await expect(prompt).toBeFocused();
@@ -132,9 +130,9 @@ test("lesson tabs load the robot on request and keep notes private across a rest
   await page.getByRole("button", { name: "Close 3D view" }).click();
   await expect(model).toHaveCount(0);
   const tab = (name: string) => page.getByRole("tab", { name, exact: true }).click();
-  await tab("Code");
-  await expect(page.getByText("Practice in the coding lab")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Code" })).toHaveCount(0);
   await tab("Resources");
+  await expect(page.getByText("Practice in the lab")).toBeVisible();
   await expect(page.getByText("Help and glossary")).toBeVisible();
   await tab("Notes");
   const field = page.getByLabel("Notes for this lesson");

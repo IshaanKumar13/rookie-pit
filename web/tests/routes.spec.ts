@@ -35,24 +35,24 @@ for (const width of [1440, 900, 390])
         await expect(nav).toBeHidden();
         await menu.click();
         await expect(nav.getByRole("link")).toHaveText([
-          "Course",
-          "Coding lab",
+          "Core tracks",
+          "Lab",
+          "Progress",
+          "Help",
           "Pit challenge",
           "Robot explorer",
-          "Help",
-          "My learning",
         ]);
-        if (i % 2) await expect(nav.locator("[aria-current=page]")).toHaveText("Coding lab");
+        if (i % 2) await expect(nav.locator("[aria-current=page]")).toHaveText("Lab");
         await page.keyboard.press("Escape");
         await expect(menu).toBeFocused();
       } else {
         await expect(nav.locator("a:visible, button:visible")).toHaveText([
-          "Course",
-          "Practice",
-          "Robot explorer",
+          "Core tracks",
+          "Lab",
+          "Progress",
           "Help",
         ]);
-        if (i % 2) await expect(nav.locator("[aria-current=location]")).toHaveText("Practice");
+        if (i % 2) await expect(nav.locator("[aria-current=page]")).toHaveText("Lab");
       }
       if (!(i % 2)) await expect(header.locator("a[aria-current=page]:visible")).toHaveText("Rookie Pit");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -351,12 +351,14 @@ try {
       timezoneId: "America/Chicago",
     });
     const page = await context.newPage();
+    page.setDefaultTimeout(20000);
     const errorLog = [];
     page.on("pageerror", (e) => errorLog.push(e.message.slice(0, 200)));
     await page.goto(base);
     for (const entry of states) {
       const { path, state } = entry;
       const id = "/" + path + (state === "entry" ? "" : "#" + state);
+      if (process.env.AUDIT_TRACE) console.log(width, id);
       const phaseShots = { practice: practiceShots, polish: polishShots }[phase];
       const shot =
         phase === "learning" && path === "progress" ? "progress" : (phaseShots ?? screenshots).get(id);
