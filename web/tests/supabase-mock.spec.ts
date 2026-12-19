@@ -1,0 +1,54 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ actionTimeout: 10000 });
+test.skip(process.env.SUPABASE_MOCK_TEST !== "1", "Run against the dedicated mock build");
+test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
+  const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "test@example.invalid", created_at: "2026-01-01T00:00:00Z", app_metadata: {}, user_metadata: {} };
+  let team = "", role = "student", attempts = 0;
+  const saves: { p_snapshot: string; p_rows: Record<string, unknown>; p_replace: boolean }[] = [];
+  await page.route("https://mock.supabase.invalid/**", async route => {
+    const req = route.request(), url = new URL(req.url());
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "content-type": "application/json" };
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    let body: unknown = null;
+    if (url.pathname === "/auth/v1/signup") body = user;
+    else if (url.pathname === "/auth/v1/token") body = { access_token: "mock-token", refresh_token: "mock-refresh", token_type: "bearer", expires_in: 3600, user };
+    else if (url.pathname === "/auth/v1/user") body = user;
+    else if (url.pathname === "/auth/v1/logout") body = {};
+    else if (url.pathname === "/rest/v1/profiles") body = team ? [{ user_id: user.id, team_id: team, role }] : [];
+    else if (url.pathname === "/rest/v1/saves") body = [];
+    else if (url.pathname === "/rest/v1/rpc/enroll") team = req.postDataJSON().p_team;
+    else if (url.pathname === "/rest/v1/rpc/sync_progress") saves.push(req.postDataJSON());
+    else if (url.pathname === "/rest/v1/rpc/verify_supervisor") { attempts++; body = attempts > 1; if (body) role = "supervisor"; }
+    else if (url.pathname !== "/rest/v1/rpc/record_visit" && url.pathname !== "/rest/v1/rpc/sync_progress" && url.pathname !== "/rest/v1/rpc/record_activity") throw Error("Unexpected request: " + url.pathname);
+    await route.fulfill({ status: 200, headers, body: JSON.stringify(body) });
+  });
+  await page.goto("/rookie-pit/");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("FRC team number").fill("1234");
+  await page.locator('input[name="password"]').fill("password123");
+  await page.getByLabel("Confirm password").fill("password123");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByText("Check your email to confirm your account, then sign in and choose your team.")).toBeVisible();
+  await page.getByLabel("Email").fill(user.email);
+  await page.locator('input[name="password"]').fill("password123");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Enter your team number" })).toBeVisible();
+  await page.getByLabel("FRC team number").fill("1234");
+  await page.getByLabel("Supervisor", { exact: true }).check();
+  await page.getByLabel("Supervisor code").fill("ABC123");
+  await page.getByRole("button", { name: "Save team" }).click();
+  await expect(page.getByRole("heading", { name: "Verify supervisor access" })).toBeVisible();
+  await page.getByLabel("Supervisor code").fill("ABC123");
+  await page.getByRole("button", { name: "Verify supervisor access" }).click();
+  await expect(page.getByRole("link", { name: "Statistics" })).toBeVisible();
+  expect(attempts).toBe(2);
+  await page.goto("/rookie-pit/settings/");
+  await page.getByRole("button", { name: "Reset progress" }).click();
+  await page.getByRole("button", { name: "Confirm clear" }).click();
+  await expect.poll(() => saves.some(save => save.p_replace)).toBe(true);
+  const reset = saves.find(save => save.p_replace)!;
+  expect(typeof reset.p_snapshot).toBe("string");
+  expect(Array.isArray(reset.p_rows.lesson_progress)).toBe(true);
+});

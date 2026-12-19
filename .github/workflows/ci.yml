@@ -60,20 +60,15 @@ jobs:
       - name: Build the configured Pages release after local preview tests
         if: github.ref == 'refs/heads/main'
         env:
-          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
-          config=("$NEXT_PUBLIC_FIREBASE_API_KEY" "$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN" "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" "$NEXT_PUBLIC_FIREBASE_APP_ID")
-          if [[ -n "$NEXT_PUBLIC_FIREBASE_API_KEY$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN$NEXT_PUBLIC_FIREBASE_PROJECT_ID$NEXT_PUBLIC_FIREBASE_APP_ID" ]]; then
-            for value in "${config[@]}"; do
-              if [[ -z "$value" ]]; then
-                echo "::error::Set all four public Firebase variables or remove them all for local preview."
-                exit 1
-              fi
-            done
-            pnpm build
+          if [[ -n "$NEXT_PUBLIC_SUPABASE_URL$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]]; then
+            if [[ -z "$NEXT_PUBLIC_SUPABASE_URL" || -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]]; then
+              echo "::error::Set both public Supabase variables or remove both for local preview."
+              exit 1
+            fi
+          pnpm build
           fi
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

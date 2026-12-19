@@ -9,9 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import type { User } from "firebase/auth";
+import type { User } from "@supabase/supabase-js";
 import { Button, TextLink } from "../ui/Primitives";
-import type { Session } from "./firebase";
+import type { Session } from "./supabase";
 import { configured } from "./config";
 import styles from "./Accounts.module.css";
 
@@ -26,8 +26,8 @@ export default function Accounts({ children }: { children: ReactNode }) {
   return configured ? <Gate>{children}</Gate> : children;
 }
 
-type Mode = "loading" | "login" | "create" | "team" | "verify" | "failed";
-type Cloud = typeof import("./firebase");
+type Mode = "loading" | "login" | "create" | "team" | "verify" | "recovery" | "failed";
+type Cloud = typeof import("./supabase");
 function Gate({ children }: { children: ReactNode }) {
   const help = usePathname()?.replace(/\/$/, "") === "/help";
   const [cloud, connect] = useState<Cloud>();
@@ -41,9 +41,9 @@ function Gate({ children }: { children: ReactNode }) {
   const registration = useRef<{ team: string; code: string } | null>(null);
   const [visitError, visitFailed] = useState(false);
   const creating = mode === "create",
-    verifying = mode === "verify";
+    verifying = mode === "verify", recovering = mode === "recovery";
   const withEmail = creating || mode === "login";
-  const needsCode = verifying || (creating && supervisor);
+  const needsCode = verifying || ((creating || mode === "team") && supervisor);
 
   useEffect(() => {
     let live = true,
@@ -51,7 +51,7 @@ function Gate({ children }: { children: ReactNode }) {
     const fail = () => {
       if (live) show("failed");
     };
-    import("./firebase")
+    import("./supabase")
       .then((api) => {
         if (!live) return;
         connect(api);
@@ -101,7 +101,9 @@ function Gate({ children }: { children: ReactNode }) {
           } catch {
             if (current.current === user) fail();
           }
-        }, fail);
+        }, fail, () => {
+          if (live) { current.current = null; setSession(null); show("recovery"); }
+        });
       })
       .catch(fail);
     return () => {
@@ -111,10 +113,8 @@ function Gate({ children }: { children: ReactNode }) {
   }, []);
 
   function codeError(error: unknown) {
-    const code = (error as { code?: string })?.code;
-    if (code === "functions/resource-exhausted") return "Too many attempts. Try again in 15 minutes.";
-    if (code === "functions/permission-denied")
-      return "Invalid or inactive code. Your account still has student access.";
+    if (error instanceof Error && error.message === "Invalid or unavailable code")
+      return "Invalid code or too many attempts. Try again later; your account still has student access.";
     return "Could not confirm supervisor access. Check your connection and try again.";
   }
   async function signOut() {
@@ -140,7 +140,7 @@ function Gate({ children }: { children: ReactNode }) {
     const password = value("password"),
       code = value("code").trim(),
       team = value("team");
-    if (creating && password !== value("confirmation")) {
+    if ((creating || recovering) && password !== value("confirmation")) {
       say("Passwords don’t match.");
       return;
     }
@@ -150,20 +150,40 @@ function Gate({ children }: { children: ReactNode }) {
     }
     setBusy(true);
     try {
-      if (withEmail) {
+      if (recovering) {
+        await cloud.updatePassword(password);
+        await cloud.signOut();
+        show("login");
+        say("Password updated. Sign in with your new password.");
+        setBusy(false);
+      } else if (withEmail) {
         registration.current = creating ? { team, code } : null;
-        await cloud.login(value("email").trim(), password, creating);
+        const signedIn = await cloud.login(value("email").trim(), password, creating);
+        if (creating && !signedIn) {
+          registration.current = null;
+          show("login");
+          say("Check your email to confirm your account, then sign in and choose your team.");
+          setBusy(false);
+        }
       } else if (current.current) {
         if (verifying) {
           const profile = await cloud.account(current.current);
           if (profile) await cloud.promote(profile.team_id, code);
-        } else await cloud.enroll(team);
+        } else {
+          await cloud.enroll(team);
+          if (supervisor) {
+            try { await cloud.promote(team, code); }
+            catch (error) { say(codeError(error)); show("verify"); setBusy(false); return; }
+          }
+        }
         location.reload();
       }
     } catch (error) {
       registration.current = null;
       say(
-        verifying
+        recovering
+          ? "Could not update the password. Request a new reset link and try again."
+          : verifying
           ? codeError(error)
           : creating
             ? "Could not create the account. Check the email and password or try signing in."
@@ -217,6 +237,7 @@ function Gate({ children }: { children: ReactNode }) {
     create: "Create account",
     team: "Enter your team number",
     verify: "Verify supervisor access",
+    recovery: "Set a new password",
     failed: "Account unavailable",
   }[mode];
   return (
@@ -246,7 +267,7 @@ function Gate({ children }: { children: ReactNode }) {
                 <input name="team" required inputMode="numeric" pattern="[1-9][0-9]{0,5}" maxLength={6} />
               </label>
             )}
-            {creating && (
+            {(creating || mode === "team") && (
               <fieldset>
                 <legend>Role</legend>
                 <div className={styles.roles}>
@@ -270,20 +291,20 @@ function Gate({ children }: { children: ReactNode }) {
                 <input name="code" type="password" autoComplete="off" required maxLength={9} minLength={6} />
               </label>
             )}
-            {withEmail && (
+            {(withEmail || recovering) && (
               <label>
                 Password
                 <input
                   type="password"
                   name="password"
                   required
-                  minLength={creating ? 8 : 1}
-                  autoComplete={creating ? "new-password" : "current-password"}
+                  minLength={creating || recovering ? 8 : 1}
+                  autoComplete={creating || recovering ? "new-password" : "current-password"}
                 />
-                {creating && <small>Use at least 8 characters.</small>}
+                {(creating || recovering) && <small>Use at least 8 characters.</small>}
               </label>
             )}
-            {creating && (
+            {(creating || recovering) && (
               <label>
                 Confirm password
                 <input

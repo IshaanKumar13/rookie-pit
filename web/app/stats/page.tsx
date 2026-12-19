@@ -179,7 +179,7 @@ export default function Statistics() {
       fail(false);
       if (session) await session.flush();
       const report = session
-        ? await (await import("@/components/accounts/firebase")).reports(session.profile, team)
+        ? await (await import("@/components/accounts/supabase")).reports(session.profile, team)
         : localReport(p);
       if (!live) return;
       if (!team)
