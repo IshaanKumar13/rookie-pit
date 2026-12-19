@@ -196,7 +196,7 @@ export default function Statistics() {
   if (role === "student")
     return (
       <>
-        <h1>Team statistics</h1>
+        <h1>Progress dashboard</h1>
         <p>Only verified supervisors and admins can view team statistics.</p>
         <TextLink variant="primary" href="/progress">
           View my progress
@@ -205,9 +205,9 @@ export default function Statistics() {
     );
   return (
     <div className={styles.dashboard}>
-      <Breadcrumb items={[{ href: "/", label: "Home" }]} current="Statistics" />
+      <Breadcrumb items={[{ href: "/", label: "Home" }]} current="Progress dashboard" />
       <div className={styles.toolbar}>
-        <h1>Statistics</h1>
+        <h1>Progress dashboard</h1>
         {role === "admin" ? (
           <label htmlFor="team-filter">
             Team ID{" "}

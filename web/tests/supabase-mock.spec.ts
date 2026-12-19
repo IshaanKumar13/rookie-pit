@@ -17,6 +17,7 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
     else if (url.pathname === "/auth/v1/logout") body = {};
     else if (url.pathname === "/rest/v1/profiles") body = team ? [{ user_id: user.id, team_id: team, role }] : [];
     else if (url.pathname === "/rest/v1/saves") body = [];
+    else if (["/rest/v1/lesson_progress", "/rest/v1/lab_progress", "/rest/v1/pit_faults", "/rest/v1/exam_attempts", "/rest/v1/team_stats"].includes(url.pathname)) body = [];
     else if (url.pathname === "/rest/v1/rpc/enroll") team = req.postDataJSON().p_team;
     else if (url.pathname === "/rest/v1/rpc/sync_progress") saves.push(req.postDataJSON());
     else if (url.pathname === "/rest/v1/rpc/verify_supervisor") { attempts++; body = attempts > 1; if (body) role = "supervisor"; }
@@ -42,7 +43,10 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Verify supervisor access" })).toBeVisible();
   await page.getByLabel("Supervisor code").fill("ABC123");
   await page.getByRole("button", { name: "Verify supervisor access" }).click();
-  await expect(page.getByRole("link", { name: "Statistics" })).toBeVisible();
+  await page.getByRole("link", { name: "Progress dashboard" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/$/);
+  await expect(page.getByRole("heading", { name: "Progress dashboard" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Learner data" })).toBeVisible();
   expect(attempts).toBe(2);
   await page.goto("/rookie-pit/settings/");
   await page.getByRole("button", { name: "Reset progress" }).click();

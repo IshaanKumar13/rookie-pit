@@ -218,7 +218,7 @@ function Gate({ children }: { children: ReactNode }) {
               Team {profile.team_id} · {profile.role}
               <span className={styles.id}> · {profile.user_id.slice(0, 8)}</span>
             </span>
-            {profile.role !== "student" && <TextLink href="/stats">Statistics</TextLink>}
+            {profile.role !== "student" && <TextLink href="/dashboard">Progress dashboard</TextLink>}
             <Button variant="tertiary" disabled={busy} onClick={signOut}>
               {unsynced ? "Sign out without syncing" : "Sign out"}
             </Button>

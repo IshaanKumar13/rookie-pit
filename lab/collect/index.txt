@@ -1,16 +1,16 @@
 1:"$Sreact.fragment"
-3:"static/chunks/664-75be7d32dd1eb808.js"
-4:"static/chunks/847-f97091d52b4081f9.js"
-5:"static/chunks/165-85e132ba5c0530a8.js"
-6:"static/chunks/app/layout-b523b0da3e4a8397.js"
-7:I[1980,["664","$3","847","$4","165","$5","177","$6"],"default"]
-8:I[9165,["664","$3","847","$4","165","$5","177","$6"],"default"]
+3:"static/chunks/8664-4a7e75ac8a5ac0de.js"
+4:"static/chunks/7847-026d66318d717f36.js"
+5:"static/chunks/9165-726f4e7abcf239b7.js"
+6:"static/chunks/app/layout-0bcf1c7a19ad5bb1.js"
+7:I[1980,["8664","$3","7847","$4","9165","$5","7177","$6"],"default"]
+8:I[9165,["8664","$3","7847","$4","9165","$5","7177","$6"],"default"]
 9:I[1429,[],""]
-a:"static/chunks/app/error-d1e453c3f70abfa6.js"
-b:I[6220,["664","$3","847","$4","165","$5","39","$a"],"default"]
+a:"static/chunks/app/error-5582774db1544275.js"
+b:I[6220,["8664","$3","7847","$4","9165","$5","8039","$a"],"default"]
 c:I[5345,[],""]
-d:"static/chunks/app/not-found-616917a4ef3d5875.js"
-e:I[8664,["664","$3","345","$d"],""]
+d:"static/chunks/app/not-found-3287e383e8c491a2.js"
+e:I[8664,["8664","$3","4345","$d"],""]
 14:I[8632,[],"OutletBoundary"]
 15:"$Sreact.suspense"
 17:"ViewportBoundary"
@@ -19,18 +19,18 @@ e:I[8664,["664","$3","345","$d"],""]
 1b:I[8632,[],"$1a"]
 1d:I[4695,[],"default",1]
 :HL["/rookie-pit/_next/static/media/512f7db3dabc21be.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/rookie-pit/_next/static/css/bf4ce8281e38e6fb.css","style"]
+:HL["/rookie-pit/_next/static/css/4bfb6b976d0bc3e2.css","style"]
 :HL["/rookie-pit/_next/static/css/65922a321f79939e.css","style"]
 2:"Enable JavaScript to run lessons, save progress and explore the robot."
 10:X
 12:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":["$L13",null,["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":false,"v":null}}]]
 11:[["children",{"s":{"n":"challenge","t":"d","k":"collect","s":[]},"h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q12"}]]
 f:[["children",{"s":"lab","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$10"},"c":"$Q11"}]]
-0:{"P":null,"c":["","lab","collect",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/bf4ce8281e38e6fb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/65922a321f79939e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"__variable_50d749 __variable_57c472","children":["$","body",null,{"children":[["$","noscript",null,{"children":"Enable JavaScript to run lessons, save progress and explore the robot."}],["$","$L7",null,{"children":["$","$L8",null,{"children":["$","$L9",null,{"parallelRouterKey":"children","error":"$b","errorStyles":[],"errorScripts":null,"template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","nav",null,{"aria-label":"Breadcrumb","className":"breadcrumb","children":[[["$","$1","/",{"children":[["$","$Le",null,{"className":"","href":"/","children":"Home"}],["$","span",null,{"aria-hidden":"true","children":"/"}]]}]],["$","span",null,{"aria-current":"page","children":"404"}]]}],["$","h1",null,{"children":"Page not found"}],["$","p",null,{"className":"lead","children":"Check the address or search for the lesson, lab or term you need."}],["$","div",null,{"className":"Utility_links__LounR","children":[["$","$Le",null,{"className":"btn primary","href":"/learn","children":"Open course"}],["$","$Le",null,{"className":"btn secondary","href":"/","children":"Return home"}]]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"mWQK7oOGfSOWXtcmKS607"}
-1e:"static/chunks/3319a5e3-a012eaeadb63779c.js"
-1f:"static/chunks/206-2ce4d2ee01147697.js"
-20:"static/chunks/app/lab/%5Bchallenge%5D/page-a547a3956ea76513.js"
-21:I[2830,["105","$1e","664","$3","847","$4","206","$1f","165","$5","780","$20"],"Lab"]
+0:{"P":null,"c":["","lab","collect",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/4bfb6b976d0bc3e2.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/rookie-pit/_next/static/css/65922a321f79939e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","className":"__variable_50d749 __variable_57c472","children":["$","body",null,{"children":[["$","noscript",null,{"children":"Enable JavaScript to run lessons, save progress and explore the robot."}],["$","$L7",null,{"children":["$","$L8",null,{"children":["$","$L9",null,{"parallelRouterKey":"children","error":"$b","errorStyles":[],"errorScripts":null,"template":["$","$Lc",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","nav",null,{"aria-label":"Breadcrumb","className":"breadcrumb","children":[[["$","$1","/",{"children":[["$","$Le",null,{"className":"","href":"/","children":"Home"}],["$","span",null,{"aria-hidden":"true","children":"/"}]]}]],["$","span",null,{"aria-current":"page","children":"404"}]]}],["$","h1",null,{"children":"Page not found"}],["$","p",null,{"className":"lead","children":"Check the address or search for the lesson, lab or term you need."}],["$","div",null,{"className":"Utility_links__LounR","children":[["$","$Le",null,{"className":"btn primary","href":"/learn","children":"Open course"}],["$","$Le",null,{"className":"btn secondary","href":"/","children":"Return home"}]]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]}]]}],"p":false,"v":null},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"62nzrFFqY5LRypdxD8IKl"}
+1e:"static/chunks/3319a5e3-05347ae3da14a925.js"
+1f:"static/chunks/1206-9daae09f6c48d6af.js"
+20:"static/chunks/app/lab/%5Bchallenge%5D/page-767b5ac8380e1713.js"
+21:I[2830,["2105","$1e","8664","$3","7847","$4","1206","$1f","9165","$5","3780","$20"],"Lab"]
 10:C
 13:["$","$L21",null,{"id":"collect"}]
 19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
