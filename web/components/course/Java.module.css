@@ -1,0 +1,140 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.file,
+.file strong,
+.toolbar,
+.failure,
+.lock {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.file {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: -16px;
+}
+.file strong {
+  padding-block: 8px;
+  border-bottom: 2px solid var(--ink);
+  font: var(--code);
+  font-weight: 600;
+}
+.file small {
+  font: var(--meta);
+}
+.editor:global(.editor) {
+  /* Reserve CodeMirror’s height in the static page. */
+  min-height: 180px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.toolbar {
+  flex-wrap: wrap;
+}
+.toolbar small:last-child {
+  margin-left: auto;
+}
+.workspace [role="status"]:empty {
+  display: none;
+}
+.workspace [role="tablist"] {
+  margin: 0;
+}
+.workspace [role="tabpanel"] {
+  margin-block: -16px 0;
+  padding-top: 12px;
+  min-width: 0;
+}
+.workspace [role="tabpanel"] > p {
+  font: var(--small);
+  color: var(--secondary);
+}
+.workspace [role="tabpanel"] > pre {
+  margin-top: 0;
+}
+.workspace [role="tabpanel"] svg[viewBox^="0 0 340"] {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.results {
+  margin: 0;
+}
+.results svg {
+  vertical-align: middle;
+}
+.results th {
+  color: var(--secondary);
+}
+.results th:first-child {
+  width: 34%;
+}
+.results th:nth-child(2) {
+  min-width: 72px;
+}
+.results th:nth-child(3) {
+  min-width: 60px;
+}
+.results th:last-child {
+  width: 28%;
+}
+.results td[colspan] {
+  color: var(--secondary);
+}
+.failure {
+  align-items: flex-start;
+  font: var(--small);
+}
+.help {
+  margin-top: 16px;
+}
+.lock {
+  align-items: flex-start;
+}
+.lock svg {
+  margin-top: 4px;
+}
+@container (width < 440px) {
+  .file small {
+    display: none;
+  }
+  .toolbar small {
+    font: var(--meta);
+  }
+  .toolbar small:last-child {
+    margin-left: 0;
+  }
+}
+@media (max-width: 740px) {
+  .file small {
+    display: none;
+  }
+  .toolbar small {
+    font: var(--meta);
+  }
+  .toolbar small:last-child {
+    margin-left: 0;
+  }
+  .toolbar button {
+    padding-inline: 12px;
+  }
+  .results th:first-child {
+    width: 28%;
+  }
+  .results th:last-child {
+    width: 24%;
+  }
+  .failure {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

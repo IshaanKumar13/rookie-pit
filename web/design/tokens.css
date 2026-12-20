@@ -1,0 +1,58 @@
+:root {
+  --canvas: #ffffff;
+  --band: #f5f7fa;
+  --ink: #1f1f1f;
+  --secondary: #5b5f66;
+  --border: #d9dce1;
+  --strong: #8a9099;
+  --primary: #0056d2;
+  --hover: #0049b3;
+  --pressed: #003c96;
+  --selected: #e8f0fd;
+  --success: #1e7b34;
+  --warning: #b25e09;
+  --error: #c62828;
+  --player: #1c1d1f;
+
+  --font-body: var(--source-sans-3, Arial, sans-serif);
+  --font-code: var(--source-code-pro, Arial, sans-serif);
+  --meta: 400 12px/16px var(--font-body);
+  --small: 400 14px/20px var(--font-body);
+  --body: 400 16px/26px var(--font-body);
+  --lead: 400 18px/28px var(--font-body);
+  --h3: 700 22px/28px var(--font-body);
+  --h2: 700 28px/34px var(--font-body);
+  --h1: 700 40px/46px var(--font-body);
+  --code: 400 14px/20px var(--font-code);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --container: 1200px;
+  --reading: 720px;
+  --gutter: var(--space-6);
+  --control: 40px;
+  --cta: 48px;
+  --header: 64px;
+  --radius: 4px;
+  --panel-radius: 8px;
+  --focus: 2px;
+  --progress: 4px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --motion: 140ms ease-out;
+}
+@media (max-width: 740px) {
+  :root {
+    --gutter: var(--space-4);
+  }
+}
+@media (any-pointer: coarse), (max-width: 740px) {
+  :root {
+    --control: 44px;
+  }
+}
