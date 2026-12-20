@@ -1,24 +1,15 @@
 import { coreLessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
-import { slug } from "@/data/faults";
-import { latest, next, percent, type Progress } from "@/data/progress";
+import { needsPre, next, percent, type Progress } from "@/data/progress";
 import { pathFor } from "@/data/types";
 
-// An unfinished step or lab attempt can exist before the first completed activity.
-export const hasActivity = (p: Progress) =>
-  !!p.introSkipped ||
-  p.lessonsCompleted.length > 0 ||
-  p.labsPassed.length > 0 ||
-  p.pitCleared.length > 0 ||
-  !!p.lastVisited?.startsWith("/lab/") ||
-  Object.values(p.steps).some(Boolean) ||
-  Object.values(p.attempts).some(Boolean);
-
-export function courseAction(p: Progress) {
+export function courseAction(p: Progress, pending?: (test: "pre" | "post") => boolean) {
   const suggested = next(p);
   const starting = percent(p) === 0;
-  if (!starting && p.pitCleared.length === slug.length && !latest(p, "post"))
-    return { label: "Take post-test", href: "/test/post" };
+  if (needsPre(p))
+    return { label: pending?.("pre") ? "Resume pre-test" : "Start pre-test", href: "/test/pre" };
+  if (suggested.href === "/test/post")
+    return { label: pending?.("post") ? "Resume post-test" : "Take post-test", href: "/test/post" };
   if (suggested.href === "/progress") return { label: "View results", href: suggested.href };
 
   // Only resume an unfinished activity. Completed checkpoints stay available from the course.

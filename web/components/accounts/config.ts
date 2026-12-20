@@ -3,6 +3,8 @@ export const config = {
   key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 };
 export const configured = Object.values(config).every(Boolean);
+export const viewKey = (id: string) => "rookie-pit:view:" + id;
+export const previewId = (id: string, role: string) => id + ":preview:" + role;
 export const randomId = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 let current: string | undefined;

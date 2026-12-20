@@ -3,10 +3,9 @@ import { useStaff } from "./accounts/Accounts";
 import { useRef, useState } from "react";
 import { ClipboardList, Clock, ChevronRight, Printer } from "lucide-react";
 import { bank, type Item, type Test } from "@/data/bank";
-import { latest, score, type Answer, next } from "@/data/progress";
+import { latest, score, type Answer, next, postReady } from "@/data/progress";
 import { lessons } from "@/data/curriculum";
 import { pathFor, tracks, checkpointLabels } from "@/data/types";
-import { Dialog } from "./ui/Controls";
 import { Accordion, Button, Breadcrumb, ProgressBar, Skeleton, TextLink as Link } from "./ui/Primitives";
 import { useCourse } from "./Shell";
 import Comparison from "./assessment/Comparison";
@@ -71,16 +70,15 @@ function Topics({ items, answers }: { items: Item[]; answers?: Answer[] }) {
 }
 
 function Intro({ test, begin }: { test: Test; begin: () => void }) {
-  const { p, drafts, update } = useCourse();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { p, drafts } = useCourse();
   const items = bank(test, p.form);
   const resume = drafts.pending(test);
   const track = tracks[Number(test.slice(-1)) - 1];
   const description =
     test === "pre"
-      ? "Find your starting point in Java and FRC programming. Your answers help choose which lessons to practice first."
+      ? "Submit this required pre-test to unlock the course. Any score counts. Your answers help you choose what to practice."
       : test === "post"
-        ? "Compare your skills with your pre-test results using a different set of questions."
+        ? "Finish the course with this required post-test. Compare your results with your pre-test to see where you improved."
         : "Check what you learned in " + track.title + " and see which lessons to revisit.";
   return (
     <div className={styles.grid}>
@@ -106,24 +104,8 @@ function Intro({ test, begin }: { test: Test; begin: () => void }) {
           <Button variant="primary" onClick={begin}>
             {resume ? "Resume test" : "Begin"}
           </Button>
-          {test === "pre" && !resume ? (
-            <Button className="text-action" onClick={() => dialog.current?.showModal()}>
-              Skip pre-test
-            </Button>
-          ) : (
-            <Link href="/learn">Back to course</Link>
-          )}
+          <Link href="/learn">Back to course</Link>
         </div>
-        <Dialog ref={dialog} aria-label="Skip pre-test">
-          <h2>Skip your starting score?</h2>
-          <p>You will lose a baseline for measuring improvement and get the standard course order.</p>
-          <div className="row">
-            <Button onClick={() => dialog.current?.close()}>Go back</Button>
-            <Link variant="primary" href="/learn" onClick={() => update((p) => ({ ...p, skipped: true }))}>
-              Skip and start course
-            </Link>
-          </div>
-        </Dialog>
       </section>
       <Topics items={items} />
     </div>
@@ -256,12 +238,12 @@ export default function Assessment({ test }: { test: Test }) {
           <h1>{name}</h1>
           <Skeleton label="Loading assessment" />
         </>
-      ) : test === "post" && !staff && p.pitCleared.length < 4 ? (
+      ) : test === "post" && !staff && !postReady(p) && (!result || active) ? (
         <>
           <h1>{name}</h1>
-          <p>Clear all four faults in the pit challenge to unlock the post-test.</p>
-          <Link href="/pit" variant="primary">
-            Pit challenge
+          <p>Complete all core lessons, coding labs and four pit faults to unlock the required post-test.</p>
+          <Link href={next(p).href} variant="primary">
+            Continue with {next(p).title}
           </Link>
         </>
       ) : active ? (

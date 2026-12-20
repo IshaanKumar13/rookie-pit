@@ -30,8 +30,7 @@ export default function Project() {
       <summary>Follow a complete robot project</summary>
       <p>
         Open the source files in order. Find who owns the intake, which input starts the command and which
-        line stops the roller. This project uses a simulated beam and output. The desktop pack includes its
-        JUnit tests.
+        line stops the roller. This project uses a simulated beam and output.
       </p>
       <div className="row">
         {Object.keys(files).map((f) => (

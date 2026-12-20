@@ -1,0 +1,6 @@
+public class Solution {
+  public static double wheelTurns(double turns, double ratio) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

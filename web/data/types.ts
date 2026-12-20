@@ -77,7 +77,7 @@ export const steps = (l: Lesson) =>
       ? ["Read", "Predict", "Modify", "Debug", "Check"]
       : ["Read", "Try", "Check"];
 export function sourceFiles(ex: Exercise, code: string) {
-  // Use the exact same class and calls in the browser, desktop exercise pack and javac checks.
+  // Use the exact same class and calls in the browser and javac checks.
   // The runner transports numeric results. Boolean exercises still compile with a boolean signature.
   const calls = ex.tests.map(({ input }, i) => {
     const call = `Solution.${ex.method}(${input})`;

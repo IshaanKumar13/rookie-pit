@@ -1,0 +1,5 @@
+Find the resistance of parallel CAN terminators.
+2 => 60
+1 => 120
+0 => -1
+3 => 40

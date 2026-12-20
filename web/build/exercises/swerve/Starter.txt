@@ -1,0 +1,7 @@
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+public class Solution {
+  public static double solve(double vx, double vy, double omega) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

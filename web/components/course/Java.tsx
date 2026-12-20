@@ -313,7 +313,7 @@ export default function Java({
         errors: [
           {
             message:
-              "This browser could not load the Java compiler. Try a current browser with WebAssembly GC or use the desktop pack.",
+              "This browser could not load the Java compiler. Try a current browser with WebAssembly GC.",
           },
         ],
       });

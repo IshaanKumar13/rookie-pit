@@ -1,0 +1,6 @@
+public class Solution {
+  public static double terminatorOhms(int count) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

@@ -1,0 +1,8 @@
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.controller.ElevatorFeedforward;
+public class Solution {
+  public static double solve(double velocity) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

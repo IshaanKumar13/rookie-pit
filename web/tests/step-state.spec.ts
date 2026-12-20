@@ -1,7 +1,8 @@
+import { submitted, saveCourse, startAfterPre } from "./course-state";
 import { expect, test } from "@playwright/test";
 import { coreLessons, sections } from "../data/curriculum";
 import { labs } from "../data/exercises";
-import { empty, key } from "../data/progress";
+import { key } from "../data/progress";
 import { pathFor } from "../data/types";
 
 const [inspection] = coreLessons;
@@ -29,8 +30,8 @@ for (const width of [1440, 390]) {
       await page.reload();
       await page.waitForFunction((k) => localStorage.getItem(k), key);
       await expect(page.locator("h1")).toHaveText("Start learning");
-      await expect(page.getByText("8 min left", { exact: true })).toBeVisible();
-      await expect(page.locator("main a.primary")).toHaveAttribute("href", /safety\/inspection\/$/);
+      await expect(page.getByText("Required pre-test", { exact: true })).toBeVisible();
+      await expect(page.locator("main a.primary")).toHaveAttribute("href", /test\/pre\/$/);
       await expect(page.locator("main")).toContainText("0/4 pit faults");
       const cards = page.locator(".track");
       await expect(cards).toHaveCount(4);
@@ -64,6 +65,7 @@ for (const width of [1440, 390]) {
       expect(c.y - b.y - b.height).toBeGreaterThanOrEqual(12);
       await fit();
 
+      await saveCourse(page);
       await page.goto("lab/");
       const rows = page.locator("tbody tr");
       await expect(rows).toHaveCount(labs.length);
@@ -93,6 +95,7 @@ for (const width of [1440, 390]) {
       page.on("console", (m) => {
         if (m.type() === "error") errors.push(m.text());
       });
+      await startAfterPre(page);
       const forward = page.locator("[data-lesson-footer] .primary");
       const previous = page.getByRole("button", { name: "Previous", exact: true });
       const outline = async () => {
@@ -107,7 +110,7 @@ for (const width of [1440, 390]) {
       await expect(page.getByText(/Step 1 of 3/)).toBeVisible();
       await page.evaluate(
         ([k, raw]) => localStorage.setItem(k, raw),
-        [key, JSON.stringify({ ...empty(), steps: { inspection: 2 }, lastVisited: pathFor(inspection) })],
+        [key, JSON.stringify({ ...submitted(), steps: { inspection: 2 }, lastVisited: pathFor(inspection) })],
       );
       await page.goto("./");
       await expect(page.locator("h1")).toHaveText("Start learning");

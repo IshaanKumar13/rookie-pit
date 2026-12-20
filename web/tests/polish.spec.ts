@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { createHash } from "node:crypto";
 import { bank } from "../data/bank";
 import { lessons, sections } from "../data/curriculum";
 import { empty, key } from "../data/progress";
@@ -57,10 +56,7 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("site assets, recovery and the desktop checksum work under the Pages prefix", async ({
-  page,
-  request,
-}) => {
+test("site assets, recovery and browser-only labs work under the Pages prefix", async ({ page, request }) => {
   const response = await page.goto("missing-page/");
   expect(response?.status()).toBe(404);
   await page.getByRole("link", { name: "Return home" }).click();
@@ -89,13 +85,10 @@ test("site assets, recovery and the desktop checksum work under the Pages prefix
   }
   await page.goto("help/#CAN");
   await expect(page.locator("#CAN")).toBeInViewport();
-  await page.getByRole("main").getByRole("link", { name: "Desktop download" }).click();
-  const link = (name: string) => page.getByRole("link", { name, exact: true }).getAttribute("href");
-  const file = await request.get((await link("Download ZIP"))!);
-  const sum = await request.get((await link("SHA-256 checksum"))!);
-  expect(
-    createHash("sha256")
-      .update(await file.body())
-      .digest("hex"),
-  ).toBe((await sum.text()).split(/\s/)[0]);
+  await expect(page.locator('a[href*="/download"]')).toHaveCount(0);
+  await page.goto("download/");
+  await expect(page.getByRole("link", { name: "Open coding labs" })).toHaveAttribute("href", /\/lab\/$/);
+  expect((await request.get("desktop/Rookie-Pit.zip")).status()).toBe(404);
+  expect((await request.get("RookiePit.jar")).status()).toBe(404);
+  expect(manifest.display).toBe("browser");
 });

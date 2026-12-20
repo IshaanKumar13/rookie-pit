@@ -1,0 +1,11 @@
+The right drivetrain delivers 80% of its command. Recover the requested wheel output in forward and reverse, stopping at zero. Limit the final duty cycle to the controller range even when a request exceeds it. Compare the first two cases before editing.
+0.4 => 0.5
+-0.4 => -0.5
+0 => 0
+0.8 => 1
+-0.8 => -1
+1 => 1
+-1 => -1
+1.3 => 1
+-1.3 => -1
+0.16 => 0.2

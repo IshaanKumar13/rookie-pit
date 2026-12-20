@@ -9,7 +9,7 @@ import { initial, type Settings } from "@/data/simulation";
 import { systems } from "@/data/systems";
 import { slug, trials, sources } from "@/data/faults";
 import { useStaff } from "./accounts/Accounts";
-import { canInspect, faultLessons, latest, unique } from "@/data/progress";
+import { canInspect, faultLessons, latest, postReady, unique } from "@/data/progress";
 import { useCourse, LessonLink, Terms } from "./Shell";
 import { Button, Card, ProgressBar, Skeleton, Table, TextLink as Link } from "./ui/Primitives";
 import { StatusIcon } from "./ui/Icon";
@@ -42,6 +42,7 @@ function Diagnostic({ i, fix }: { i: number; fix: () => void }) {
   const staff = useStaff();
   const pending = slug.find((s) => !p.pitCleared.includes(s) && canInspect(p, s, staff));
   const complete = p.pitCleared.length === slug.length;
+  const toPost = complete && (staff || postReady(p));
   return (
     <>
       <small>
@@ -78,8 +79,17 @@ function Diagnostic({ i, fix }: { i: number; fix: () => void }) {
             </p>
           )}
           {ok ? (
-            <Link variant="primary" href={pending ? "/pit/" + pending : complete ? "/test/post" : "/pit"}>
-              {pending ? "Next fault" : complete ? "All clear · Post-test" : "See remaining faults"}
+            <Link
+              variant="primary"
+              href={pending ? "/pit/" + pending : toPost ? "/test/post" : complete ? "/learn" : "/pit"}
+            >
+              {pending
+                ? "Next fault"
+                : toPost
+                  ? "All clear · Post-test"
+                  : complete
+                    ? "Continue course"
+                    : "See remaining faults"}
             </Link>
           ) : (
             <Button
@@ -163,7 +173,7 @@ export function Gate() {
         </p>
         <ProgressBar label="Faults cleared" value={p.pitCleared.length} max={trials.length} />
         {staff ? (
-          <p>Staff preview · All faults and the post-test are available. Results stay on your account.</p>
+          <p>Staff preview · All faults and the post-test are available.</p>
         ) : (
           !complete && (
             <p>
@@ -176,7 +186,7 @@ export function Gate() {
           <Link variant="primary" href={"/pit/" + remaining}>
             {started ? "Continue pit challenge" : "Start pit challenge"}
           </Link>
-        ) : complete ? (
+        ) : complete && (staff || postReady(p)) ? (
           <Link variant="primary" href="/test/post">
             {latest(p, "post") ? "View post-test results" : "Take post-test"}
           </Link>

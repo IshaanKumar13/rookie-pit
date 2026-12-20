@@ -1,7 +1,7 @@
 import { createClient, type User } from "@supabase/supabase-js";
-import { config, sessionId } from "./config";
+import { config, sessionId, previewId, viewKey } from "./config";
 import { courseRows, type Account, type Dataset, type Profile } from "@/data/stats";
-import { readProgress, type Progress } from "@/data/progress";
+import { key, readProgress, type Progress } from "@/data/progress";
 
 const client = createClient(config.url!, config.key!);
 function redirectUrl() {
@@ -101,6 +101,24 @@ export async function account(user: User): Promise<Account | null> {
 }
 
 export async function openSession(profile: Account) {
+  // The database profile controls access. A tab preference can only narrow an admin's view.
+  if (profile.role === "admin") {
+    const role = sessionStorage.getItem(viewKey(profile.user_id));
+    if (role === "student" || role === "supervisor") {
+      const storageId = previewId(profile.user_id, role);
+      const saved = localStorage.getItem(key + ":" + storageId);
+      const localOnly = async () => {};
+      return {
+        preview: true,
+        storageId,
+        profile: { ...profile, role } as Account,
+        initial: saved ? readProgress(saved) : null,
+        save: localOnly,
+        activity: localOnly,
+        flush: localOnly,
+      };
+    }
+  }
   const saved = check(
     await client.from("saves").select("snapshot").eq("user_id", profile.user_id).maybeSingle(),
   );
@@ -110,6 +128,8 @@ export async function openSession(profile: Account) {
     timing = Promise.resolve(),
     replacing = false;
   return {
+    preview: false,
+    storageId: profile.user_id,
     profile,
     initial,
     save(p: Progress, replace: boolean) {

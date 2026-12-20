@@ -1,0 +1,18 @@
+public class Solution {
+  private static class Sensor {
+    private final double zero;
+
+    Sensor(double zero) {
+      this.zero = zero;
+    }
+
+    double read(double turns) {
+      return turns - zero;
+    }
+  }
+
+  public static double solve(double raw, double offset) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

@@ -87,10 +87,15 @@ function fixture({ path, state }) {
   if (path.startsWith("pit/") || path === "test/post") {
     p.lessonsCompleted = lessons.slice(0, 12).map((l) => l.id);
     p.labsPassed = labs.slice(0, 3).map((l) => l.id);
-    if (path === "test/post") p.pitCleared = slug;
+    if (path === "test/post") {
+      p.pitCleared = slug;
+      p.lessonsCompleted = lessons.map((l) => l.id);
+      p.labsPassed = labs.map((l) => l.id);
+    }
   }
   if (["question", "results", "returning"].includes(state)) p.level = "AP CSA";
-  if (["results", "returning"].includes(state)) {
+  const coursework = /^(learn\/|lab|pit|test\/track-|test\/post)/.test(path);
+  if (coursework || ["results", "returning"].includes(state)) {
     // Deterministic test-only responses exercise both correct and missed items.
     const answers = bank("pre", "A").map((item, i) => ({
       item: item.id,

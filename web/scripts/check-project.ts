@@ -2,7 +2,7 @@ import { files } from "../data/project";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve, delimiter } from "node:path";
-const cwd = resolve("../desktop/build"),
+const cwd = resolve("build"),
   src = resolve(cwd, "example"),
   out = resolve(cwd, "verified/project");
 mkdirSync(src, { recursive: true });

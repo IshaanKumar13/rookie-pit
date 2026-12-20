@@ -1,0 +1,6 @@
+Write a tolerance test that catches overshoot.
+1.05, 1 => 1
+0.8, 1 => 0
+1.06, 1 => 0
+0.95, 1 => 1
+1, 1 => 1

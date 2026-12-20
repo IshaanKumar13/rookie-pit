@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname, delimiter } from "node:path";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
-const cp = resolve("../desktop/build/course") + "/*";
+const cp = resolve("build/course") + "/*";
 const exercises = [
   ...forms.A.concat(forms.B).flatMap((i) => (i.exercise ? [i.exercise] : [])),
   ...labs,
@@ -21,7 +21,7 @@ const run = (cwd: string, cmd: string, ...args: string[]) =>
     stdio: ["ignore", "pipe", "inherit"],
   });
 for (const e of exercises) {
-  const cwd = resolve("../desktop/build/exercises", e.id);
+  const cwd = resolve("build/exercises", e.id);
   function write(path: string, text: string) {
     const dest = resolve(cwd, path);
     mkdirSync(dirname(dest), { recursive: true });
@@ -36,7 +36,7 @@ for (const e of exercises) {
       "\n" +
       e.tests.map((t) => t.input + " => " + (e.returnsBoolean ? Boolean(t.expected) : t.expected)).join("\n"),
   );
-  const classes = resolve("../desktop/build/verified", e.id);
+  const classes = resolve("build/verified", e.id);
   mkdirSync(classes, { recursive: true });
   run(cwd, "javac", "-proc:none", "--release", "17", "-cp", cp, "-d", classes, "Solution.java", "Grade.java");
   // Native HAL is unavailable in class-only tests. The deterministic scheduler stands in for the driver station.

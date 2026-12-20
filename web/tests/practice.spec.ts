@@ -1,3 +1,4 @@
+import { startAfterPre } from "./course-state";
 import { test, expect, type Page } from "@playwright/test";
 import { bank } from "../data/bank";
 import { key, type Progress } from "../data/progress";
@@ -71,6 +72,7 @@ for (const width of [1440, 390])
   });
 
 test("keyboard lab filters, solution gate, console results and assistance", async ({ page }) => {
+  await startAfterPre(page);
   await page.goto("lab/");
   await page.waitForFunction((k) => localStorage.getItem(k), key);
   const table = page.getByRole("table", { name: "Java labs" });

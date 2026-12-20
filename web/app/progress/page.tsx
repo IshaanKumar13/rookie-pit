@@ -9,7 +9,7 @@ import Comparison from "@/components/assessment/Comparison";
 import { Misses, title } from "@/components/Assessment";
 import { StatusIcon } from "@/components/ui/Icon";
 import { Accordion, Button, Card, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
-import { completedCore, latest, percent, score } from "@/data/progress";
+import { completedCore, courseComplete, latest, needsPre, percent, postReady, score } from "@/data/progress";
 import { tests } from "@/data/bank";
 import { pathFor, total } from "@/data/types";
 import { lessons, coreLessons, intro, optionalLessons } from "@/data/curriculum";
@@ -78,8 +78,8 @@ function Review() {
   );
 }
 function Overview() {
-  const { p } = useCourse();
-  const action = courseAction(p);
+  const { p, drafts } = useCourse();
+  const action = courseAction(p, drafts.pending);
   const value = percent(p);
   return (
     <Card className={styles.overview}>
@@ -227,13 +227,15 @@ function Assessments() {
       {tests.map((test) => {
         const result = latest(p, test);
         const pending = drafts.pending(test);
-        const locked = test === "post" && !staff && p.pitCleared.length < slug.length;
+        const locked =
+          !staff && test !== "pre" && (needsPre(p) || (test === "post" && !postReady(p) && !result));
         const state = locked ? "Locked" : pending ? "In progress" : result ? "Complete" : "Not started";
         return (
           <Link key={test} className="line" prefetch={false} href={"/test/" + test}>
             <span className="item-title">
               <StatusIcon state={state} />
               {title(test)}
+              {(test === "pre" || test === "post") && " · Required"}
             </span>
             {state === "In progress" && <small>Resume</small>}
             {state === "Complete" && result ? (
@@ -244,8 +246,11 @@ function Assessments() {
           </Link>
         );
       })}
-      {!staff && p.pitCleared.length < slug.length && (
-        <p className={styles.note}>Clear all {slug.length} pit faults to unlock the post-test.</p>
+      {!staff && !postReady(p) && (
+        <p className={styles.note}>
+          Submit the pre-test, finish all core lessons and labs, and clear all {slug.length} pit faults to
+          unlock the post-test.
+        </p>
       )}
     </section>
   );
@@ -298,19 +303,16 @@ export default function Progress() {
           </section>
         </div>
       </div>
-      {percent(p) === 100 &&
-        p.labsPassed.length === labs.length &&
-        p.pitCleared.length === slug.length &&
-        p.history.some((h) => h.test === "post") && (
-          <Card className="certificate">
-            <h2>Rookie Pit · Certificate of completion</h2>
-            <p>
-              Completed all {coreLessons.length} core lessons, {labs.length} labs, {slug.length} pit faults
-              and the post-test.
-            </p>
-            <Button onClick={printCertificate}>Print certificate</Button>
-          </Card>
-        )}
+      {courseComplete(p) && (
+        <Card className="certificate">
+          <h2>Rookie Pit · Certificate of completion</h2>
+          <p>
+            Completed all {coreLessons.length} core lessons, {labs.length} labs, {slug.length} pit faults and
+            both required tests.
+          </p>
+          <Button onClick={printCertificate}>Print certificate</Button>
+        </Card>
+      )}
     </div>
   );
 }

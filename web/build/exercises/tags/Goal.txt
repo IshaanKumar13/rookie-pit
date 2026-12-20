@@ -1,0 +1,4 @@
+Recover robot X from a known tag and camera offset.
+8,3,.25 => 4.75
+5,1,0 => 4
+6,2,-.5 => 4.5

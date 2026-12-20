@@ -1,0 +1,3 @@
+Observe a second command interrupting the first.
+false => 0.5
+true => 0

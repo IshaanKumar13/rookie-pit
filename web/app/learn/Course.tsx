@@ -1,7 +1,8 @@
 "use client";
 
+import { useSession } from "@/components/accounts/Accounts";
 import { configured } from "@/components/accounts/config";
-import { Check, ChevronRight, ClipboardList, Download } from "lucide-react";
+import { Check, ChevronRight, ClipboardList } from "lucide-react";
 import { useCourse } from "@/components/Shell";
 import { courseAction } from "@/components/course/action";
 import { duration } from "@/components/course/duration";
@@ -76,9 +77,9 @@ function StudyPlan() {
 
 function Summary() {
   const { p, drafts } = useCourse();
-  const action = courseAction(p);
+  const action = courseAction(p, drafts.pending);
   const completed = completedCore(p);
-  const pre = latest(p, "pre");
+  const preview = useSession()?.preview;
   return (
     <aside className={styles.summary} aria-label="Course details">
       <div className={styles.action}>
@@ -120,26 +121,16 @@ function Summary() {
           </li>
           <li>
             <ClipboardList size={20} strokeWidth={1.5} aria-hidden="true" />
-            Pre-test and post-test
+            Required pre-test and post-test
           </li>
         </ul>
-        <TextLink variant="secondary" href="/test/pre">
-          {drafts.pending("pre")
-            ? "Resume pre-test"
-            : pre
-              ? "View pre-test results"
-              : "Take the optional pre-test"}
-        </TextLink>
-        {!pre && <small>20–25 min · Get a study plan</small>}
         <p>
-          {configured
-            ? "Your progress syncs to your Rookie Pit account."
-            : "Your progress stays in this browser. No account required."}
+          {preview
+            ? "Preview progress stays in this browser."
+            : configured
+              ? "Your progress syncs to your Rookie Pit account."
+              : "Your progress stays in this browser. No account required."}
         </p>
-        <TextLink href="/download">
-          <Download aria-hidden="true" size={20} strokeWidth={1.5} />
-          Download the desktop app
-        </TextLink>
       </div>
     </aside>
   );
@@ -187,9 +178,11 @@ export default function Course({ updated }: { updated?: string }) {
             for Java and WebGL 2 for the 3D robot. You can work without a physical robot.
           </p>
           <p>
-            The FRC introduction is optional. You can skip it and still finish the course. The introduction,
-            the {optionalLessons.length} lessons in <a href="#deeper">Go Deeper</a>, practice labs, pit faults
-            and assessments are separate from the core time estimate.
+            Submit the pre-test to start. Finish the core lessons, coding labs and pit challenge, then submit
+            the post-test to earn your certificate. Both tests count at any score. The FRC introduction is
+            optional. You can skip it and still finish the course. The introduction, the{" "}
+            {optionalLessons.length} lessons in <a href="#deeper">Go Deeper</a>, practice labs, pit faults and
+            assessments are separate from the core time estimate.
           </p>
         </section>
         <section>

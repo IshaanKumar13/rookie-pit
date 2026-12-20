@@ -2,14 +2,14 @@
 
 import { Box, ChevronRight } from "lucide-react";
 import { useCourse } from "@/components/Shell";
-import { courseAction, hasActivity } from "@/components/course/action";
+import { courseAction } from "@/components/course/action";
 import { Card, CourseCard, ProgressBar, TextLink as Link } from "@/components/ui/Primitives";
 import { duration } from "@/components/course/duration";
 import { intro, lessons, coreLessons, coreMinutes, sections, sectionFor } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug } from "@/data/faults";
 import { bank } from "@/data/bank";
-import { completedCore, latest, lessonPosition, percent, plan, score } from "@/data/progress";
+import { completedCore, latest, lessonPosition, needsPre, percent, plan, score } from "@/data/progress";
 import { pathFor, skills, total } from "@/data/types";
 import { base } from "@/data/versions";
 import styles from "./Home.module.css";
@@ -18,8 +18,7 @@ const levels = ["New to coding", "AP CSA", "Built robots before"] as const;
 function Start() {
   const { p, drafts, update } = useCourse();
   const level = p.level ?? "AP CSA";
-  const action = courseAction(p);
-  const first = coreLessons.find((l) => pathFor(l) === action.href) ?? coreLessons[0];
+  const action = courseAction(p, drafts.pending);
   function choose(value: typeof level) {
     update((old) => ({ ...old, level: value }));
   }
@@ -58,31 +57,30 @@ function Start() {
         </fieldset>
         <p className="meta" role="status">
           {level === "New to coding"
-            ? "Start with the optional match introduction below. The core course begins with a robot inspection."
+            ? "After the pre-test, try the optional match introduction before your first inspection."
             : level === "AP CSA"
-              ? "Start with inspection, then use the pre-test to find Java topics to review."
-              : "Try the pre-test first. Your answers will highlight lessons to revisit."}
+              ? "Your pre-test results will highlight which Java topics to review."
+              : "Use the pre-test to find gaps, then go straight to the first core lesson."}
         </p>
         <div className={styles.firstLesson}>
-          <h2>{first.title}</h2>
-          <span>{lessonPosition(p, first).left} min left</span>
+          <h2>Required pre-test</h2>
+          <span>{bank("pre", p.form).length} questions · 20–25 min</span>
         </div>
         <div className={styles.buttons}>
           <Link variant="primary" href={action.href} prefetch={false} onClick={saveDefault}>
-            Start learning
+            {action.label}
           </Link>
-          <Link variant="secondary" href="/test/pre" prefetch={false} onClick={saveDefault}>
-            {drafts.pending("pre")
-              ? "Resume pre-test"
-              : "Take the " + bank("pre", p.form).length + "-question pre-test"}
+          <Link variant="secondary" href="/learn" prefetch={false} onClick={saveDefault}>
+            View course plan
           </Link>
         </div>
-        <Link href={pathFor(intro)} className={styles.introLink}>
-          New to FRC? Read the optional introduction
-        </Link>
+        <p className="meta">
+          Submit the pre-test to unlock the course. Any score counts. Finish with a post-test to see your
+          improvement.
+        </p>
         <small>
-          0 of {coreLessons.length} core complete · 0/{labs.length} labs · 0/
-          {slug.length} pit faults
+          {completedCore(p)} of {coreLessons.length} core complete · {p.labsPassed.length}/{labs.length} labs
+          · {p.pitCleared.length}/{slug.length} pit faults
         </small>
       </div>
       <Link href="/explorer" prefetch={false} className={styles.robot}>
@@ -119,8 +117,8 @@ function activity(href: string) {
 }
 
 function Continue() {
-  const { p } = useCourse();
-  const { href, label } = courseAction(p);
+  const { p, drafts } = useCourse();
+  const { href, label } = courseAction(p, drafts.pending);
   const { lesson, title, type } = activity(href);
   const remaining = lesson && lessonPosition(p, lesson).left;
   const value = percent(p);
@@ -200,10 +198,9 @@ function Recommendations() {
           </div>
         </section>
       )}
-      {(!pre || resume) && (
+      {resume && (
         <p className={styles.optional}>
-          <Link href="/test/pre">{resume ? "Resume your pre-test" : "Take the optional pre-test"}</Link> for
-          lesson suggestions based on your answers.
+          <Link href="/test/pre">Resume your pre-test</Link> for lesson suggestions based on your answers.
         </p>
       )}
     </>
@@ -245,12 +242,17 @@ function TrackList() {
 
 export default function Home() {
   const { p } = useCourse();
-  const returning = p.skipped || p.history.length > 0 || hasActivity(p);
+  const returning = !needsPre(p);
   return (
     <>
       {returning ? (
         <>
           <Continue />
+          {!completedCore(p) && !p.introSkipped && !p.lessonsCompleted.includes(intro.id) && (
+            <Link href={pathFor(intro)} className={styles.introLink}>
+              New to FRC? Read the optional introduction
+            </Link>
+          )}
           <Recommendations />
         </>
       ) : (

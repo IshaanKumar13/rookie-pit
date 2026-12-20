@@ -1,0 +1,5 @@
+Use intake.runAt(duty) to create a command. Pass that command to sample to run one scheduler tick and read the output. Collect at 0.6 only when enabled and the beam is clear. Send zero otherwise.
+true, false => 0.6
+true, true => 0
+false, false => 0
+false, true => 0

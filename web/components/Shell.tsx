@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from "react";
-import { useSession, useStorageKey } from "./accounts/Accounts";
+import { useSession, useStaff, useStorageKey } from "./accounts/Accounts";
 import { configured } from "./accounts/config";
 import { useActivity, clearLocalActivity } from "./accounts/activity";
 import { usePathname } from "next/navigation";
@@ -13,7 +13,7 @@ import { lessons } from "@/data/curriculum";
 import { glossary } from "@/data/glossary";
 import { base } from "@/data/versions";
 import { pathFor, total } from "@/data/types";
-import { empty, key, migrate, legacy, schema, type Progress } from "@/data/progress";
+import { empty, key, migrate, legacy, schema, needsPre, type Progress } from "@/data/progress";
 type Context = {
   drafts: ReturnType<typeof useDrafts>;
   p: Progress;
@@ -73,8 +73,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   const resetting = useRef(false);
   const [syncError, syncFailed] = useState(false);
   const route = path.replace(/\/$/, "") || "/";
-  const timingError = useActivity(route, ready);
-  const player = isLessonPath(route);
+  const staff = useStaff();
+  const protectedPath =
+    isLessonPath(route) ||
+    /^\/(lab|pit)(\/|$)/.test(route) ||
+    (route.startsWith("/test/") && route !== "/test/pre");
+  const locked = protectedPath && !staff && (!ready || needsPre(p));
+  const timingError = useActivity(route, ready && !locked);
+  const player = isLessonPath(route) && !locked;
   // Leave a damaged save untouched until the student explicitly imports or clears data.
   const writable = useRef(false);
   useEffect(() => {
@@ -106,11 +112,11 @@ export default function Shell({ children }: { children: ReactNode }) {
   }, [ready, p, storageKey, session]);
   useEffect(() => {
     const url = path.replace(/\/$/, "");
-    if (ready && /^\/(learn|lab|pit|test)\//.test(url))
+    if (ready && !locked && /^\/(learn|lab|pit|test)\//.test(url))
       set((old) =>
         schema.safeParse({ ...old, lastVisited: url }).success ? { ...old, lastVisited: url } : old,
       );
-  }, [path, ready]);
+  }, [path, ready, locked]);
   function replace(value: Progress) {
     const valid = schema.parse(value);
     localStorage.setItem(storageKey, JSON.stringify(valid));
@@ -140,8 +146,33 @@ export default function Shell({ children }: { children: ReactNode }) {
         children
       ) : (
         <>
-          <Header key={path} path={route} progress={p} />
-          <PageFrame>{children}</PageFrame>
+          <Header key={path} path={route} progress={p} pending={drafts.pending} />
+          <PageFrame>
+            {locked ? (
+              ready ? (
+                <>
+                  <h1>Start with the pre-test</h1>
+                  <p>
+                    Submit the pre-test to unlock lessons, labs and the pit challenge. Any score counts. Your
+                    previous work stays saved.
+                  </p>
+                  <div className="row">
+                    <Link href="/test/pre" variant="primary">
+                      {drafts.pending("pre") ? "Resume pre-test" : "Start pre-test"}
+                    </Link>
+                    <Link href="/learn">View course plan</Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p role="status">Loading course…</p>
+                  {route.startsWith("/lab/") && <noscript>{children}</noscript>}
+                </>
+              )
+            ) : (
+              children
+            )}
+          </PageFrame>
           <Footer />
         </>
       )}

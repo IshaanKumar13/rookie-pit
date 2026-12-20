@@ -5,7 +5,7 @@ export default function manifest() {
     name: "Rookie Pit",
     short_name: "Rookie Pit",
     start_url: base + "/",
-    display: "standalone",
+    display: "browser",
     theme_color: "#0056D2",
     background_color: "#ffffff",
     icons: [192, 512].map((n) => ({

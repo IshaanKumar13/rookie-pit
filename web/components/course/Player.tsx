@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, PanelRightClose, PanelRightOpen, X } from "lucide-react";
 import { coreLessons, courseLessons, intro, optionalLessons } from "@/data/curriculum";
-import { completedCore } from "@/data/progress";
+import { completedCore, next } from "@/data/progress";
 import { pathFor, steps, type Lesson } from "@/data/types";
 import { PageFrame, useCourse } from "../Shell";
 import { Dialog } from "../ui/Controls";
@@ -65,8 +65,10 @@ export function Player({ lesson, step, unlocked, go, lockReason, children }: Pro
   const atEnd = step === list.length - 1;
   const completed = p.lessonsCompleted.includes(lesson.id);
   const count = completedCore(p);
-  const destination = following ? pathFor(following) : "/progress";
-  const nextName = atEnd ? (following?.title ?? "Progress") : list[step + 1];
+  const remaining =
+    sequence === courseLessons && completed ? next(p) : { href: "/progress", title: "Progress" };
+  const destination = following ? pathFor(following) : remaining.href;
+  const nextName = atEnd ? (following?.title ?? remaining.title) : list[step + 1];
 
   function advance(top: boolean) {
     const label =

@@ -15,7 +15,6 @@ const types = {
   ".png": "image/png",
   ".webmanifest": "application/manifest+json",
   ".txt": "text/plain",
-  ".zip": "application/zip",
 };
 async function serve(req, res) {
   try {

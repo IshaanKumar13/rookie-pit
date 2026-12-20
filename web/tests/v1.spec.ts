@@ -1,8 +1,9 @@
+import { submitted, startAfterPre } from "./course-state";
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { key, empty } from "../data/progress";
+import { key } from "../data/progress";
 
 const routes = [
   "./",
@@ -141,9 +142,11 @@ test("Reading previews preserve locks and one lesson unlocks one pit fault", asy
   await expect(page.locator('[aria-label="Lesson steps"]:visible [aria-label="Locked"]')).toHaveCount(2);
   await page.evaluate(
     ([k, v]) => localStorage.setItem(k, v),
-    [key, JSON.stringify({ ...empty(), lessonsCompleted: ["inspection"] })],
+    [key, JSON.stringify({ ...submitted(), lessonsCompleted: ["inspection"] })],
   );
   await page.goto("pit/");
   await expect(page.locator('main a[href$="/pit/bumpers/"]')).toHaveCount(2);
   await expect(page.getByText(/^Finish /).filter({ hasNotText: /linked lesson/ })).toHaveCount(3);
 });
+
+test.beforeEach(async ({ page }) => startAfterPre(page));

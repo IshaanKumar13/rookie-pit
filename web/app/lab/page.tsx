@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCourse } from "@/components/Shell";
 import { Banner, Breadcrumb, Button, Chip, ProgressBar, Table, TextLink } from "@/components/ui/Primitives";
 import { StatusIcon } from "@/components/ui/Icon";
+import { next } from "@/data/progress";
 import { labs } from "@/data/exercises";
 import styles from "./Index.module.css";
 
@@ -11,6 +12,7 @@ const filters = ["All", ...new Set(labs.map((lab) => lab.skill))];
 
 export default function Lab() {
   const { p } = useCourse();
+  const suggested = next(p);
   const [skill, filter] = useState("All");
   const completed = labs.filter((lab) => p.labsPassed.includes(lab.id)).length;
   // Keep the original lab numbers when a skill filter narrows the list.
@@ -39,7 +41,7 @@ export default function Lab() {
       </div>
       {completed === labs.length && (
         <Banner tone="success">
-          All {labs.length} labs passed. <TextLink href="/pit">Try the pit challenge</TextLink>
+          All {labs.length} labs passed. <TextLink href={suggested.href}>{suggested.title}</TextLink>
         </Banner>
       )}
       <div className={styles.filters}>

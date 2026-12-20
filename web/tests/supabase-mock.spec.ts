@@ -16,6 +16,8 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
     role = "student",
     attempts = 0,
     deletions = 0;
+  const reportScopes: (string | null)[] = [];
+  let activity = 0;
   const saves: { p_snapshot: string; p_rows: Record<string, unknown>; p_replace: boolean }[] = [];
   await page.route("https://mock.supabase.invalid/**", async (route) => {
     const req = route.request(),
@@ -27,6 +29,9 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
       "content-type": "application/json",
     };
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (url.pathname === "/rest/v1/rpc/record_activity") activity++;
+    if (url.pathname.endsWith("/lesson_progress") || url.pathname.endsWith("/exam_attempts"))
+      reportScopes.push(url.searchParams.get("team_id"));
     let body: unknown = null;
     if (url.pathname === "/functions/v1/delete-account") {
       expect(req.postDataJSON()).toEqual({ confirm: "DELETE" });
@@ -47,7 +52,7 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
       body = team
         ? [
             { user_id: user.id, team_id: team, role, total_active_seconds: 120 },
-            ...(url.searchParams.get("team_id") && role === "supervisor"
+            ...(url.searchParams.get("team_id") && role !== "student"
               ? [
                   {
                     user_id: "12345678-0000-0000-0000-000000000002",
@@ -67,6 +72,7 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
         "/rest/v1/pit_faults",
         "/rest/v1/exam_attempts",
         "/rest/v1/team_stats",
+        "/rest/v1/visits",
       ].includes(url.pathname)
     )
       body = [];
@@ -157,7 +163,51 @@ test("confirmation, enrollment, and supervisor retry", async ({ page }) => {
   await expect(page.getByText(/Only verified supervisors/)).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
   await page.goto("/rookie-pit/test/post/");
-  await expect(page.getByText(/Clear all four faults/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Start with the pre-test" })).toBeVisible();
+  const view = page.getByRole("combobox", { name: "View as", exact: true });
+  await expect(view).toHaveCount(0);
+  await page.evaluate((id) => sessionStorage.setItem("rookie-pit:view:" + id, "supervisor"), user.id);
+  await page.goto("/rookie-pit/dashboard/");
+  await expect(page.getByText(/Only verified supervisors/)).toBeVisible();
+  await expect(view).toHaveCount(0);
+  await page.evaluate((id) => sessionStorage.removeItem("rookie-pit:view:" + id), user.id);
+  role = "admin";
+  await page.reload();
+  await expect(view).toHaveValue("admin");
+  await expect(page.getByRole("combobox", { name: "Team ID", exact: true })).toBeVisible();
+  await expect.poll(() => reportScopes.includes(null)).toBe(true);
+  await view.selectOption({ label: "Student" });
+  await expect(page.getByRole("heading", { name: "Start learning" })).toBeVisible();
+  await expect(view).toHaveValue("student");
+  const written = saves.length,
+    timed = activity;
+  await page.getByRole("radio", { name: "New to coding" }).check();
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "New to coding" })).toBeChecked();
+  await page.goto("/rookie-pit/dashboard/");
+  await expect(page.getByText(/Only verified supervisors/)).toBeVisible();
+  await page.goto("/rookie-pit/settings/");
+  await expect(view).toHaveValue("student");
+  await expect(page.getByText("Delete account", { exact: true })).toHaveCount(0);
+  await page.goto("/rookie-pit/pit/");
+  await expect(page.getByRole("heading", { name: "Start with the pre-test" })).toBeVisible();
+  reportScopes.length = 0;
+  await page.setViewportSize({ width: 375, height: 810 });
+  await view.selectOption({ label: "Instructor" });
+  await expect(view).toHaveValue("supervisor");
+  await expect(page.getByRole("combobox", { name: "Team ID", exact: true })).toHaveCount(0);
+  await expect(rows).toContainText("12345678");
+  expect(reportScopes).toEqual(["eq.1234", "eq.1234"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("/rookie-pit/pit/");
+  await expect(page.getByText(/Staff preview/)).toBeVisible();
+  expect(saves).toHaveLength(written);
+  expect(activity).toBe(timed);
+  await view.selectOption({ label: "Admin" });
+  await expect(view).toHaveValue("admin");
+  await expect(page.getByRole("combobox", { name: "Team ID", exact: true })).toBeVisible();
+  role = "student";
+  await page.setViewportSize({ width: 1280, height: 850 });
   await page.goto("/rookie-pit/settings/");
   await page.getByText("Delete account", { exact: true }).click();
   await page.getByLabel("Current password").fill("mock-password");

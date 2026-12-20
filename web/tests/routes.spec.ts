@@ -1,10 +1,11 @@
+import { submitted } from "./course-state";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { lessons } from "../data/curriculum";
 import { labs } from "../data/exercises";
 import { slug } from "../data/faults";
 import { tests } from "../data/bank";
-import { key, empty } from "../data/progress";
+import { key } from "../data/progress";
 import { pathFor } from "../data/types";
 const paths = [
   "",
@@ -69,9 +70,9 @@ for (let i = 0; i < paths.length; i += 12)
       [
         key,
         JSON.stringify({
-          ...empty(),
-          lessonsCompleted: lessons.slice(0, 12).map((l) => l.id),
-          labsPassed: labs.slice(0, 3).map((l) => l.id),
+          ...submitted(),
+          lessonsCompleted: lessons.map((l) => l.id),
+          labsPassed: labs.map((l) => l.id),
           pitCleared: slug,
         }),
       ],
@@ -84,7 +85,8 @@ for (let i = 0; i < paths.length; i += 12)
       await expect(page.locator("h1")).toHaveCount(1);
       if (path.startsWith("lab/")) await page.locator(".cm-content").waitFor();
       if (path === "explorer" || path.startsWith("pit/")) await page.locator("canvas").waitFor();
-      if (path.startsWith("test/")) await page.getByText("Begin", { exact: true }).click();
+      if (path.startsWith("test/") && path !== "test/pre")
+        await page.getByText("Begin", { exact: true }).click();
       const { violations } = await new AxeBuilder({ page }).analyze();
       for (const issue of violations.filter((v) => v.impact === "serious" || v.impact === "critical"))
         errors.push(

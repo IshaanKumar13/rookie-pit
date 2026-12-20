@@ -166,7 +166,6 @@ export function Lab({ id }: { id: string }) {
                       <h2>Resources</h2>
                       <div className={styles.resources}>
                         <a href={ex.source[0]}>Java reference</a>
-                        <TextLink href="/download">Download desktop exercises</TextLink>
                         <GlossaryLinks text={ex.goal} />
                       </div>
                     </>

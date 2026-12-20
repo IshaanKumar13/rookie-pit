@@ -1,7 +1,7 @@
 "use client";
 import AccountSettings from "@/components/accounts/AccountSettings";
 import { TextLink } from "@/components/ui/Primitives";
-import { useStorageKey } from "@/components/accounts/Accounts";
+import { useSession, useStorageKey } from "@/components/accounts/Accounts";
 import { configured } from "@/components/accounts/config";
 import { useRef, useState } from "react";
 import { Breadcrumb, Button, CodeBlock } from "@/components/ui/Primitives";
@@ -34,6 +34,7 @@ const formats = [
 type Format = (typeof formats)[number];
 
 export default function Settings() {
+  const viewing = useSession()?.preview;
   const notebook = useStorageKey(notesKey);
   const { p, clear, replace, drafts, ready } = useCourse();
   const [preview, setPreview] = useState<{ format: Format; raw: string }>();
@@ -155,18 +156,22 @@ export default function Settings() {
       />
       <h1>Settings &amp; data</h1>
       <p className="lead">
-        {configured
-          ? "Progress syncs to your account. Notes and unfinished tests stay in this browser."
-          : "Your work stays in this browser. Save a JSON backup before you switch devices or clear your data."}
+        {viewing
+          ? "Progress, notes and drafts in this view stay in this browser."
+          : configured
+            ? "Progress syncs to your account. Notes and unfinished tests stay in this browser."
+            : "Your work stays in this browser. Save a JSON backup before you switch devices or clear your data."}
       </p>
       <p>
-        {configured
-          ? "Supabase stores your team, role, course progress, activity and submitted results. Verified team supervisors and site admins can see your internal ID, team number and results. Your email stays in Supabase Auth."
-          : "Local preview stores progress, notes, drafts and activity on this browser only."}{" "}
+        {viewing
+          ? "Switch to Admin to manage your account."
+          : configured
+            ? "Supabase stores your team, role, course progress, activity and submitted results. Verified team supervisors and site admins can see your internal ID, team number and results. Your email stays in Supabase Auth."
+            : "Local preview stores progress, notes, drafts and activity on this browser only."}{" "}
         <TextLink href="/privacy">Privacy and data ownership</TextLink> ·{" "}
         <TextLink href="/privacy/#terms">Terms</TextLink>
       </p>
-      {configured && <AccountSettings />}
+      {configured && !viewing && <AccountSettings />}
       <div className={styles.columns}>
         <section id="backups">
           <h2>Backups</h2>
@@ -257,15 +262,21 @@ export default function Settings() {
           <section id="clear">
             <h2>{configured ? "Reset course progress" : "Clear this browser"}</h2>
             <p>
-              {configured
-                ? "Remove course results from your account and notes and drafts on this device. Your account, visits and total activity remain."
-                : "Remove saved lessons, notes, test drafts, results and earlier progress from this browser."}
+              {viewing
+                ? "Clear only this preview’s saved work on this device."
+                : configured
+                  ? "Remove course results from your account and notes and drafts on this device. Your account, visits and total activity remain."
+                  : "Remove saved lessons, notes, test drafts, results and earlier progress from this browser."}
             </p>
             {clearable ? (
               <>
                 <p>
                   This cannot be undone.{" "}
-                  {configured ? "Reset your account’s progress?" : "Clear all local data?"}
+                  {viewing
+                    ? "Reset this preview?"
+                    : configured
+                      ? "Reset your account’s progress?"
+                      : "Clear all local data?"}
                 </p>
                 <div className="row">
                   <Button variant="destructive" disabled={disabled} onClick={() => applyBackup()}>

@@ -1,3 +1,5 @@
+import { submitted } from "./course-state";
+import { slug } from "../data/faults";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
@@ -21,6 +23,8 @@ import {
   next,
   lessonPosition,
   completedCore,
+  courseComplete,
+  postReady,
   schema,
   percent,
   readProgress,
@@ -218,7 +222,7 @@ test("old saves retain optional work without advancing the bootcamp", () => {
 });
 
 test("the introduction is optional even for old saves and a full core completion", () => {
-  const old = empty();
+  const old = submitted();
   assert.equal(next(old).href, pathFor(coreLessons[0]));
   for (const step of [0, 1, 2]) {
     old.steps.workflow = step;
@@ -242,7 +246,7 @@ test("the introduction is optional even for old saves and a full core completion
 });
 
 test("an unverified inspection bookmark does not skip the reading or erase earned steps", () => {
-  const p = empty();
+  const p = submitted();
   const [inspection] = coreLessons;
   assert.equal(inspection.id, "inspection");
   p.steps.inspection = 2;
@@ -256,4 +260,27 @@ test("an unverified inspection bookmark does not skip the reading or erase earne
   delete p.unlocked;
   p.lessonsCompleted = ["inspection"];
   assert.deepEqual(lessonPosition(p, inspection), { step: 0, unlocked: 2, left: 0 });
+});
+
+test("legacy skips, incomplete coursework and drafts do not qualify for a certificate", () => {
+  const legacy = {
+    ...empty(),
+    skipped: true,
+    lessonsCompleted: coreLessons.map((l) => l.id),
+    labsPassed: labs.map((l) => l.id),
+    pitCleared: slug,
+  };
+  const baseline = submitted(legacy);
+  const done = submitted(baseline, "post");
+  const earlierPost = { ...done, history: done.history.slice(1) };
+  assert.equal(next(earlierPost).href, "/test/pre");
+  assert(!courseComplete(earlierPost));
+  assert(postReady(baseline));
+  assert(!postReady({ ...baseline, lessonsCompleted: baseline.lessonsCompleted.slice(1) }));
+  assert(!postReady({ ...baseline, labsPassed: baseline.labsPassed.slice(1) }));
+  assert(!postReady({ ...baseline, pitCleared: slug.slice(1) }));
+  assert(!courseComplete({ ...baseline, pending: { post: done.history[1].answers.slice(0, 11) } }));
+  assert.equal(next(baseline).href, "/test/post");
+  assert(courseComplete(readProgress(JSON.stringify(done))));
+  assert.equal(next(done).href, "/progress");
 });

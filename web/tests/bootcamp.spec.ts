@@ -1,7 +1,8 @@
+import { submitted, startAfterPre, saveCourse } from "./course-state";
 import { expect, test } from "@playwright/test";
 import { lessons, optionalLessons, intro } from "../data/curriculum";
 import { introQuestions } from "../data/lessons/workflow";
-import { empty, key } from "../data/progress";
+import { key } from "../data/progress";
 import { pathFor } from "../data/types";
 
 test.use({ launchOptions: { args: ["--disable-webgl"] } });
@@ -46,6 +47,7 @@ for (const width of [1440, 390]) {
         requestAnimationFrame(frame);
       });
       for (const route of ["./", inspection]) {
+        if (route === inspection) await saveCourse(page);
         await page.goto(route);
         for (let i = 0; i < 10; i++) {
           await page.reload();
@@ -59,7 +61,7 @@ for (const width of [1440, 390]) {
             await expect(page.locator("main").getByText("6 h 57 min core bootcamp")).toBeVisible();
             await expect(page.locator("h1")).toHaveText("Start learning");
             await expect(
-              page.locator("main").getByRole("link", { name: "Start learning", exact: true }),
+              page.locator("main").getByRole("link", { name: "Start pre-test", exact: true }),
             ).toBeVisible();
           }
           expect(
@@ -73,6 +75,7 @@ for (const width of [1440, 390]) {
     });
 
     test("inspection works without WebGL and grades the corrected sequence", async ({ page }) => {
+      await startAfterPre(page);
       await page.goto(inspection);
       expect(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))).toBe(false);
       await expect(page.getByText(/Before your robot goes on the field/)).toBeVisible();
@@ -115,6 +118,7 @@ for (const width of [1440, 390]) {
       const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), key);
       const forward = page.locator("[data-lesson-footer] .primary");
       const skip = page.getByRole("link", { name: "Skip module" });
+      await startAfterPre(page);
       await page.goto(url);
       await expect(skip).toBeInViewport();
       await expect(page.getByText("Arrange the steps")).toHaveCount(0);
@@ -154,7 +158,7 @@ for (const width of [1440, 390]) {
 
     test("optional URLs and non-coding activities preserve saved progress", async ({ page }) => {
       const saved = {
-        ...empty(),
+        ...submitted(),
         lessonsCompleted: optionalLessons.map((l) => l.id),
         steps: { fusion: 3 },
         lastVisited: "/learn/java/fusion",

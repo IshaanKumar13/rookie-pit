@@ -1,0 +1,6 @@
+public class Solution {
+  public static double forwardSpeed(double left, double right) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

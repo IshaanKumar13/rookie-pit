@@ -1,0 +1,4 @@
+Compute forward speed for a tank drive.
+2,4 => 3
+1,-1 => 0
+-2,-4 => -3

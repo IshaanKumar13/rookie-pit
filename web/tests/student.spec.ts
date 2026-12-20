@@ -1,3 +1,4 @@
+import { saveCourse } from "./course-state";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { key, type Progress } from "../data/progress";
@@ -34,7 +35,7 @@ for (const width of [1440, 390]) {
         await page.waitForFunction((k) => localStorage.getItem(k), key);
         await expect(page.getByRole("radio", { name: "AP CSA" })).toBeChecked();
         await page.getByRole("radio", { name: "New to coding" }).check();
-        await page.getByRole("link", { name: "Take the 12-question pre-test" }).click();
+        await main.getByRole("link", { name: "Start pre-test" }).click();
         await expect.poll(async () => (await saved()).level).toBe("New to coding");
         await button("Begin").click();
         for (let i = 0; i < 12; i++) {
@@ -213,11 +214,11 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("keyboard only lesson and skip warning", async ({ page }) => {
+test("keyboard only lesson after required pre-test", async ({ page }) => {
   await page.goto("test/pre/");
-  await page.getByText("Skip pre-test").click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Begin" })).toBeVisible();
+  await expect(page.getByText("Skip pre-test")).toHaveCount(0);
+  await saveCourse(page);
   await page.goto("learn/safety/inspection/");
   await expect(page.locator("[data-lesson-footer] .primary")).toBeEnabled();
   await page.keyboard.press("Alt+ArrowRight");

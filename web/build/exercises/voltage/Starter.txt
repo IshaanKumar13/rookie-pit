@@ -1,0 +1,6 @@
+public class Solution {
+  public static double loadedVoltage(double amps, double milliOhms) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

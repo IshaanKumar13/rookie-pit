@@ -128,3 +128,29 @@
     padding-inline: 8px;
   }
 }
+
+.view {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.view select {
+  font: inherit;
+  padding: 4px 8px;
+  min-height: 36px;
+  background-color: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+@media (max-width: 660px) {
+  .strip > div:has(.view) {
+    justify-content: flex-start;
+    padding-block: 6px;
+    gap: 4px 12px;
+  }
+  .strip > div:has(.view) > span:first-child {
+    flex-basis: 100%;
+  }
+}

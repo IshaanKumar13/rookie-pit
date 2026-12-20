@@ -26,7 +26,6 @@ const parents = new Map<string, string>([
   ["/stats", "/progress"],
   ["/dashboard", "/progress"],
   ["/settings", "/progress"],
-  ["/download", "/help"],
   ["/explorer", "/lab"],
   ["/pit", "/lab"],
   ...lessons.map((l) => [pathFor(l), "/learn"] as const),
@@ -40,13 +39,16 @@ function current(path: string, href: string) {
   if (parents.get(path) === href) return "location";
 }
 
-type HeaderProps = { path: string; progress: Progress };
+type HeaderProps = { path: string; progress: Progress; pending: (test: "pre" | "post") => boolean };
 
-export function Header({ path, progress }: HeaderProps) {
+export function Header({ path, progress, pending }: HeaderProps) {
   const drawer = useRef<HTMLDialogElement>(null);
   const [menuOpen, showMenu] = useState(false);
   const close = () => drawer.current?.close();
-  const action = courseAction(path.startsWith("/lab") ? { ...progress, lastVisited: null } : progress);
+  const action = courseAction(
+    path.startsWith("/lab") ? { ...progress, lastVisited: null } : progress,
+    pending,
+  );
   const cta = (
     <Link
       href={action.href}
@@ -165,9 +167,6 @@ export function Footer() {
             Help and glossary
           </Link>
           <a href={docs}>WPILib documentation</a>
-          <Link href="/download" prefetch={false}>
-            Desktop download
-          </Link>
         </section>
         <section>
           <h2>About</h2>

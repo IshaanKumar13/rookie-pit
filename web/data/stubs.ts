@@ -1,4 +1,4 @@
-// Only the paths exercised by the course are modeled. Desktop verification also compiles against the real JARs.
+// Only the paths exercised by the course are modeled. Course verification also compiles against the real JARs.
 const definitions: Record<string, string> = {
   "math.MathUtil": `public final class MathUtil {
     public static double clamp(double x, double min, double max) {

@@ -1,6 +1,7 @@
+import { submitted, startAfterPre } from "./course-state";
 import { test, expect } from "@playwright/test";
 import { lessons } from "../data/curriculum";
-import { key, empty } from "../data/progress";
+import { key } from "../data/progress";
 import { slug, trials } from "../data/faults";
 import { labs } from "../data/exercises";
 test("explorer controls and all four repairs", async ({ page }) => {
@@ -26,9 +27,9 @@ test("explorer controls and all four repairs", async ({ page }) => {
     [
       key,
       JSON.stringify({
-        ...empty(),
-        lessonsCompleted: lessons.slice(0, 12).map((l) => l.id),
-        labsPassed: labs.slice(0, 3).map((l) => l.id),
+        ...submitted(),
+        lessonsCompleted: lessons.map((l) => l.id),
+        labsPassed: labs.map((l) => l.id),
       }),
     ],
   );
@@ -77,3 +78,5 @@ test("edit a Java lesson, fix its bug, then complete the checkpoint", async ({ p
   await page.getByText(l.options[l.answer]).click();
   await expect(page.getByText(/Checkpoint passed/)).toBeVisible();
 });
+
+test.beforeEach(async ({ page }) => startAfterPre(page));

@@ -1,0 +1,6 @@
+public class Solution {
+  public static double solve(double t, double m, boolean loaded, boolean ready, boolean scored) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

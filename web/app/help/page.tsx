@@ -60,8 +60,9 @@ export default function Help() {
           <section>
             <h2>Where should I start?</h2>
             <p>
-              Choose your experience level on Home. The optional pre-test takes 20–25 minutes and helps you
-              pick lessons. Start each lesson with the worked example and pass its checkpoint to finish.
+              Submit the required pre-test to unlock the course. Your score helps you choose what to practice.
+              Complete the core lessons, labs and pit challenge, then submit the post-test to see your
+              improvement and earn your certificate.
             </p>
             <div className={styles.links + " resource-links"}>
               <TextLink variant="secondary" href="/learn">
@@ -81,7 +82,6 @@ export default function Help() {
               native libraries and a live Driver Station are unavailable in the browser.
             </p>
             <div className={styles.links + " resource-links"}>
-              <TextLink href="/download">Desktop download</TextLink>
               <a href={docs}>WPILib documentation</a>
             </div>
           </section>

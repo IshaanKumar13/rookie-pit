@@ -1,17 +1,18 @@
 import { defineConfig } from "@playwright/test";
+const baseURL = "http://127.0.0.1:" + (process.env.PORT || 3462) + "/rookie-pit/";
 export default defineConfig({
   testMatch: "**/*.spec.ts",
   timeout: 180000,
   workers: 2,
   expect: { timeout: 12000 },
   use: {
-    baseURL: "http://127.0.0.1:3462/rookie-pit/",
+    baseURL,
     channel: process.env.CI ? undefined : "chrome",
     launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] },
   },
   webServer: {
     command: "node scripts/serve.mjs",
-    url: "http://127.0.0.1:3462/rookie-pit/",
-    reuseExistingServer: !process.env.CI,
+    url: baseURL,
+    reuseExistingServer: false,
   },
 });

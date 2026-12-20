@@ -1,3 +1,4 @@
+import { startAfterPre } from "./course-state";
 import { test, expect, type Locator } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { lessons } from "../data/curriculum";
@@ -179,3 +180,5 @@ test("lesson tabs load the robot on request and keep notes private across a rest
   await tab("Notes");
   await expect(field).toHaveValue(note);
 });
+
+test.beforeEach(async ({ page }) => startAfterPre(page));

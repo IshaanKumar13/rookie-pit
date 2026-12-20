@@ -1,0 +1,4 @@
+Return the lesser of x and 6.
+2 => 2
+9 => 6
+-2 => -2

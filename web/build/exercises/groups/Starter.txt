@@ -1,0 +1,6 @@
+public class Solution {
+  public static double solve(int mode, double a, double b) {
+    // TODO: use the inputs to implement this method.
+    return 0;
+  }
+}

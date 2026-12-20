@@ -1,0 +1,5 @@
+Check one motor controller branch against the R621 rating ceiling.
+40,1 => true
+50,1 => false
+20,2 => false
+0,1 => false

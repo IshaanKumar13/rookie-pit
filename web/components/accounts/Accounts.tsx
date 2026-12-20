@@ -13,7 +13,7 @@ import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { Button, TextLink } from "../ui/Primitives";
 import type { Session } from "./supabase";
-import { configured } from "./config";
+import { configured, viewKey } from "./config";
 import styles from "./Accounts.module.css";
 
 const SessionData = createContext<Session | null>(null);
@@ -24,7 +24,7 @@ export function useStaff() {
 }
 export function useStorageKey(key: string) {
   const session = useSession();
-  return session ? key + ":" + session.profile.user_id : key;
+  return session ? key + ":" + session.storageId : key;
 }
 
 export default function Accounts({ children }: { children: ReactNode }) {
@@ -112,6 +112,7 @@ function Gate({ children }: { children: ReactNode }) {
               const active = await api.openSession(profile);
               if (!live || current.current !== user) return;
               setSession(active);
+              if (active.preview) return;
               api
                 .visit()
                 .then(() => visitFailed(false))
@@ -149,6 +150,7 @@ function Gate({ children }: { children: ReactNode }) {
       if (session && !unsynced) {
         await Promise.race([session.flush(), new Promise((_, reject) => setTimeout(reject, 6000))]);
       }
+      if (session?.preview) sessionStorage.removeItem(viewKey(session.profile.user_id));
       await cloud?.signOut();
       location.replace(base + "/?signedOut=1");
     } catch {
@@ -255,6 +257,21 @@ function Gate({ children }: { children: ReactNode }) {
     }
     setBusy(false);
   }
+  async function changeView(role: string) {
+    if (!session || busy || (!session.preview && session.profile.role !== "admin")) return;
+    setBusy(true);
+    try {
+      await session.flush();
+      const key = viewKey(session.profile.user_id);
+      if (role === "admin") sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, role);
+      // Reload to discard any cached team data and recheck the signed-in account.
+      location.replace(base + (role === "student" ? "/" : "/dashboard/"));
+    } catch {
+      say("Could not switch views. Check your connection and browser storage, then try again.");
+      setBusy(false);
+    }
+  }
   if (session) {
     const { profile } = session;
     return (
@@ -262,9 +279,19 @@ function Gate({ children }: { children: ReactNode }) {
         <div className={styles.strip} data-lesson={route.startsWith("/learn/") || undefined}>
           <div>
             <span>
-              Team {profile.team_id} · {profile.role}
+              Team {profile.team_id} · {session.preview ? "Preview · Local progress only" : profile.role}
               <span className={styles.id}> · {profile.user_id.slice(0, 8)}</span>
             </span>
+            {(session.preview || profile.role === "admin") && (
+              <label className={styles.view}>
+                View as
+                <select value={profile.role} disabled={busy} onChange={(e) => changeView(e.target.value)}>
+                  <option value="admin">Admin</option>
+                  <option value="student">Student</option>
+                  <option value="supervisor">Instructor</option>
+                </select>
+              </label>
+            )}
             {profile.role !== "student" && <TextLink href="/dashboard">Progress dashboard</TextLink>}
             <Button variant="tertiary" disabled={busy} onClick={signOut}>
               {unsynced ? "Sign out without syncing" : "Sign out"}

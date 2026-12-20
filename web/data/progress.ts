@@ -155,6 +155,15 @@ export const latest = (p: Progress, test: Test) =>
     .filter((h) => h.test === test)
     .sort((a, b) => a.at - b.at)
     .at(-1);
+// A saved draft or a legacy skip is not a submitted assessment. A zero score still counts.
+export const needsPre = (p: Progress) => !latest(p, "pre");
+export const postReady = (p: Progress) =>
+  !needsPre(p) &&
+  completedCore(p) === coreLessons.length &&
+  p.labsPassed.length === labs.length &&
+  p.pitCleared.length === slug.length;
+export const courseComplete = (p: Progress) => postReady(p) && !!latest(p, "post");
+
 export const score = (a: Answer[]) =>
   a.length ? Math.round((a.filter((x) => x.ok).length * 100) / a.length) : 0;
 export function plan(p: Progress) {
@@ -176,6 +185,7 @@ export function lessonPosition(p: Progress, l: Lesson) {
   };
 }
 export function next(p: Progress) {
+  if (needsPre(p)) return { title: "Pre-test", href: "/test/pre", left: 22 };
   const startedIntro = !p.introSkipped && !p.lessonsCompleted.includes(intro.id) && p.steps[intro.id];
   const l = startedIntro && !completedCore(p) ? intro : plan(p)[0];
   if (l)
@@ -186,7 +196,7 @@ export function next(p: Progress) {
     };
   const lab = labs.find((l) => !p.labsPassed.includes(l.id));
   if (lab) return { title: lab.title, href: "/lab/" + lab.id, left: lab.minutes };
-  return p.pitCleared.length < 4
+  return p.pitCleared.length < slug.length
     ? { title: "Pit challenge", href: "/pit", left: 12 }
     : latest(p, "post")
       ? { title: "Review results", href: "/progress", left: 5 }

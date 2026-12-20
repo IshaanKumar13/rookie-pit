@@ -1,0 +1,9 @@
+Create a command with intake.runAt(duty) and return sample(command) for one cycle. A disabled intake always stops. If enabled, reverse a jam at −0.3 even with a full conveyor. Otherwise stop when full and collect at 0.6 when clear.
+false, true, true => 0
+true, true, true => -0.3
+true, false, false => 0.6
+true, false, true => 0
+false, false, false => 0
+false, true, false => 0
+false, false, true => 0
+true, true, false => -0.3

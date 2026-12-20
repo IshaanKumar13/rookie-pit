@@ -1,12 +1,14 @@
+import { submitted, startAfterPre } from "./course-state";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { lessons } from "../data/curriculum";
 import { labs } from "../data/exercises";
 import { slug } from "../data/faults";
-import { key, empty } from "../data/progress";
+import { key } from "../data/progress";
 import { pathFor } from "../data/types";
 
 async function loadHome(page: Page) {
+  await startAfterPre(page);
   await page.goto("./");
   await page.waitForFunction((k) => localStorage.getItem(k), key);
 }
@@ -63,7 +65,7 @@ test("Lab opens by keyboard and assessments belong to Core tracks", async ({ pag
   await page.goto("settings/");
   await expect(page.locator("header a[aria-current=location]:visible")).toHaveText("Progress");
   await page.goto("download/");
-  await expect(nav.locator("[aria-current=location]")).toHaveText("Help");
+  await expect(page.getByRole("link", { name: "Open coding labs" })).toBeVisible();
 });
 
 test("the course action follows existing progress and the post-test unlock", async ({ page }) => {
@@ -72,7 +74,7 @@ test("the course action follows existing progress and the post-test unlock", asy
   await expect(action).toHaveText("Start learning");
   await expect(action).toHaveAttribute("href", "/rookie-pit" + pathFor(lessons[0]) + "/");
   const save = {
-    ...empty(),
+    ...submitted(),
     lessonsCompleted: lessons.slice(0, 12).map((l) => l.id),
     labsPassed: labs.slice(0, 3).map((l) => l.id),
     lastVisited: pathFor(lessons[15]),
@@ -80,7 +82,16 @@ test("the course action follows existing progress and the post-test unlock", asy
   for (const cleared of [slug.slice(0, 3), slug]) {
     await page.evaluate(
       ([k, data]) => localStorage.setItem(k, data),
-      [key, JSON.stringify({ ...save, pitCleared: cleared })],
+      [
+        key,
+        JSON.stringify({
+          ...save,
+          pitCleared: cleared,
+          ...(cleared === slug
+            ? { lessonsCompleted: lessons.map((l) => l.id), labsPassed: labs.map((l) => l.id) }
+            : {}),
+        }),
+      ],
     );
     await page.reload();
     const ready = cleared.length === slug.length;
@@ -150,7 +161,7 @@ test("the static site loads local fonts without requesting remote assets", async
 
 test("a saved lesson leaves room for the entire search hint", async ({ page }) => {
   const lesson = lessons.find((item) => item.id === "requirements")!;
-  const progress = { ...empty(), steps: { [lesson.id]: 1 }, lastVisited: pathFor(lesson) };
+  const progress = { ...submitted(), steps: { [lesson.id]: 1 }, lastVisited: pathFor(lesson) };
   await page.addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
     [key, JSON.stringify(progress)],
@@ -176,6 +187,7 @@ test("a saved lesson leaves room for the entire search hint", async ({ page }) =
 });
 
 test("the Run tests button switches colors without a low-contrast fade", async ({ page }) => {
+  await startAfterPre(page);
   await page.goto("lab/drift/");
   const run = page.getByRole("button", { name: "Run tests" });
   await expect(run).toBeEnabled();
