@@ -38,7 +38,7 @@ The [interface audit](docs/ui-redesign/after/README.md) runs on the local export
 
 This revision contains the source under `web/` and the configured GitHub Pages export at the repository root. To publish this revision, push the reviewed branch and select that branch with `/(root)` in Settings → Pages → Deploy from a branch. Keep the prior branch available for rollback.
 
-For a new release, set both public Supabase values described below and run `NEXT_PUBLIC_BASE_PATH=/rookie-pit pnpm build` from `web/`. Verify the signed-out page shows Sign in. Copy the contents of `web/out/` into the repository root, including the matching `_next/` bundles and route files. Keep `.nojekyll`, `web/`, `supabase/` and the other repository files intact. Review the diff and commit on a new branch. A build with the account settings missing is a local practice site.
+For `https://rookiepit.org/`, set the two public Supabase values described below and run `NEXT_PUBLIC_BASE_PATH="" NEXT_PUBLIC_SITE_URL=https://rookiepit.org pnpm build` from `web/`. The `/rookie-pit` prefix above is for local GitHub project-path tests only. Keep the root `CNAME` set to `rookiepit.org`. Verify the signed-out page shows Sign in. Copy the contents of `web/out/` into the repository root, including the matching `_next/` bundles and route files. Keep `.nojekyll`, `web/`, `supabase/` and the other repository files intact. Review the diff and commit on a new branch. A build with the account settings missing is a local practice site.
 
 ## Supabase accounts and statistics
 
@@ -49,7 +49,7 @@ For a new release, set both public Supabase values described below and run `NEXT
 ### Setup
 
 1. Use a dedicated Supabase project. On a fresh project, review and apply `supabase/migrations/20261219_initial.sql` in the SQL Editor. It creates the tables, RLS policies, and RPCs. Back up and reconcile any existing schema and data first.
-2. Enable email/password authentication and confirmation. Set the Site URL and allowed redirect URL to the deployed app root including its base path, for example `https://ishaankumar13.github.io/rookie-pit/`. Add local test redirect URLs only when needed. The UI requires at least eight password characters; configure the server password policy to match.
+2. Enable email/password authentication and confirmation. Set the Site URL and allowed redirect URL to the deployed app root including its base path, currently `https://rookiepit.org/`. Add local test redirect URLs only when needed. The UI requires at least eight password characters; configure the server password policy to match.
 3. Copy `web/.env.example` to `web/.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the project URL and public publishable/anon key. Never put a service-role key or database password in browser code. These values are compiled into the Pages export. Rebuild after changing them.
 4. Supervisor codes live as bcrypt hashes in `rookie_private.team_codes`; an authorized database owner must provision them through a trusted administrative channel. No code is included in this repository. An admin must be assigned explicitly by an authorized owner after verifying the user's UUID; ordinary clients cannot grant themselves roles. Do not place plaintext codes, passwords or privileged keys in the repository or saved SQL queries.
 
