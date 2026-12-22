@@ -1,4 +1,0 @@
-Add gravity compensation to a velocity estimate.
-0 => 0.6
-1 => 2.8
--1 => -1.6

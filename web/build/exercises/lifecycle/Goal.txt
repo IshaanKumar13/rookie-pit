@@ -1,3 +1,0 @@
-Stop the roller on cancellation.
-true => 0
-false => 0.6

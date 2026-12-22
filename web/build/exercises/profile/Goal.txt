@@ -1,4 +1,0 @@
-Limit a velocity change in one 20 ms step.
-1,2 => 1.04
-1,0 => 0.96
-0,.01 => 0.01

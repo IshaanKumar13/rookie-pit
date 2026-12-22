@@ -1,5 +1,0 @@
-Block motion into a limit while preserving the escape direction.
-0.6,true,false => 0
--0.3,true,false => -0.3
--0.5,false,true => 0
-0.4,false,false => 0.4

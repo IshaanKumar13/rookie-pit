@@ -3,7 +3,7 @@
 import { configured } from "./accounts/config";
 import { useRef, useState } from "react";
 import { Accordion, TextLink as Link } from "./ui/Primitives";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { lessons } from "@/data/curriculum";
 import { labs } from "@/data/exercises";
 import { slug } from "@/data/faults";
@@ -167,9 +167,44 @@ export function Footer() {
             Help and glossary
           </Link>
           <a href={docs}>WPILib documentation</a>
+          <Accordion
+            heading={
+              <>
+                Dependency licenses <ChevronDown size={16} aria-hidden="true" />
+              </>
+            }
+          >
+            {licenses.map(([label, file]) => (
+              <a href={base + "/licenses/" + file} key={file}>
+                {label}
+              </a>
+            ))}
+          </Accordion>
         </section>
         <section>
           <h2>About</h2>
+          <Accordion
+            className={styles.team}
+            heading={
+              <>
+                BlackSwan Robotics <ChevronDown size={16} aria-hidden="true" />
+              </>
+            }
+          >
+            <div className={styles.credits}>
+              <p>The FRC team behind Rookie Pit</p>
+              <dl>
+                <div>
+                  <dt>Kishore Narayan</dt>
+                  <dd>Lead Coder</dd>
+                </div>
+                <div>
+                  <dt>Ishaan Kumar</dt>
+                  <dd>Outreach</dd>
+                </div>
+              </dl>
+            </div>
+          </Accordion>
           <a href={repo}>Source on GitHub</a>
           <Link href="/settings" prefetch={false}>
             Settings &amp; data
@@ -179,13 +214,6 @@ export function Footer() {
               Statistics
             </Link>
           )}
-          <Accordion heading="Dependency licenses">
-            {licenses.map(([label, file]) => (
-              <a href={base + "/licenses/" + file} key={file}>
-                {label}
-              </a>
-            ))}
-          </Accordion>
         </section>
         <div className={styles.versions}>
           Rookie Pit · {!configured && "Local preview mode · "}Java {versions.java} · WPILib {versions.web}

@@ -1,7 +1,0 @@
-import edu.wpi.first.math.MathUtil;
-public class Solution {
-  public static double solve(double x) {
-    // TODO: use the inputs to implement this method.
-    return 0;
-  }
-}

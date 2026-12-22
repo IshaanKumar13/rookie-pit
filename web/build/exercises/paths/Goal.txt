@@ -1,4 +1,0 @@
-Interpolate a trajectory and trigger a named action.
-1 => 1.5
-3 => 3
--1 => 0

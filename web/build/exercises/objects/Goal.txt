@@ -1,4 +1,0 @@
-Compare two encoders with different zero offsets.
-7,2 => 2
-5,0 => 0
-3,-1 => -1

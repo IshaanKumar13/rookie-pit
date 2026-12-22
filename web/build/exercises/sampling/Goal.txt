@@ -1,4 +1,0 @@
-Require three consecutive occupied samples.
-"01110" => 3
-"10101" => -1
-"111" => 2

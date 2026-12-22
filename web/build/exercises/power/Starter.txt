@@ -1,6 +1,0 @@
-public class Solution {
-  public static boolean validBranch(int amps, int controllers) {
-    // TODO: use the inputs to implement this method.
-    return false;
-  }
-}

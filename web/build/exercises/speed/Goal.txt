@@ -1,5 +1,0 @@
-Return 1 when loaded and within 100 rpm of the setpoint, otherwise 0.
-true,2900,3000 => 1
-false,3000,3000 => 0
-true,3101,3000 => 0
-true,3100,3000 => 1

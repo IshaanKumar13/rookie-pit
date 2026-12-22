@@ -1,1 +1,0 @@
-self.__SSG_MANIFEST=new Set(["\u002Flab\u002F[challenge]","\u002Flearn\u002F[track]\u002F[lesson]","\u002Fpit\u002F[fault]","\u002Ftest\u002F[test]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

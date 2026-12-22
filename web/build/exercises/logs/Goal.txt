@@ -1,5 +1,0 @@
-Separate missing messages from a common power drop.
-true,true,40 => 1
-false,true,20 => 2
-false,false,25 => 3
-false,false,20 => 0

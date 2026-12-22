@@ -1,4 +1,0 @@
-Return 1 when the encoder has reached 1.90 m or farther. Otherwise return 0.
-1.89 => 0
-1.90 => 1
-2.2 => 1

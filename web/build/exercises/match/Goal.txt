@@ -1,4 +1,0 @@
-Return the right wheel duty cycle for straight travel, including reverse. Mirrored motors often need one side inverted in the motor controller setup. Here that setup is already done. Positive power means forward on both sides, so don’t invert the request a second time.
-0.40 => 0.4
-0 => 0
--0.25 => -0.25

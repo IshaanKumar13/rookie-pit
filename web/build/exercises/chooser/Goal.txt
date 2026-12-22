@@ -1,6 +1,0 @@
-Choose a safe routine with a deterministic fallback.
-"Leave", true => 1
-"Leave", false => 0
-null, true => 0
-"Idle", true => 0
-"Unknown", true => 0

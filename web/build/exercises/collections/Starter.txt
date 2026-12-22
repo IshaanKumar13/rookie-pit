@@ -1,7 +1,0 @@
-import java.util.ArrayList;
-public class Solution {
-  public static double solve(double a, double b, double c) {
-    // TODO: use the inputs to implement this method.
-    return 0;
-  }
-}

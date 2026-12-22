@@ -1,4 +1,0 @@
-Predict supply sag at a logged current.
-100,20 => 10.6
-0,20 => 12.6
-200,25 => 7.6

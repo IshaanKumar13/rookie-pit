@@ -1,4 +1,0 @@
-Stop the conveyor when the beam is blocked.
-false,300 => 150
-true,300 => 0
-false,80 => 40

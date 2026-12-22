@@ -286,8 +286,6 @@
   line-height: 20px;
   font-weight: 400;
   color: var(--ink);
-}
-.columns a {
   display: flex;
   width: fit-content;
   max-width: 100%;
@@ -295,14 +293,60 @@
   text-decoration: none;
 }
 .columns summary {
-  cursor: pointer;
-  min-height: var(--control);
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  text-underline-offset: 4px;
   padding-block: calc((var(--control) - 20px) / 2);
+}
+.columns summary::-webkit-details-marker {
+  display: none;
+}
+.columns summary svg {
+  flex: none;
+  transition: transform var(--motion);
+}
+.columns details[open] summary svg {
+  transform: rotate(180deg);
 }
 .columns a:hover,
 .columns summary:hover {
   text-decoration: underline;
+}
+.team {
+  container-type: inline-size;
+}
+.credits {
+  margin-bottom: 8px;
+  color: var(--secondary);
+  text-wrap: balance;
+}
+.credits dl {
+  display: grid;
+  max-width: 204px;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.credits dl > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.credits dt {
+  font-weight: 600;
   color: var(--ink);
+}
+.credits dd {
+  margin: 0;
+}
+@container (width < 192px) {
+  .credits dl {
+    gap: 8px;
+  }
+  .credits dl > div {
+    flex-direction: column;
+  }
 }
 .versions {
   color: var(--secondary);

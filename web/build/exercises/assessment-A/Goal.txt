@@ -1,4 +1,0 @@
-Return the lesser of x and 4.
-2 => 2
-9 => 4
--2 => -2

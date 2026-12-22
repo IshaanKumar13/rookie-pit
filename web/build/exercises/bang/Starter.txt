@@ -1,6 +1,0 @@
-public class Solution {
-  public static double solve(double target, double measured) {
-    // TODO: use the inputs to implement this method.
-    return 0;
-  }
-}

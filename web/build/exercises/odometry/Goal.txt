@@ -1,4 +1,0 @@
-Project measured travel onto the field X axis.
-1,2,0 => 3
-2,3,90 => 2
-1,2,180 => -1

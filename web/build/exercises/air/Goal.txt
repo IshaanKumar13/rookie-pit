@@ -1,4 +1,0 @@
-Flag pressure readings above the 2026 limits.
-120,60 => 0
-100,65 => 1
-124,55 => 1
